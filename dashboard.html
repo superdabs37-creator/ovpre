@@ -3220,26 +3220,26 @@
                     const mappedDocs = Array.isArray(rawDocs) ? rawDocs.map(d => OVPRE_SUPABASE.mapDocumentToLocal(d)) : null;
                     const mappedActs = Array.isArray(rawActs) ? rawActs.map(a => OVPRE_SUPABASE.mapActivityToLocal(a)) : null;
 
-                    if (mappedRes) localStorage.setItem('ovpre_research_projects', JSON.stringify(mappedRes));
-                    if (mappedExt) localStorage.setItem('ovpre_extension_projects', JSON.stringify(mappedExt));
-                    if (mappedDocs) localStorage.setItem('ovpre_admin_documents', JSON.stringify(mappedDocs));
-                    if (mappedActs) localStorage.setItem('ovpre_activities', JSON.stringify(mappedActs));
+                    if (mappedRes && mappedRes.length) localStorage.setItem('ovpre_research_projects', JSON.stringify(mappedRes));
+                    if (mappedExt && mappedExt.length) localStorage.setItem('ovpre_extension_projects', JSON.stringify(mappedExt));
+                    if (mappedDocs && mappedDocs.length) localStorage.setItem('ovpre_admin_documents', JSON.stringify(mappedDocs));
+                    if (mappedActs && mappedActs.length) localStorage.setItem('ovpre_activities', JSON.stringify(mappedActs));
 
-                    // Update KPI Cards from live Supabase counts
+                    // Update KPI Cards only when live Supabase rows are returned (avoids zeroing out on Quick Role Testing / anon RLS)
                     const kpiRec = document.getElementById('kpiAcademicRecordsCount');
-                    if (kpiRec && mappedDocs) kpiRec.textContent = mappedDocs.filter(d => !d.archived).length;
+                    if (kpiRec && mappedDocs && mappedDocs.length) kpiRec.textContent = mappedDocs.filter(d => !d.archived).length;
 
                     const kpiRes = document.getElementById('kpiResearchCount');
-                    if (kpiRes && mappedRes) kpiRes.textContent = mappedRes.filter(r => !r.archived).length;
+                    if (kpiRes && mappedRes && mappedRes.length) kpiRes.textContent = mappedRes.filter(r => !r.archived).length;
 
                     const kpiExt = document.getElementById('kpiExtensionCount');
-                    if (kpiExt && mappedExt) kpiExt.textContent = mappedExt.filter(e => !e.archived).length;
+                    if (kpiExt && mappedExt && mappedExt.length) kpiExt.textContent = mappedExt.filter(e => !e.archived).length;
 
                     const kpiActs = document.getElementById('kpiUpcomingActivitiesCount');
-                    if (kpiActs && mappedActs) kpiActs.textContent = mappedActs.filter(a => !a.archived).length;
+                    if (kpiActs && mappedActs && mappedActs.length) kpiActs.textContent = mappedActs.filter(a => !a.archived).length;
 
                     const kpiUsr = document.getElementById('kpiUsersCount');
-                    if (kpiUsr && Array.isArray(rawUsers)) {
+                    if (kpiUsr && Array.isArray(rawUsers) && rawUsers.length) {
                         const activeUsersCount = rawUsers.filter(u => (u.status || 'Active') === 'Active').length;
                         kpiUsr.innerHTML = `${activeUsersCount} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">/ ${rawUsers.length}</span>`;
                     }
