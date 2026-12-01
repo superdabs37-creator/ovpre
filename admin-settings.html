@@ -228,15 +228,70 @@
             }, 3000);
         }
 
-        function sendTestDigest() {
+        async function sendTestDigest() {
             const toast = document.getElementById('saveToast');
-            toast.innerHTML = '<i class="ri-mail-send-line" style="font-size: 1.2rem;"></i> Weekly Dean & Director Digest dispatched via SMTP!';
+            toast.innerHTML = '<i class="ri-loader-4-line ri-spin" style="font-size: 1.2rem;"></i> Loading live Supabase digest summary...';
             toast.style.display = 'flex';
+
+            let users = [], resList = [], extList = [], docList = [], actList = [];
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const [u, r, e, d, a] = await Promise.all([
+                    OVPRE_SUPABASE.fetchUsers ? OVPRE_SUPABASE.fetchUsers() : [],
+                    OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : [],
+                    OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : [],
+                    OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : [],
+                    OVPRE_SUPABASE.fetchActivities ? OVPRE_SUPABASE.fetchActivities() : []
+                ]);
+                if (Array.isArray(u)) users = u;
+                if (Array.isArray(r)) resList = r.filter(x => !x.archived_at);
+                if (Array.isArray(e)) extList = e.filter(x => !x.archived_at);
+                if (Array.isArray(d)) docList = d.filter(x => !x.archived_at);
+                if (Array.isArray(a)) actList = a.filter(x => !x.archived_at);
+            }
+
+            const execRecipients = users.filter(u => (u.status || 'Active') === 'Active' && ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director', 'Research Coordinator', 'Extension Coordinator', 'COUNCIL Research', 'COUNCIL Extension'].includes(u.role));
+            const recTitle = document.getElementById('digestDeliveredTitle');
+            if (recTitle) {
+                recTitle.textContent = `Prepared for ${execRecipients.length} Executive / Coordinator Recipient${execRecipients.length === 1 ? '' : 's'}`;
+            }
+
+            const recListEl = document.getElementById('digestRecipientsList');
+            if (recListEl) {
+                if (!execRecipients.length) {
+                    recListEl.innerHTML = '<span style="color:#64748b;font-size:0.82rem;">No executive recipients found in Supabase yet.</span>';
+                } else {
+                    recListEl.innerHTML = execRecipients.map(u => `
+                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;"><i class="ri-mail-line"></i> ${u.email} <small>(${u.role})</small></span>
+                    `).join('');
+                }
+            }
+
+            const resApproved = resList.filter(r => String(r.status || '').toLowerCase().includes('approved')).length;
+            const extCompleted = extList.filter(e => String(e.status || '').toLowerCase().includes('approved') || String(e.progress_status || '').toLowerCase() === 'completed').length;
+
+            const elRes = document.getElementById('digestResCount');
+            const elResSub = document.getElementById('digestResSub');
+            const elExt = document.getElementById('digestExtCount');
+            const elExtSub = document.getElementById('digestExtSub');
+            const elDoc = document.getElementById('digestDocCount');
+            const elDocSub = document.getElementById('digestDocSub');
+            const elAct = document.getElementById('digestActCount');
+            const elActSub = document.getElementById('digestActSub');
+
+            if (elRes) elRes.textContent = `${resList.length} Active`;
+            if (elResSub) elResSub.textContent = `${resApproved} approved`;
+            if (elExt) elExt.textContent = `${extList.length} Projects`;
+            if (elExtSub) elExtSub.textContent = `${extCompleted} completed`;
+            if (elDoc) elDoc.textContent = `${docList.length} Records`;
+            if (elDocSub) elDocSub.textContent = `Live Supabase repository`;
+            if (elAct) elAct.textContent = `${actList.length} Scheduled`;
+            if (elActSub) elActSub.textContent = `Calendar & events`;
+
+            toast.innerHTML = '<i class="ri-mail-send-line" style="font-size: 1.2rem;"></i> Live Weekly Digest Preview ready.';
             setTimeout(() => {
                 toast.style.display = 'none';
-            }, 3500);
+            }, 3000);
 
-            // Open Live Digest Preview Modal
             const modal = document.getElementById('digestModal');
             if (modal) {
                 modal.style.display = 'flex';
@@ -276,24 +331,15 @@
                 <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
                     <i class="ri-checkbox-circle-fill" style="color: #16a34a; font-size: 1.5rem; flex-shrink: 0;"></i>
                     <div>
-                        <div style="font-weight: 800; color: #14532d; font-size: 0.95rem;">Delivered Successfully to 8 Executive Recipients</div>
-                        <div style="font-size: 0.82rem; color: #166534; margin-top: 2px;">Authenticated via Google SMTP (<code style="background: #dcfce7; padding: 1px 5px; border-radius: 4px;">smtp.gmail.com:587</code>)</div>
+                        <div id="digestDeliveredTitle" style="font-weight: 800; color: #14532d; font-size: 0.95rem;">Prepared for 0 Recipients</div>
+                        <div style="font-size: 0.82rem; color: #166534; margin-top: 2px;">Live Supabase Executive Digest Preview (<code style="background: #dcfce7; padding: 1px 5px; border-radius: 4px;">smtp.gmail.com:587</code>)</div>
                     </div>
                 </div>
 
                 <!-- Recipients List -->
                 <div style="margin-bottom: 20px;">
-                    <div style="font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Recipients who received this email:</div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;"><i class="ri-mail-line"></i> superdabs37@gmail.com <small>(Admin)</small></span>
-                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;"><i class="ri-mail-line"></i> jcigaral2@gmail.com <small>(Research Director)</small></span>
-                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;"><i class="ri-mail-line"></i> edrianbanaagt@gmail.com <small>(Extension Director)</small></span>
-                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;"><i class="ri-mail-line"></i> owbiwan2@gmail.com <small>(Research Coord)</small></span>
-                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;"><i class="ri-mail-line"></i> brosaskndrx05@gmail.com <small>(Research Coord)</small></span>
-                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;"><i class="ri-mail-line"></i> jeysii@gmail.com <small>(Research Director)</small></span>
-                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;"><i class="ri-mail-line"></i> delosreyes.cte@plsp.edu.ph <small>(CTE Coord)</small></span>
-                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;"><i class="ri-mail-line"></i> ramos.coa@plsp.edu.ph <small>(COA Coord)</small></span>
-                    </div>
+                    <div style="font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Recipients who will receive this email:</div>
+                    <div id="digestRecipientsList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
                 </div>
 
                 <!-- Email Preview Frame -->
@@ -318,23 +364,23 @@
                         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;">
                             <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px;">
                                 <div style="font-size: 0.72rem; text-transform: uppercase; color: #15803d; font-weight: 700;">Research Proposals</div>
-                                <div style="font-size: 1.5rem; font-weight: 800; color: #14532d; margin: 4px 0 2px;">9 Active</div>
-                                <div style="font-size: 0.75rem; color: #166534;">+3 submitted this week • 4 approved</div>
+                                <div id="digestResCount" style="font-size: 1.5rem; font-weight: 800; color: #14532d; margin: 4px 0 2px;">0 Active</div>
+                                <div id="digestResSub" style="font-size: 0.75rem; color: #166534;">0 approved</div>
                             </div>
                             <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px;">
                                 <div style="font-size: 0.72rem; text-transform: uppercase; color: #1d4ed8; font-weight: 700;">Extension Projects</div>
-                                <div style="font-size: 1.5rem; font-weight: 800; color: #1e3a8a; margin: 4px 0 2px;">12 Projects</div>
-                                <div style="font-size: 0.75rem; color: #1e40af;">+2 added this week • 6 completed</div>
+                                <div id="digestExtCount" style="font-size: 1.5rem; font-weight: 800; color: #1e3a8a; margin: 4px 0 2px;">0 Projects</div>
+                                <div id="digestExtSub" style="font-size: 0.75rem; color: #1e40af;">0 completed</div>
                             </div>
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">
                                 <div style="font-size: 0.72rem; text-transform: uppercase; color: #475569; font-weight: 700;">Repository Documents</div>
-                                <div style="font-size: 1.5rem; font-weight: 800; color: #0f172a; margin: 4px 0 2px;">24 Records</div>
-                                <div style="font-size: 0.75rem; color: #64748b;">+5 uploads this past week</div>
+                                <div id="digestDocCount" style="font-size: 1.5rem; font-weight: 800; color: #0f172a; margin: 4px 0 2px;">0 Records</div>
+                                <div id="digestDocSub" style="font-size: 0.75rem; color: #64748b;">Live Supabase repository</div>
                             </div>
                             <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 12px;">
                                 <div style="font-size: 0.72rem; text-transform: uppercase; color: #7e22ce; font-weight: 700;">Upcoming Activities</div>
-                                <div style="font-size: 1.5rem; font-weight: 800; color: #581c87; margin: 4px 0 2px;">3 Scheduled</div>
-                                <div style="font-size: 0.75rem; color: #6b21a8;">Defenses &amp; Colloquiums</div>
+                                <div id="digestActCount" style="font-size: 1.5rem; font-weight: 800; color: #581c87; margin: 4px 0 2px;">0 Scheduled</div>
+                                <div id="digestActSub" style="font-size: 0.75rem; color: #6b21a8;">Calendar &amp; events</div>
                             </div>
                         </div>
 
