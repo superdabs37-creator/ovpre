@@ -11,6 +11,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script>
+        (function () {
+            var h = window.location.hash || '';
+            var s = window.location.search || '';
+            if (
+                h.indexOf('type=recovery') !== -1 ||
+                s.indexOf('type=recovery') !== -1 ||
+                (h.indexOf('access_token=') !== -1 && h.indexOf('type=signup') === -1) ||
+                /[?&]code=/.test(s)
+            ) {
+                window.location.replace('/reset-password' + s + h);
+            }
+        })();
+    </script>
 </head>
 
 <body>
