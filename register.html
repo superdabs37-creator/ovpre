@@ -1847,8 +1847,13 @@
         } else if (step === 4) {
             const pass = document.getElementById('password').value;
             const cpass = document.getElementById('confirm_password').value;
-            if (pass.length < 8) {
-                alert('Password must be at least 8 characters long.');
+            const missing = [];
+            if (pass.length < 8) missing.push('at least 8 characters');
+            if (!/[A-Z]/.test(pass)) missing.push('an uppercase letter');
+            if (!/\d/.test(pass)) missing.push('a number');
+            if (!/[^A-Za-z0-9]/.test(pass)) missing.push('a special character');
+            if (missing.length > 0) {
+                alert('Password must include: ' + missing.join(', ') + '.');
                 document.getElementById('password').focus();
                 return false;
             }
@@ -2100,6 +2105,11 @@
         const username = document.getElementById('username').value.trim();
         const phone = document.getElementById('phone').value.trim();
         const passwordInput = document.getElementById('password') ? document.getElementById('password').value : '';
+        if (!validateStep(4)) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="ri-user-add-line"></i> Create Account';
+            return;
+        }
 
         // Determine system role
         let finalRole = 'Research Director';
