@@ -46,7 +46,7 @@
             title: 'Research Director',
             roleName: 'Research Director',
             portalTitle: 'Research Director Command Portal',
-            subtitle: 'Institutional research evaluation, policy enforcement, review of RIUH faculty proposals, and grant recommendations.',
+            subtitle: 'Institutional research evaluation, policy enforcement, review of faculty proposals, and grant recommendations.',
             division: 'Research Division',
             avatar: 'RD',
             nav: ['dashboard', 'records', 'research', 'reports', 'backup', 'announcements', 'activities'],
@@ -99,11 +99,11 @@
             canReviewExtension: true
         },
         'Faculty Researcher': {
-            title: 'Faculty Researcher (RIUH)',
+            title: 'Faculty Researcher',
             roleName: 'Faculty Researcher',
-            portalTitle: 'RIUH Faculty Researcher Portal',
+            portalTitle: 'Faculty Researcher Portal',
             subtitle: 'Submit research proposals, report milestones, monitor screening, and track grant status.',
-            division: 'RIUH Faculty Research Proponent',
+            division: 'Faculty Research Proponent',
             avatar: 'FR',
             nav: ['dashboard', 'research', 'announcements', 'activities'],
             primaryAction: { label: 'Submit Research Proposal', href: 'research.html?action=new', icon: 'ri-add-circle-line' },
@@ -113,11 +113,11 @@
             canReviewExtension: false
         },
         'Faculty Extensionist': {
-            title: 'Faculty Extensionist (RIUH)',
+            title: 'Faculty Extensionist',
             roleName: 'Faculty Extensionist',
-            portalTitle: 'RIUH Faculty Extensionist Portal',
+            portalTitle: 'Faculty Extensionist Portal',
             subtitle: 'Submit extension proposals, community milestones, liquidation, and impact documentation.',
-            division: 'RIUH Faculty Extension Practitioner',
+            division: 'Faculty Extension Practitioner',
             avatar: 'FE',
             nav: ['dashboard', 'extension', 'announcements', 'activities'],
             primaryAction: { label: 'Submit Extension Proposal', href: 'extension.html?action=new', icon: 'ri-add-circle-line' },
@@ -486,7 +486,7 @@
             // Faculty Accounts Section (Zyrus + Demo Faculty + Custom Registered Faculty)
             switcherHTML += `
                 <div style="font-size: 0.68rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 7px 0 3px; padding-top: 6px; border-top: 1px dashed #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
-                    <span>RIUH Accounts (Faculty Researchers &amp; Extensionists)</span>
+                    <span>Faculty Accounts (Researchers &amp; Extensionists)</span>
                     <i class="ri-user-star-line"></i>
                 </div>
             `;
@@ -939,10 +939,10 @@
                 if (sub) sub.textContent = `Stage 1 (${deptBadge || 'Department'} Exclusive): Screen proposals submitted by ${deptBadge || 'your college'} faculty, endorse to Research Director, or return for revision.`;
             } else if (config.roleName === 'Research Director') {
                 if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #1d4ed8; background: #eff6ff; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">Director Review &amp; Approval</span>`;
-                if (sub) sub.textContent = `Stage 2: Evaluate Coordinator-endorsed research proposals from RIUH faculty across all colleges, enter evaluation rating and budget allocation, and endorse to Executive VP.`;
+                if (sub) sub.textContent = `Stage 2: Evaluate Coordinator-endorsed research proposals from faculty across all colleges, enter evaluation rating and budget allocation, and endorse to Executive VP.`;
             } else if (config.roleName === 'Super Admin' || config.roleName === 'OVPRE Admin') {
                 if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #7e22ce; background: #faf5ff; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">Executive Oversight</span>`;
-                if (sub) sub.innerHTML = `Academic Pipeline: RIUH Proponent (Faculty Researcher) &rarr; College Coordinator &rarr; Research Director &rarr; Executive Final Approval`;
+                if (sub) sub.innerHTML = `Academic Pipeline: Faculty Researcher &rarr; College Coordinator &rarr; Research Director &rarr; Executive Final Approval`;
             }
         }
     }
@@ -967,7 +967,7 @@
                 if (sub) sub.textContent = `Stage 2: Evaluate Coordinator-endorsed extension initiatives across all colleges, assign rating and approved funding allocation, and endorse to Executive VP.`;
             } else if (config.roleName === 'Super Admin' || config.roleName === 'OVPRE Admin') {
                 if (h2) h2.innerHTML = `Extension Projects &amp; Workflow <span style="font-size: 0.82rem; font-weight: 600; color: #7e22ce; background: #faf5ff; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">Executive Oversight</span>`;
-                if (sub) sub.innerHTML = `Academic Pipeline: RIUH Proponent (Faculty Extensionist) &rarr; College Coordinator &rarr; Extension Director &rarr; Executive Final Approval`;
+                if (sub) sub.innerHTML = `Academic Pipeline: Faculty Extensionist &rarr; College Coordinator &rarr; Extension Director &rarr; Executive Final Approval`;
             }
         }
     }
