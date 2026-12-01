@@ -1791,58 +1791,77 @@
         // --- PREVIEW MODAL ---
         function openDocPreview(title, filename, pdfUrl) {
             const url = pdfUrl || ('uploads/records/' + filename);
-            document.getElementById('previewModalTitle').innerHTML = '<i class="ri-file-pdf-2-line" style="color: #dc2626;"></i> <span>' + OVPRE.h(title) + '</span>';
+            const lowerTarget = String(filename || url || '').toLowerCase().split('?')[0];
+            const isOfficeDoc = /\.(docx?|xlsx?|pptx?)$/.test(lowerTarget);
+            const isPdf = /\.pdf$/.test(lowerTarget);
+            document.getElementById('previewModalTitle').innerHTML = isOfficeDoc
+                ? '<i class="ri-file-word-2-line" style="color: #2563eb;"></i> <span>' + OVPRE.h(title) + '</span>'
+                : '<i class="ri-file-pdf-2-line" style="color: #dc2626;"></i> <span>' + OVPRE.h(title) + '</span>';
             const iframe = document.getElementById('previewIframe');
             if (iframe) {
-                iframe.onload = function () {
-                    try {
-                        const doc = iframe.contentDocument || iframe.contentWindow.document;
-                        if (doc && doc.body && (doc.title.includes('404') || doc.body.innerText.includes('404 NOT FOUND') || doc.body.innerText.includes('Page or Resource Not Found'))) {
-                            doc.open();
-                            doc.write(`
-                                <!DOCTYPE html>
-                                <html>
-                                <head>
-                                    <meta charset="utf-8">
-                                    <style>
-                                        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; margin: 0; padding: 40px 20px; display: flex; justify-content: center; align-items: center; min-height: 80vh; box-sizing: border-box; }
-                                        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); max-width: 650px; width: 100%; padding: 36px 32px; text-align: center; }
-                                        .badge { display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; margin-bottom: 16px; }
-                                        h2 { margin: 0 0 10px 0; color: #0f172a; font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
-                                        p { color: #64748b; font-size: 0.92rem; line-height: 1.6; margin: 0 0 20px 0; }
-                                        .doc-box { background: #f1f5f9; border-radius: 8px; padding: 16px; margin-bottom: 24px; text-align: left; font-family: monospace; font-size: 0.88rem; color: #334155; word-break: break-all; }
-                                    </style>
-                                </head>
-                                <body>
-                                    <div class="card">
-                                        <div class="badge">OVPRE Digital Repository Document</div>
-                                        <h2>` + OVPRE.h(title) + `</h2>
-                                        <div class="doc-box">
-                                            <strong>Document:</strong> ` + OVPRE.h(filename) + `<br>
-                                            <strong>Status:</strong> Official Extension Record<br>
-                                            <strong>Repository:</strong> OVPRE Central Archive
-                                        </div>
-                                        <p>This project is registered in the institutional repository. The document is accessible via the download action or institutional backup.</p>
-                                    </div>
-                                </body>
-                                </html>
-                            `);
-                            doc.close();
-                        }
-                    } catch (e) {
-                        // Handled natively by browser PDF viewer
+                iframe.removeAttribute('srcdoc');
+                if (isOfficeDoc) {
+                    const absUrl = /^https?:\/\//i.test(url) ? url : new URL(url, window.location.href).href;
+                    const isPublicHost = /^https?:\/\//i.test(absUrl) && !/localhost|127\.0\.0\.1/i.test(absUrl);
+                    iframe.onload = null;
+                    if (isPublicHost) {
+                        iframe.src = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(absUrl);
+                    } else {
+                        iframe.src = 'about:blank';
+                        iframe.srcdoc = '<!DOCTYPE html><html><body style="font-family:Inter,Arial,sans-serif;background:#f8fafc;margin:0;padding:40px 20px;display:flex;justify-content:center;align-items:center;min-height:80vh;box-sizing:border-box;"><div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;max-width:560px;width:100%;padding:32px;text-align:center;"><h3 style="margin:0 0 8px;color:#0f172a;">Office Document Preview</h3><p style="color:#64748b;font-size:0.92rem;margin:0 0 14px;">' + OVPRE.h(filename || title) + '</p><p style="color:#475569;font-size:0.88rem;margin:0;">Click <strong>Download</strong> above to open this Word/Office document.</p></div></body></html>';
                     }
-                };
-                iframe.src = url;
+                } else {
+                    iframe.onload = function () {
+                        try {
+                            const doc = iframe.contentDocument || iframe.contentWindow.document;
+                            if (doc && doc.body && (doc.title.includes('404') || doc.body.innerText.includes('404 NOT FOUND') || doc.body.innerText.includes('Page or Resource Not Found'))) {
+                                doc.open();
+                                doc.write(`
+                                    <!DOCTYPE html>
+                                    <html>
+                                    <head>
+                                        <meta charset="utf-8">
+                                        <style>
+                                            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; margin: 0; padding: 40px 20px; display: flex; justify-content: center; align-items: center; min-height: 80vh; box-sizing: border-box; }
+                                            .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); max-width: 650px; width: 100%; padding: 36px 32px; text-align: center; }
+                                            .badge { display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; margin-bottom: 16px; }
+                                            h2 { margin: 0 0 10px 0; color: #0f172a; font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
+                                            p { color: #64748b; font-size: 0.92rem; line-height: 1.6; margin: 0 0 20px 0; }
+                                            .doc-box { background: #f1f5f9; border-radius: 8px; padding: 16px; margin-bottom: 24px; text-align: left; font-family: monospace; font-size: 0.88rem; color: #334155; word-break: break-all; }
+                                        </style>
+                                    </head>
+                                    <body>
+                                        <div class="card">
+                                            <div class="badge">OVPRE Digital Repository Document</div>
+                                            <h2>` + OVPRE.h(title) + `</h2>
+                                            <div class="doc-box">
+                                                <strong>Document:</strong> ` + OVPRE.h(filename) + `<br>
+                                                <strong>Status:</strong> Official Extension Record<br>
+                                                <strong>Repository:</strong> OVPRE Central Archive
+                                            </div>
+                                            <p>This project is registered in the institutional repository. The document is accessible via the download action or institutional backup.</p>
+                                        </div>
+                                    </body>
+                                    </html>
+                                `);
+                                doc.close();
+                            }
+                        } catch (e) {
+                            // Handled natively by browser PDF viewer
+                        }
+                    };
+                    iframe.src = url;
+                }
             }
             const openTab = document.getElementById('previewOpenTabBtn');
             if (openTab) {
-                openTab.href = url;
+                openTab.href = isOfficeDoc && iframe && iframe.src && iframe.src.includes('officeapps.live.com') ? iframe.src : url;
             }
             const dl = document.getElementById('previewDownloadBtn');
             if (dl) {
                 dl.setAttribute('download', filename);
                 dl.setAttribute('href', url);
+                dl.innerHTML = '<i class="ri-download-2-line"></i> ' + (isPdf ? 'Download PDF' : 'Download File');
             }
             OVPRE.openModal('previewModal');
         }
