@@ -9529,3 +9529,249 @@ body.mask-grants .currency-masked-wrap[data-mask-group="grants"] .currency-mask,
     font-size: 1.1rem;
     transition: transform 0.2s ease, color 0.2s ease;
 }
+
+/* ==========================================================================
+   COMPREHENSIVE MULTI-DEVICE RESPONSIVENESS
+   (Laptop 901px-1366px, Tablet 621px-900px, Android & iOS Mobile <= 620px)
+   ========================================================================== */
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+}
+
+.app-shell,
+.login-body,
+.login-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.sidebar {
+    height: 100vh;
+    height: 100dvh;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+.modal,
+.modal-backdrop {
+    height: 100vh;
+    height: 100dvh;
+}
+
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.panel canvas {
+    max-width: 100% !important;
+}
+
+.panel-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Laptop & Compact Desktop (901px - 1366px) */
+@media (min-width: 901px) and (max-width: 1366px) {
+    .app-shell.sidebar-expanded {
+        grid-template-columns: 248px minmax(0, 1fr);
+    }
+
+    .app-shell.sidebar-expanded .sidebar {
+        width: 248px;
+        padding: 20px 14px;
+    }
+
+    .topbar {
+        padding: 14px 20px;
+        gap: 12px;
+    }
+
+    .topbar-title h1 {
+        font-size: 1.35rem;
+    }
+
+    .topbar-search,
+    .topbar-search:focus-within {
+        width: min(320px, 28vw);
+    }
+
+    .content-area {
+        padding: 20px;
+        gap: 18px;
+    }
+
+    .panel,
+    .welcome-panel {
+        padding: 20px;
+    }
+
+    .kpi-capsules-grid {
+        gap: 12px !important;
+    }
+
+    .kpi-solid-card {
+        padding: 16px !important;
+        min-height: 112px !important;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 12px;
+    }
+}
+
+/* Short-height Laptop Screens (e.g. 1366x768, 1280x720) */
+@media (min-width: 901px) and (max-height: 800px) {
+    .modal-card,
+    .proposal-modal-card {
+        max-height: calc(100dvh - 32px);
+    }
+
+    .login-shell {
+        padding: 20px 16px;
+    }
+
+    .login-card {
+        padding: 28px;
+    }
+}
+
+/* Tablet & Mobile Shared Safeguards (<= 900px) */
+@media (max-width: 900px) {
+    .sidebar {
+        padding-top: max(20px, env(safe-area-inset-top));
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+        padding-left: max(18px, env(safe-area-inset-left));
+    }
+
+    .topbar {
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+    }
+
+    .topbar-title {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .topbar-title h1 {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .content-area {
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .modal,
+    .modal-overlay {
+        padding: 14px;
+    }
+
+    .modal-card,
+    .proposal-modal-card {
+        width: 100%;
+        max-height: calc(100dvh - 28px);
+    }
+}
+
+/* Android & iOS Mobile Phones (<= 768px) */
+@media (max-width: 768px) {
+    /* Prevent iOS Safari auto-zoom when focusing form fields */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px;
+        max-width: 100%;
+    }
+
+    .menu-toggle,
+    .topbar-icon,
+    .profile-button {
+        min-height: 44px;
+    }
+
+    .sidebar-nav a,
+    .sidebar-role-links a {
+        min-height: 44px;
+    }
+
+    .modal-actions,
+    .modal-footer,
+    .modal-review-actions {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+/* Small Phones (<= 620px) */
+@media (max-width: 620px) {
+    .topbar {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .topbar-title h1 {
+        font-size: 1.15rem;
+    }
+
+    .content-area {
+        padding: 14px 12px max(20px, env(safe-area-inset-bottom));
+        gap: 14px;
+    }
+
+    .modal,
+    .modal-overlay {
+        padding: 10px;
+    }
+
+    .modal-card,
+    .proposal-modal-card {
+        padding: 18px 16px;
+        border-radius: 18px;
+        max-height: calc(100dvh - 20px);
+    }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .data-table-toolbar,
+    .data-table-form-filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .data-table-sort,
+    .data-table-order,
+    .data-table-filter,
+    .data-table-length {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .data-table-sort select,
+    .data-table-order select,
+    .data-table-filter select {
+        max-width: 100%;
+        flex: 1;
+    }
+
+    .profile-dropdown {
+        right: 0;
+        left: auto;
+        width: min(260px, calc(100vw - 24px));
+    }
+}

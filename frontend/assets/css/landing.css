@@ -721,7 +721,7 @@ div[id] {
 
     .hero {
         min-height: 0;
-        padding: 58px 0;
+        padding: 148px 0 54px;
     }
 
     .hero-text {
@@ -850,4 +850,58 @@ body {
     background-image:
         radial-gradient(ellipse 40% 140% at 0% 0%, rgba(229, 169, 59, 0.16), transparent 70%),
         linear-gradient(135deg, #0F3D24 0%, #11572C 100%);
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+}
+
+.header {
+    padding-top: max(14px, env(safe-area-inset-top));
+}
+
+/* Laptop screens (901px - 1366px) */
+@media (min-width: 901px) and (max-width: 1366px) {
+    .container {
+        width: min(1120px, calc(100% - 48px));
+    }
+
+    .hero {
+        padding-top: 112px;
+        padding-bottom: 64px;
+        min-height: auto;
+    }
+
+    .navbar a {
+        padding: 7px 13px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Tablet & Mobile landing adjustments */
+@media (max-width: 900px) {
+    .hero-buttons {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 620px) {
+    .navbar a {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .hero-buttons a,
+    .hero-buttons button {
+        width: 100%;
+        justify-content: center;
+        min-height: 46px;
+    }
 }
