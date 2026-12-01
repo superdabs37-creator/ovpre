@@ -156,17 +156,42 @@
             });
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             const params = new URLSearchParams(window.location.search);
             const q = params.get('q');
             if (q) {
                 document.getElementById('mainSearchInput').value = q;
             }
             executeSearch();
+
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                try {
+                    const [res, ext, docs, acts, anns] = await Promise.all([
+                        OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : null,
+                        OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : null,
+                        OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : null,
+                        OVPRE_SUPABASE.fetchActivities ? OVPRE_SUPABASE.fetchActivities() : null,
+                        OVPRE_SUPABASE.fetchAnnouncements ? OVPRE_SUPABASE.fetchAnnouncements() : null
+                    ]);
+                    const liveIndex = [];
+                    if (Array.isArray(res)) res.forEach(r => liveIndex.push({ type: 'Research Proposal', title: r.title, status: r.status || 'Pending', date: String(r.created_at || '').slice(0, 10), url: 'research.html' }));
+                    if (Array.isArray(ext)) ext.forEach(e => liveIndex.push({ type: 'Extension Project', title: e.project_title || e.title, status: e.status || 'Pending', date: String(e.created_at || '').slice(0, 10), url: 'extension.html' }));
+                    if (Array.isArray(docs)) docs.forEach(d => liveIndex.push({ type: 'Document', title: d.title, status: d.status || 'Pending', date: String(d.submission_date || d.created_at || '').slice(0, 10), url: 'admin-documents.html' }));
+                    if (Array.isArray(acts)) acts.forEach(a => liveIndex.push({ type: 'Activity', title: a.title, status: a.approval_status || 'Approved', date: String(a.date || '').slice(0, 10), url: 'activities.html' }));
+                    if (Array.isArray(anns)) anns.forEach(a => liveIndex.push({ type: 'Announcement', title: a.title, status: a.status || 'Published', date: String(a.created_at || '').slice(0, 10), url: 'announcements.html' }));
+                    if (liveIndex.length) {
+                        allRecordsSearchIndex.length = 0;
+                        liveIndex.forEach(item => allRecordsSearchIndex.push(item));
+                        executeSearch();
+                    }
+                } catch (err) {}
+            }
         });
     </script>
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261201"></script>
 </body>
 </html>

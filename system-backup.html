@@ -231,22 +231,38 @@
     </div>
 
     <script>
-        function downloadDatabaseSnapshot() {
-            const registeredUsers = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
+        async function downloadDatabaseSnapshot() {
+            let users = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
+            let research = [], extension = [], documents = [], announcements = [], activities = [];
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const [u, r, e, d, a, act] = await Promise.all([
+                    OVPRE_SUPABASE.fetchUsers ? OVPRE_SUPABASE.fetchUsers() : null,
+                    OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : null,
+                    OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : null,
+                    OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : null,
+                    OVPRE_SUPABASE.fetchAnnouncements ? OVPRE_SUPABASE.fetchAnnouncements() : null,
+                    OVPRE_SUPABASE.fetchActivities ? OVPRE_SUPABASE.fetchActivities() : null
+                ]);
+                if (Array.isArray(u)) users = u;
+                if (Array.isArray(r)) research = r;
+                if (Array.isArray(e)) extension = e;
+                if (Array.isArray(d)) documents = d;
+                if (Array.isArray(a)) announcements = a;
+                if (Array.isArray(act)) activities = act;
+            }
             const payload = {
-                format: 'ovpre-database-backup-v1',
+                format: 'ovpre-database-backup-v2',
                 created_at: new Date().toISOString(),
-                database: 'ovpre_db',
-                institution: 'Dalubhasaan ng Lungsod ng San Pablo (DLSP)',
+                database: 'supabase_ovpre',
+                institution: 'Pamantasan ng Lungsod ng San Pablo (PLSP)',
                 office: 'Office of the Vice President for Research and Extension (OVPRE)',
                 tables: {
-                    users: registeredUsers,
-                    departments: [
-                        { id: 1, name: 'CCST' }, { id: 2, name: 'COE' }, { id: 3, name: 'CONAHS' },
-                        { id: 4, name: 'CAS' }, { id: 5, name: 'CBA' }, { id: 6, name: 'CTE' }
-                    ],
-                    proposals_count: 16,
-                    extension_projects_count: 7,
+                    users: users,
+                    research_projects: research,
+                    extension_projects: extension,
+                    documents: documents,
+                    announcements: announcements,
+                    activities: activities,
                     backup_timestamp: Date.now()
                 }
             };
@@ -351,5 +367,7 @@
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261201"></script>
 </body>
 </html>

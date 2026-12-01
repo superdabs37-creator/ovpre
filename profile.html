@@ -231,11 +231,20 @@
             } catch(e) {}
         }
 
-        function saveUserPhoto(photo) {
+        async function saveUserPhoto(photo) {
             const userJson = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user') || '{}';
             try {
                 const u = JSON.parse(userJson);
-                if (photo) { u.photo = photo; } else { delete u.photo; }
+                if (photo) {
+                    u.photo = photo;
+                    u.profile_photo = photo;
+                } else {
+                    delete u.photo;
+                    delete u.profile_photo;
+                }
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && u.id && /^\d+$/.test(String(u.id))) {
+                    await OVPRE_SUPABASE.updateUser(u.id, { profile_photo: photo || null });
+                }
                 sessionStorage.setItem('irecord_user', JSON.stringify(u));
                 localStorage.setItem('irecord_user', JSON.stringify(u));
                 window.location.reload();

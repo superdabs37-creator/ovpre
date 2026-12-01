@@ -538,11 +538,14 @@
     </div>
 
     <script>
+        let reportTrendChartInstance = null;
+        let reportStatusChartInstance = null;
+
         // Charts Initialization
         window.addEventListener('DOMContentLoaded', () => {
             const ctxTrend = document.getElementById('reportTrendChart');
             if (ctxTrend) {
-                new Chart(ctxTrend, {
+                reportTrendChartInstance = new Chart(ctxTrend, {
                     type: 'line',
                     data: {
                         labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
@@ -576,7 +579,7 @@
 
             const ctxStatus = document.getElementById('reportStatusChart');
             if (ctxStatus) {
-                new Chart(ctxStatus, {
+                reportStatusChartInstance = new Chart(ctxStatus, {
                     type: 'doughnut',
                     data: {
                         labels: ['Approved / Completed', 'Under Review', 'Pending Screening'],
@@ -780,13 +783,150 @@
             }
         }
 
+        async function loadReportsFromSupabase() {
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) return;
+            try {
+                const [rawRes, rawExt, rawDocs] = await Promise.all([
+                    OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : Promise.resolve(null),
+                    OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : Promise.resolve(null),
+                    OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : Promise.resolve(null)
+                ]);
+
+                const resList = Array.isArray(rawRes) ? rawRes.map(r => OVPRE_SUPABASE.mapResearchToLocal(r)).filter(r => !r.archived) : [];
+                const extList = Array.isArray(rawExt) ? rawExt.map(e => OVPRE_SUPABASE.mapExtensionToLocal(e)).filter(e => !e.archived) : [];
+                const docsList = Array.isArray(rawDocs) ? rawDocs.map(d => OVPRE_SUPABASE.mapDocumentToLocal(d)).filter(d => !d.archived) : [];
+
+                if (!resList.length && !extList.length) return;
+
+                const normCol = (val) => {
+                    const s = String(val || '').toUpperCase();
+                    for (const c of ['CCST', 'COE', 'CONAHS', 'CAS', 'CBA', 'CTE', 'CTHM', 'CPAG', 'CPE', 'OVPRE']) {
+                        if (s.includes(c)) return c;
+                    }
+                    if (s.includes('COMPUTER')) return 'CCST';
+                    if (s.includes('ENGINEERING')) return 'COE';
+                    if (s.includes('NURSING')) return 'CONAHS';
+                    if (s.includes('ARTS')) return 'CAS';
+                    if (s.includes('BUSINESS')) return 'CBA';
+                    if (s.includes('TEACHER')) return 'CTE';
+                    if (s.includes('TOURISM') || s.includes('HOSPITALITY')) return 'CTHM';
+                    return 'OVPRE';
+                };
+
+                const normStatus = (st) => {
+                    const s = String(st || '').toLowerCase();
+                    if (s.includes('approved') || s.includes('completed')) return 'Approved';
+                    if (s.includes('review') || s.includes('endorsed') || s.includes('director') || s.includes('executive')) return 'Under Review';
+                    return 'Pending';
+                };
+
+                const combined = [];
+                resList.forEach(r => combined.push({
+                    code: 'RES-' + String(r.id).padStart(4, '0'),
+                    title: r.title,
+                    track: 'Research',
+                    college: normCol(r.college),
+                    lead: r.researchers || 'Faculty Researcher',
+                    date: r.created_at || '2026-01-01',
+                    status: normStatus(r.status),
+                    grant: Number(r.approved_budget || r.budget || 0)
+                }));
+                extList.forEach(e => combined.push({
+                    code: 'EXT-' + String(e.id).padStart(4, '0'),
+                    title: e.title,
+                    track: 'Extension',
+                    college: normCol(e.college),
+                    lead: e.coordinator || 'Faculty Extensionist',
+                    date: e.created_at || e.start_date || '2026-01-01',
+                    status: normStatus(e.status),
+                    grant: Number(e.approved_budget || e.budget || 0)
+                }));
+
+                const tbody = document.getElementById('reportBody');
+                if (tbody && combined.length) {
+                    tbody.innerHTML = combined.map(item => {
+                        const trackStyle = item.track === 'Extension'
+                            ? 'background: #ccfbf1; color: #0f766e;'
+                            : 'background: #e0f2fe; color: #0284c7;';
+                        const stStyle = item.status === 'Approved'
+                            ? 'background: #dcfce7; color: #15803d;'
+                            : (item.status === 'Under Review' ? 'background: #e0f2fe; color: #0369a1;' : 'background: #fef3c7; color: #b45309;');
+                        const fmtDate = new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                        const fmtGrant = '₱' + item.grant.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        return `
+                            <tr data-track="${item.track}" data-college="${item.college}" data-status="${item.status}">
+                                <td style="padding: 14px 12px;"><strong>${OVPRE.h(item.title)}</strong><br><small style="color:#64748b;">${item.code}</small></td>
+                                <td><span style="${trackStyle} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${item.track}</span></td>
+                                <td>${item.college}</td>
+                                <td>${OVPRE.h(item.lead)}</td>
+                                <td>${fmtDate}</td>
+                                <td><span style="${stStyle} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${item.status}</span></td>
+                                <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>${fmtGrant}</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                // Update KPI stat cards
+                const totalGrants = combined.reduce((sum, x) => sum + x.grant, 0);
+                const elRes = document.getElementById('statResearch');
+                const elExt = document.getElementById('statExtension');
+                const elGrants = document.getElementById('statGrants');
+                const elAcc = document.getElementById('statAccomplishments');
+                if (elRes) elRes.textContent = resList.length;
+                if (elExt) elExt.textContent = extList.length;
+                if (elAcc) elAcc.textContent = docsList.length || combined.filter(x => x.status === 'Approved').length;
+                if (elGrants) {
+                    const fmtTotal = '₱' + Math.round(totalGrants).toLocaleString('en-US');
+                    elGrants.innerHTML = `<span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val">${fmtTotal}</span><span class="currency-mask">₱••••••</span></span>`;
+                }
+
+                // Update Status Donut chart
+                if (reportStatusChartInstance) {
+                    const appCount = combined.filter(x => x.status === 'Approved').length;
+                    const revCount = combined.filter(x => x.status === 'Under Review').length;
+                    const penCount = combined.filter(x => x.status === 'Pending').length;
+                    reportStatusChartInstance.data.datasets[0].data = [appCount, revCount, penCount];
+                    reportStatusChartInstance.update();
+                }
+
+                // Update Trend chart for last 6 months
+                if (reportTrendChartInstance) {
+                    const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    const now = new Date();
+                    const labels = [], rCounts = [], eCounts = [];
+                    for (let i = 5; i >= 0; i--) {
+                        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                        const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                        labels.push(mNames[d.getMonth()]);
+                        rCounts.push(resList.filter(r => String(r.created_at || '').startsWith(ym)).length);
+                        eCounts.push(extList.filter(e => String(e.created_at || e.start_date || '').startsWith(ym)).length);
+                    }
+                    reportTrendChartInstance.data.labels = labels;
+                    reportTrendChartInstance.data.datasets[0].data = rCounts;
+                    reportTrendChartInstance.data.datasets[1].data = eCounts;
+                    reportTrendChartInstance.update();
+                }
+
+                applyFilters();
+                updatePrintSummaryMeta();
+            } catch (err) {
+                console.warn('[OVPRE Reports] Supabase sync notice:', err && err.message);
+            }
+        }
+
         window.addEventListener('beforeprint', updatePrintSummaryMeta);
-        document.addEventListener('DOMContentLoaded', updatePrintSummaryMeta);
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePrintSummaryMeta();
+            loadReportsFromSupabase();
+        });
 
     </script>
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261201"></script>
 </body>
 </html>
 

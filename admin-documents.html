@@ -1968,6 +1968,12 @@
                     date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
                 });
                 saveDocs(all);
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(doc.id))) {
+                    OVPRE_SUPABASE.updateDocument(doc.id, {
+                        status: doc.status,
+                        status_remarks: remarks
+                    });
+                }
             }
 
             OVPRE.closeModal('reviewModal');
@@ -1991,6 +1997,9 @@
             });
 
             saveDocs(all);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(doc.id))) {
+                OVPRE_SUPABASE.updateDocument(doc.id, { archived_at: new Date().toISOString() });
+            }
             OVPRE.closeModal('manageDocModal');
             OVPRE.toast('Record successfully moved to archived records.', 'success');
             renderRecordsTable();
@@ -2020,6 +2029,9 @@
                     date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
                 });
                 saveDocs(all);
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(doc.id))) {
+                    OVPRE_SUPABASE.updateDocument(doc.id, { archived_at: null });
+                }
             }
 
             OVPRE.closeModal('restoreDocModal');
@@ -2063,6 +2075,24 @@
 
             all.unshift(newDoc);
             saveDocs(all);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                OVPRE_SUPABASE.createDocument({
+                    title,
+                    author,
+                    department: department_name,
+                    original_filename,
+                    filename: original_filename,
+                    submission_date: newDoc.submission_date,
+                    status: 'Under Review',
+                    status_remarks: newDoc.status_remarks
+                }).then(created => {
+                    if (created && created.id) {
+                        newDoc.id = created.id;
+                        saveDocs(all);
+                        renderRecordsTable();
+                    }
+                });
+            }
 
             OVPRE.closeModal('uploadModal');
             document.getElementById('uploadDocForm').reset();
@@ -2083,7 +2113,12 @@
                 const isArchived = (currentTab === 'archived');
                 selected.forEach(id => {
                     const doc = all.find(d => Number(d.id) === Number(id));
-                    if (doc) doc.archived = !isArchived;
+                    if (doc) {
+                        doc.archived = !isArchived;
+                        if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(doc.id))) {
+                            OVPRE_SUPABASE.updateDocument(doc.id, { archived_at: doc.archived ? new Date().toISOString() : null });
+                        }
+                    }
                 });
                 saveDocs(all);
                 OVPRE.toast(selected.length + ' record(s) successfully ' + (isArchived ? 'retrieved' : 'archived') + '.', 'success');
@@ -2092,6 +2127,7 @@
                 OVPRE.toast(selected.length + ' item(s) processed.', 'success');
             }
         }
+        window.renderDocuments = renderRecordsTable;
 
         function handleRestoreAnnouncement(id) {
             OVPRE.toast('Announcement successfully restored to published announcements!', 'success');

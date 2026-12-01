@@ -704,6 +704,15 @@
                 };
                 activities.unshift(newAct);
                 saveActivities(activities);
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                    OVPRE_SUPABASE.createActivity(newAct).then(function(created) {
+                        if (created && created.id) {
+                            newAct.id = created.id;
+                            saveActivities(activities);
+                            renderAll();
+                        }
+                    });
+                }
                 renderAll();
                 closeActivityModal();
                 showNotice('success', 'Activity saved.');
@@ -719,6 +728,16 @@
                     item.venue = venue;
                     item.description = description;
                     saveActivities(activities);
+                    if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(item.id))) {
+                        OVPRE_SUPABASE.updateActivity(item.id, {
+                            title: title,
+                            activity_type: type,
+                            date: dateFrom,
+                            date_to: dateTo,
+                            venue: venue,
+                            description: description
+                        });
+                    }
                     renderAll();
                     closeActivityModal();
                     showNotice('success', 'Activity updated.');
@@ -734,6 +753,9 @@
             if (item) {
                 item.archived_at = new Date().toISOString();
                 saveActivities(activities);
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(item.id))) {
+                    OVPRE_SUPABASE.updateActivity(item.id, { archived_at: item.archived_at });
+                }
                 renderAll();
                 closeActivityModal();
                 showNotice('success', 'Activity archived.');
@@ -748,6 +770,9 @@
             if (item) {
                 item.approval_status = 'Rejected';
                 saveActivities(activities);
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(item.id))) {
+                    OVPRE_SUPABASE.updateActivity(item.id, { approval_status: 'Rejected' });
+                }
                 renderAll();
                 closeActivityModal();
                 showNotice('success', 'Activity rejected and removed from the shared calendar.');
@@ -761,6 +786,9 @@
             if (item) {
                 item.approval_status = 'Approved';
                 saveActivities(activities);
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(item.id))) {
+                    OVPRE_SUPABASE.updateActivity(item.id, { approval_status: 'Approved' });
+                }
                 renderAll();
                 closeActivityModal();
                 showNotice('success', 'Activity approved and added to the shared calendar.');
