@@ -1115,109 +1115,19 @@
         };
 
         const submissionsBreakdown = [
-            { department_name: 'College of Teacher Education', total_faculty: 11, res_proposals: 4, res_publications: 2, ext_proposals: 3, ext_accomplishments: 1, total_submissions: 10 },
-            { department_name: 'College of Business Administration', total_faculty: 14, res_proposals: 5, res_publications: 3, ext_proposals: 2, ext_accomplishments: 2, total_submissions: 12 },
-            { department_name: 'College of Arts and Sciences', total_faculty: 10, res_proposals: 3, res_publications: 2, ext_proposals: 2, ext_accomplishments: 1, total_submissions: 8 },
-            { department_name: 'College of Accountancy', total_faculty: 7, res_proposals: 2, res_publications: 1, ext_proposals: 1, ext_accomplishments: 0, total_submissions: 4 },
-            { department_name: 'College of Computer Studies and Technology', total_faculty: 12, res_proposals: 6, res_publications: 4, ext_proposals: 3, ext_accomplishments: 2, total_submissions: 15 },
-            { department_name: 'College of Tourism and Hospitality Management', total_faculty: 6, res_proposals: 2, res_publications: 1, ext_proposals: 1, ext_accomplishments: 1, total_submissions: 5 },
-            { department_name: 'College of Engineering', total_faculty: 9, res_proposals: 4, res_publications: 2, ext_proposals: 2, ext_accomplishments: 1, total_submissions: 9 },
-            { department_name: 'College of Nursing and Allied Health Sciences', total_faculty: 8, res_proposals: 3, res_publications: 1, ext_proposals: 1, ext_accomplishments: 1, total_submissions: 6 },
-            { department_name: 'College of Physical Education', total_faculty: 5, res_proposals: 1, res_publications: 0, ext_proposals: 1, ext_accomplishments: 0, total_submissions: 2 }
+            { department_name: 'College of Teacher Education', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Business Administration', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Arts and Sciences', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Accountancy', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Computer Studies and Technology', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Tourism and Hospitality Management', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Engineering', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Nursing and Allied Health Sciences', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Physical Education', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 }
         ];
 
-        const completedColleges = [
-            {
-                department_name: 'College of Computer Studies and Technology',
-                projects: [
-                    { id: 1, type: 'Research', title: 'AI-Driven Early Crop Disease Detection for Calabarzon Farming', status: 'Completed', description: 'Machine learning model trained on local agrarian crop foliage images to detect leaf blight before visible manifestation.', submitter_name: 'Dr. Aris Thorne', file_name: 'AI-Driven-Crop-Disease-Detection-Model.pdf', file_url: 'research.html#proposal-1' },
-                    { id: 5, type: 'Research', title: 'Smart Campus IoT Energy Consumption Monitor', status: 'Completed', description: 'Real-time telemetry measuring sub-station electrical loads across campus academic wings.', submitter_name: 'Dr. Aris Thorne', file_name: 'Smart-Campus-IoT-Energy-System.pdf', file_url: 'research.html#proposal-5' },
-                    { id: 2, type: 'Extension', title: 'IT Skills Training & Digital Literacy for Barangay San Juan', status: 'Completed', description: 'Four-weekend computer literacy bootcamp for senior citizens and out-of-school youth in Barangay San Juan.', submitter_name: 'Prof. Clara Reyes', file_name: 'IT-Digital-Literacy-BrgySanJuan.pdf', file_url: 'extension.html#project-2' }
-                ]
-            },
-            {
-                department_name: 'College of Engineering',
-                projects: [
-                    { id: 3, type: 'Extension', title: 'Community Water Filtration System Installation in Barangay San Lucas', status: 'Completed', description: 'Design and local fabrication of gravity-fed bio-sand water filters for clean drinking water.', submitter_name: 'Engr. Katrina Valdez', file_name: 'Water-Filtration-Community-Design.pdf', file_url: 'extension.html#project-3' },
-                    { id: 6, type: 'Research', title: 'Solar-Powered Low-Cost Post-Harvest Food Dryer', status: 'Completed', description: 'Convective drying chamber powered by photovoltaic thermal panels for fruit and vegetable preservation.', submitter_name: 'Engr. Katrina Valdez', file_name: 'Solar-Dryer-Apparatus-Documentation.pdf', file_url: 'research.html#proposal-6' }
-                ]
-            },
-            {
-                department_name: 'College of Nursing and Allied Health Sciences',
-                projects: [
-                    { id: 4, type: 'Research', title: 'Pediatric Immunization Hesitancy Dynamics in Post-Pandemic Households', status: 'Completed', description: 'Mixed-method epidemiological survey on rural maternal attitudes regarding primary childhood vaccines.', submitter_name: 'Dr. Elena Ramos', file_name: 'Pediatric-Immunization-Survey-Report.pdf', file_url: 'research.html#proposal-4' }
-                ]
-            },
-            {
-                department_name: 'College of Business Administration',
-                projects: [
-                    { id: 7, type: 'Research', title: 'Micro-Enterprise E-Commerce Adoption and Supply Chain Resiliency', status: 'Completed', description: 'Empirical assessment of digital point-of-sale adoption among public market retail cooperatives.', submitter_name: 'Dr. Michael Chen', file_name: 'Micro-Enterprise-ECommerce-Adoption.pdf', file_url: 'research.html#proposal-7' },
-                    { id: 8, type: 'Extension', title: 'Financial Literacy & Bookkeeping Coaching for Market Vendors', status: 'Completed', description: 'Weekly accounting clinic assisting micro-traders in basic ledger balancing and microfinance navigation.', submitter_name: 'Prof. Leo Gomez', file_name: 'Financial-Literacy-Coaching-Modules.pdf', file_url: 'extension.html#project-8' }
-                ]
-            }
-        ];
-
-        const submissionPerformance = [
-            {
-                submitter_id: 1,
-                submitter_name: 'Dr. Aris Thorne',
-                department_name: 'College of Computer Studies and Technology',
-                research_count: 4,
-                extension_count: 2,
-                approved_count: 5,
-                submissions: [
-                    { id: 1, type: 'Research', title: 'AI-Driven Early Crop Disease Detection for Calabarzon Farming', status: 'Approved', submitted_at: '2026-01-15', description: 'Machine learning model trained on local agrarian crop foliage images to detect leaf blight before visible manifestation.', extra_info: 'Dr. A. Thorne, Engr. K. Valdez', document_url: '#' },
-                    { id: 5, type: 'Research', title: 'Smart Campus IoT Energy Consumption Monitor', status: 'Approved', submitted_at: '2026-02-10', description: 'Real-time telemetry measuring sub-station electrical loads across campus academic wings.', extra_info: 'Dr. A. Thorne', document_url: '#' },
-                    { id: 2, type: 'Extension', title: 'IT Skills Training & Digital Literacy for Barangay San Juan', status: 'Approved', submitted_at: '2026-01-20', description: 'Four-weekend computer literacy bootcamp for senior citizens and out-of-school youth in Barangay San Juan.', extra_info: 'Community Extension Office', document_url: '#' }
-                ]
-            },
-            {
-                submitter_id: 2,
-                submitter_name: 'Engr. Katrina Valdez',
-                department_name: 'College of Engineering',
-                research_count: 3,
-                extension_count: 3,
-                approved_count: 4,
-                submissions: [
-                    { id: 3, type: 'Extension', title: 'Community Water Filtration System Installation in Barangay San Lucas', status: 'Approved', submitted_at: '2026-01-25', description: 'Design and local fabrication of gravity-fed bio-sand water filters for clean drinking water.', extra_info: 'Engr. K. Valdez', document_url: '#' },
-                    { id: 6, type: 'Research', title: 'Solar-Powered Low-Cost Post-Harvest Food Dryer', status: 'Under Review', submitted_at: '2026-02-15', description: 'Convective drying chamber powered by photovoltaic thermal panels for fruit and vegetable preservation.', extra_info: 'Engr. K. Valdez', document_url: '#' }
-                ]
-            },
-            {
-                submitter_id: 3,
-                submitter_name: 'Prof. Lorna Bautista',
-                department_name: 'College of Nursing and Allied Health Sciences',
-                research_count: 3,
-                extension_count: 1,
-                approved_count: 3,
-                submissions: [
-                    { id: 4, type: 'Research', title: 'Pediatric Immunization Hesitancy Dynamics in Post-Pandemic Households', status: 'Approved', submitted_at: '2026-02-01', description: 'Mixed-method survey investigating rural healthcare hesitation factors and vaccine compliance.', extra_info: 'Prof. L. Bautista', document_url: '#' }
-                ]
-            },
-            {
-                submitter_id: 4,
-                submitter_name: 'Prof. Raymond Cruz',
-                department_name: 'College of Business Administration',
-                research_count: 3,
-                extension_count: 2,
-                approved_count: 4,
-                submissions: [
-                    { id: 7, type: 'Research', title: 'Micro-Enterprise E-Commerce Adoption and Supply Chain Resiliency', status: 'Under Review', submitted_at: '2026-02-18', description: 'Economic viability analysis of small digital payment platforms among sari-sari store operators.', extra_info: 'Prof. R. Cruz', document_url: '#' },
-                    { id: 8, type: 'Extension', title: 'Financial Literacy & Bookkeeping Coaching for Market Vendors', status: 'Approved', submitted_at: '2026-02-22', description: 'Hands-on basic accounting modules tailored for wet-market cooperative members.', extra_info: 'Prof. R. Cruz', document_url: '#' }
-                ]
-            },
-            {
-                submitter_id: 5,
-                submitter_name: 'Dr. Elena Morales',
-                department_name: 'College of Arts and Sciences',
-                research_count: 2,
-                extension_count: 1,
-                approved_count: 2,
-                submissions: [
-                    { id: 9, type: 'Research', title: 'Psychosocial Well-being and Digital Screen Fatigue Among Remote Educators', status: 'For Revision', submitted_at: '2026-02-25', description: 'Qualitative phenomenological analysis of cognitive burden during prolonged virtual instructional delivery.', extra_info: 'Dr. E. Morales', document_url: '#' }
-                ]
-            }
-        ];
+        const completedColleges = [];
+        const submissionPerformance = [];
 
         // Populate Programs Modal Content
         const programsModalContent = document.getElementById('programsModalContent');
@@ -1818,80 +1728,7 @@
         // =========================================================
         const ACTIVITY_STORAGE_KEY = 'ovpre_calendar_activities';
 
-        function getInitialCalendarActivities() {
-            return [
-                {
-                    id: 1,
-                    title: 'Annual University Research Colloquium 2026',
-                    activity_type: 'Seminar',
-                    date: '2026-11-05',
-                    date_to: '2026-11-07',
-                    start_time: '08:00',
-                    end_time: '17:00',
-                    venue: 'University Gymnasium & Performing Arts Auditorium',
-                    description: 'Multi-college academic colloquium and peer review sessions for approved faculty and graduate research studies.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                },
-                {
-                    id: 2,
-                    title: 'Grant Proposal Writing Workshop for Early-Career Faculty',
-                    activity_type: 'Workshop',
-                    date: '2026-11-15',
-                    date_to: '2026-11-17',
-                    start_time: '09:00',
-                    end_time: '16:00',
-                    venue: 'Audio-Visual Room (AVR), Main Building',
-                    description: 'Capacity building for RIUH faculty researchers and extensionists on crafting CHED- and DOST-compliant funding proposals.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                },
-                {
-                    id: 3,
-                    title: 'Barangay Health & Livelihood Community Outreach Caravan',
-                    activity_type: 'Community Outreach',
-                    date: '2026-11-22',
-                    date_to: '2026-11-24',
-                    start_time: '08:30',
-                    end_time: '15:00',
-                    venue: 'Barangay San Lucas Covered Court',
-                    description: 'Inter-college extension mission combining medical screening, digital literacy tutorials, and micro-business counseling.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                },
-                {
-                    id: 4,
-                    title: 'Regional Extension Impact & Assessment Conference',
-                    activity_type: 'Training',
-                    date: '2026-12-05',
-                    date_to: '2026-12-06',
-                    start_time: '09:00',
-                    end_time: '17:00',
-                    venue: 'University Function Hall, 3rd Floor',
-                    description: 'Annual assessment of completed community extension initiatives, monitoring deliverables and societal impact ratings.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                },
-                {
-                    id: 5,
-                    title: 'Mid-Year Thesis and Dissertation Defense Colloquium',
-                    activity_type: 'Project Defense',
-                    date: '2026-12-12',
-                    date_to: '2026-12-14',
-                    start_time: '08:00',
-                    end_time: '17:00',
-                    venue: 'Graduate School Amphitheater',
-                    description: 'Oral examination and panel defenses for candidate masters and doctoral research papers.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                }
-            ];
-        }
+        function getInitialCalendarActivities() { return []; }
 
         function loadDashboardActivities() {
             try {
@@ -2653,9 +2490,9 @@
                     ? buckets.map(b => b.label)
                     : ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
 
-                const resSeries = hasLiveRes ? buckets.map(b => b.res) : [3, 5, 7, 4, 8, 6, 9, 8, 11, 10, 14, 16];
-                const extSeries = hasLiveExt ? buckets.map(b => b.ext) : [2, 3, 3, 4, 5, 4, 6, 5, 6, 5, 7, 7];
-                const accSeries = hasLiveDocs ? buckets.map(b => b.acc) : [1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 6, 6];
+                const resSeries = hasLiveRes ? buckets.map(b => b.res) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+                const extSeries = hasLiveExt ? buckets.map(b => b.ext) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+                const accSeries = hasLiveDocs ? buckets.map(b => b.acc) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
                 const datasetResearch = {
                     label: 'Research Proposals',
@@ -2941,12 +2778,12 @@
 
                 // Default baseline metrics before local/cloud storage sync (Institutional / Super Admin / Directors)
                 if (isResearchOnlyRole) {
-                    return { approved: 11, review: 3, pending: 1, revision: 1, resDone: 11, resActive: 5, extDone: 0, extActive: 0 };
+                    return { approved: 0, review: 0, pending: 0, revision: 0, resDone: 0, resActive: 0, extDone: 0, extActive: 0 };
                 }
                 if (isExtensionOnlyRole) {
-                    return { approved: 5, review: 1, pending: 1, revision: 0, resDone: 0, resActive: 0, extDone: 5, extActive: 2 };
+                    return { approved: 0, review: 0, pending: 0, revision: 0, resDone: 0, resActive: 0, extDone: 0, extActive: 0 };
                 }
-                return { approved: 11, review: 5, pending: 4, revision: 3, resDone: 11, resActive: 5, extDone: 5, extActive: 2 };
+                return { approved: 0, review: 0, pending: 0, revision: 0, resDone: 0, resActive: 0, extDone: 0, extActive: 0 };
             }
 
             function updateSubmissionCompletionAnalyticsUI() {

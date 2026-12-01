@@ -92,7 +92,7 @@
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <span id="logCountBadge" style="font-size: 0.85rem; font-weight: 700; color: #166534; background: #f0fdf4; padding: 6px 14px; border-radius: 999px;">
-                            Showing 8 Recent Events
+                            Showing 0 Recent Events
                         </span>
                         <button type="button" onclick="exportAuditLog()" style="padding: 7px 15px; border-radius: 8px; font-weight: 700; font-size: 0.84rem; background: #f0fdf4; color: #15803d; border: 1.5px solid #86efac; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                             <i class="ri-file-download-line"></i> Export CSV
@@ -114,72 +114,7 @@
                                     <th style="padding: 12px;">Time</th>
                                 </tr>
                             </thead>
-                            <tbody id="activityBody">
-                                <tr data-category="Auth">
-                                    <td style="padding: 14px 12px;"><strong>Super Administrator</strong><br><small style="color: #64748b;">Super Admin</small></td>
-                                    <td style="padding: 14px 12px;"><i class="ri-login-circle-line" style="color: #15803d;"></i> Login completed successfully</td>
-                                    <td><span style="background: #f0fdf4; color: #15803d; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.74rem;">Auth</span></td>
-                                    <td style="padding: 14px 12px; font-family: monospace; font-size: 0.86rem; color: #475569;">192.168.1.10</td>
-                                    <td style="padding: 14px 12px; color: #475569;">Nov 11, 2026</td>
-                                    <td style="padding: 14px 12px; color: #64748b;">03:15 AM</td>
-                                </tr>
-                                <tr data-category="Research">
-                                    <td style="padding: 14px 12px;"><strong>Dr. Aris Ramos</strong><br><small style="color: #64748b;">Research Director</small></td>
-                                    <td style="padding: 14px 12px;"><i class="ri-checkbox-circle-line" style="color: #0284c7;"></i> Director evaluation &amp; score assigned to RIUH Proposal #104</td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.74rem;">Research</span></td>
-                                    <td style="padding: 14px 12px; font-family: monospace; font-size: 0.86rem; color: #475569;">192.168.1.25</td>
-                                    <td style="padding: 14px 12px; color: #475569;">Nov 10, 2026</td>
-                                    <td style="padding: 14px 12px; color: #64748b;">04:30 PM</td>
-                                </tr>
-                                <tr data-category="Research">
-                                    <td style="padding: 14px 12px;"><strong>Prof. Engr. Mark Santos</strong><br><small style="color: #64748b;">Research Coordinator</small></td>
-                                    <td style="padding: 14px 12px;"><i class="ri-check-double-line" style="color: #7c3aed;"></i> Endorsed proposal "AI-Driven Soil Salinity Mapping" to Director</td>
-                                    <td><span style="background: #ede9fe; color: #7c3aed; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.74rem;">Research</span></td>
-                                    <td style="padding: 14px 12px; font-family: monospace; font-size: 0.86rem; color: #475569;">192.168.1.32</td>
-                                    <td style="padding: 14px 12px; color: #475569;">Nov 09, 2026</td>
-                                    <td style="padding: 14px 12px; color: #64748b;">11:20 AM</td>
-                                </tr>
-                                <tr data-category="Research">
-                                    <td style="padding: 14px 12px;"><strong>Prof. Juan Dela Cruz</strong><br><small style="color: #64748b;">Faculty Researcher</small></td>
-                                    <td style="padding: 14px 12px;"><i class="ri-file-upload-line" style="color: #15803d;"></i> Submitted research proposal "AI-Driven Soil Salinity Mapping"</td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.74rem;">Research</span></td>
-                                    <td style="padding: 14px 12px; font-family: monospace; font-size: 0.86rem; color: #475569;">192.168.1.44</td>
-                                    <td style="padding: 14px 12px; color: #475569;">Nov 08, 2026</td>
-                                    <td style="padding: 14px 12px; color: #64748b;">09:15 AM</td>
-                                </tr>
-                                <tr data-category="Extension">
-                                    <td style="padding: 14px 12px;"><strong>Dr. Maricel Gomez</strong><br><small style="color: #64748b;">Extension Director</small></td>
-                                    <td style="padding: 14px 12px;"><i class="ri-community-line" style="color: #0f766e;"></i> Approved Barangay Health Sanitation MoA extension program</td>
-                                    <td><span style="background: #ccfbf1; color: #0f766e; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.74rem;">Extension</span></td>
-                                    <td style="padding: 14px 12px; font-family: monospace; font-size: 0.86rem; color: #475569;">192.168.1.18</td>
-                                    <td style="padding: 14px 12px; color: #475569;">Nov 07, 2026</td>
-                                    <td style="padding: 14px 12px; color: #64748b;">02:40 PM</td>
-                                </tr>
-                                <tr data-category="Admin">
-                                    <td style="padding: 14px 12px;"><strong>Super Administrator</strong><br><small style="color: #64748b;">Super Admin</small></td>
-                                    <td style="padding: 14px 12px;"><i class="ri-database-2-line" style="color: #b45309;"></i> Downloaded full JSON database snapshot backup</td>
-                                    <td><span style="background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.74rem;">Admin</span></td>
-                                    <td style="padding: 14px 12px; font-family: monospace; font-size: 0.86rem; color: #475569;">192.168.1.10</td>
-                                    <td style="padding: 14px 12px; color: #475569;">Nov 06, 2026</td>
-                                    <td style="padding: 14px 12px; color: #64748b;">08:50 AM</td>
-                                </tr>
-                                <tr data-category="Auth">
-                                    <td style="padding: 14px 12px;"><strong>Prof. Maria Bautista</strong><br><small style="color: #64748b;">Faculty Extensionist</small></td>
-                                    <td style="padding: 14px 12px;"><i class="ri-user-add-line" style="color: #15803d;"></i> Self-registered active account (Faculty Extensionist)</td>
-                                    <td><span style="background: #f0fdf4; color: #15803d; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.74rem;">Auth</span></td>
-                                    <td style="padding: 14px 12px; font-family: monospace; font-size: 0.86rem; color: #475569;">192.168.1.52</td>
-                                    <td style="padding: 14px 12px; color: #475569;">Nov 05, 2026</td>
-                                    <td style="padding: 14px 12px; color: #64748b;">01:10 PM</td>
-                                </tr>
-                                <tr data-category="Admin">
-                                    <td style="padding: 14px 12px;"><strong>Super Administrator</strong><br><small style="color: #64748b;">Super Admin</small></td>
-                                    <td style="padding: 14px 12px;"><i class="ri-settings-3-line" style="color: #475569;"></i> Updated university system configuration settings</td>
-                                    <td><span style="background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.74rem;">Admin</span></td>
-                                    <td style="padding: 14px 12px; font-family: monospace; font-size: 0.86rem; color: #475569;">192.168.1.10</td>
-                                    <td style="padding: 14px 12px; color: #475569;">Nov 04, 2026</td>
-                                    <td style="padding: 14px 12px; color: #64748b;">10:05 AM</td>
-                                </tr>
-                            </tbody>
+                            <tbody id="activityBody"></tbody>
                         </table>
                     </div>
                 </article>
