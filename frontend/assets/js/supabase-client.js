@@ -546,8 +546,21 @@
                     .ilike(col, clean)
                     .is('deleted_at', null)
                     .limit(1);
-                if (error) throw error;
-                return (data && data.length) ? this.mapUserToLocal(data[0]) : null;
+                if (!error && data && data.length) {
+                    return this.mapUserToLocal(data[0]);
+                }
+
+                // Pre-login fallback via safe SECURITY DEFINER RPC (works even when anon SELECT is blocked by RLS)
+                const { data: rpcEmail, error: rpcErr } = await client.rpc('resolve_login_email', {
+                    p_identifier: clean
+                });
+                if (!rpcErr && rpcEmail) {
+                    return {
+                        username: clean.includes('@') ? clean.split('@')[0] : clean,
+                        email: String(rpcEmail).trim()
+                    };
+                }
+                return null;
             } catch (err) {
                 console.warn('[OVPRE Supabase] findUserByIdentifier failed:', err.message);
                 return null;
