@@ -22,9 +22,27 @@
 
             const token = window.SUPABASE_ACCESS_TOKEN || sessionStorage.getItem('supabase_access_token') || localStorage.getItem('supabase_access_token');
             const refreshToken = window.SUPABASE_REFRESH_TOKEN || sessionStorage.getItem('supabase_refresh_token') || localStorage.getItem('supabase_refresh_token');
-            if (token && client.auth && typeof client.auth.setSession === 'function') {
-                sessionReadyPromise = client.auth.setSession({ access_token: token, refresh_token: refreshToken || '' })
-                    .then(() => console.info('[OVPRE Supabase] Authenticated session established.'))
+            if (client.auth && typeof client.auth.getSession === 'function') {
+                sessionReadyPromise = client.auth.getSession()
+                    .then(({ data }) => {
+                        if (data && data.session) {
+                            console.info('[OVPRE Supabase] Active session restored.');
+                            return;
+                        }
+                        if (token && typeof client.auth.setSession === 'function') {
+                            return client.auth.setSession({ access_token: token, refresh_token: refreshToken || '' })
+                                .then((res) => {
+                                    if (res && res.error) {
+                                        sessionStorage.removeItem('supabase_access_token');
+                                        localStorage.removeItem('supabase_access_token');
+                                        sessionStorage.removeItem('supabase_refresh_token');
+                                        localStorage.removeItem('supabase_refresh_token');
+                                    } else {
+                                        console.info('[OVPRE Supabase] Authenticated session established.');
+                                    }
+                                });
+                        }
+                    })
                     .catch((err) => console.warn('[OVPRE Supabase] Session sync notice:', err.message));
             }
         } catch (e) {
@@ -821,6 +839,7 @@
                 };
 
                 let dbUser = null;
+                let lastDbErr = null;
                 if (authUser && authUser.id) {
                     const { data: rpcRow, error: rpcErr } = await client.rpc('register_user_profile', {
                         p_auth_user_id: authUser.id,
@@ -837,6 +856,7 @@
                     if (!rpcErr && rpcRow) {
                         dbUser = this.mapUserToLocal(rpcRow);
                     } else if (rpcErr) {
+                        lastDbErr = rpcErr;
                         console.warn('[OVPRE Supabase] register_user_profile RPC notice:', rpcErr.message);
                     }
                 }
@@ -849,8 +869,13 @@
                     if (!dbError && inserted && inserted.length) {
                         dbUser = this.mapUserToLocal(inserted[0]);
                     } else if (dbError) {
+                        lastDbErr = dbError;
                         console.warn('[OVPRE Supabase] users table insert notice:', dbError.message);
                     }
+                }
+
+                if (!dbUser && lastDbErr) {
+                    return { user: null, session: null, error: lastDbErr };
                 }
 
                 return {
