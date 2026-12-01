@@ -18,9 +18,8 @@ TRUNCATE TABLE
     public.announcements
 RESTART IDENTITY CASCADE;
 
--- 2. Clear uploaded files in Supabase Storage bucket (irecord-records)
-DELETE FROM storage.objects
-WHERE bucket_id = 'irecord-records';
+-- 2. Note: Supabase blocks direct SQL deletion on storage.objects.
+--    To clear uploaded files, go to Supabase Dashboard -> Storage -> irecord-records -> Empty bucket.
 
 -- 3. Remove all created user accounts EXCEPT Super Admin (superdabs37@gmail.com)
 DELETE FROM public.users
