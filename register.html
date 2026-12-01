@@ -2036,6 +2036,8 @@
             if (res.session) {
                 sessionStorage.setItem('supabase_access_token', res.session.access_token);
                 sessionStorage.setItem('supabase_refresh_token', res.session.refresh_token);
+                localStorage.setItem('supabase_access_token', res.session.access_token);
+                localStorage.setItem('supabase_refresh_token', res.session.refresh_token);
             }
         }
 

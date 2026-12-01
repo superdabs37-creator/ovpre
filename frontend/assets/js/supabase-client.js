@@ -14,15 +14,16 @@
     };
 
     let client = null;
+    let sessionReadyPromise = Promise.resolve();
     if (window.supabase && typeof window.supabase.createClient === 'function') {
         try {
             client = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
             console.info('[OVPRE Supabase] Connected successfully to ' + SUPABASE_CONFIG.url);
 
-            const token = window.SUPABASE_ACCESS_TOKEN || sessionStorage.getItem('supabase_access_token');
-            const refreshToken = window.SUPABASE_REFRESH_TOKEN || sessionStorage.getItem('supabase_refresh_token');
+            const token = window.SUPABASE_ACCESS_TOKEN || sessionStorage.getItem('supabase_access_token') || localStorage.getItem('supabase_access_token');
+            const refreshToken = window.SUPABASE_REFRESH_TOKEN || sessionStorage.getItem('supabase_refresh_token') || localStorage.getItem('supabase_refresh_token');
             if (token && client.auth && typeof client.auth.setSession === 'function') {
-                client.auth.setSession({ access_token: token, refresh_token: refreshToken || '' })
+                sessionReadyPromise = client.auth.setSession({ access_token: token, refresh_token: refreshToken || '' })
                     .then(() => console.info('[OVPRE Supabase] Authenticated session established.'))
                     .catch((err) => console.warn('[OVPRE Supabase] Session sync notice:', err.message));
             }
@@ -570,6 +571,7 @@
         fetchUsers: async function () {
             if (!client) return null;
             try {
+                await sessionReadyPromise;
                 const { data, error } = await client
                     .from('users')
                     .select('id, auth_user_id, fullname, username, email, role, department_id, status, created_at, profile_photo')
@@ -618,14 +620,36 @@
                 };
 
                 let dbUser = null;
-                const { data: inserted, error: dbError } = await client
-                    .from('users')
-                    .insert([row])
-                    .select();
-                if (!dbError && inserted && inserted.length) {
-                    dbUser = this.mapUserToLocal(inserted[0]);
-                } else if (dbError) {
-                    console.warn('[OVPRE Supabase] users table insert notice:', dbError.message);
+                if (authUser && authUser.id) {
+                    const { data: rpcRow, error: rpcErr } = await client.rpc('register_user_profile', {
+                        p_auth_user_id: authUser.id,
+                        p_fullname: payload.fullname,
+                        p_username: payload.username,
+                        p_email: payload.email,
+                        p_phone: payload.phone || null,
+                        p_gender: payload.gender || null,
+                        p_birthday: payload.birthday || null,
+                        p_role: payload.role,
+                        p_department_id: deptId,
+                        p_status: payload.status || 'Active'
+                    });
+                    if (!rpcErr && rpcRow) {
+                        dbUser = this.mapUserToLocal(rpcRow);
+                    } else if (rpcErr) {
+                        console.warn('[OVPRE Supabase] register_user_profile RPC notice:', rpcErr.message);
+                    }
+                }
+
+                if (!dbUser) {
+                    const { data: inserted, error: dbError } = await client
+                        .from('users')
+                        .insert([row])
+                        .select();
+                    if (!dbError && inserted && inserted.length) {
+                        dbUser = this.mapUserToLocal(inserted[0]);
+                    } else if (dbError) {
+                        console.warn('[OVPRE Supabase] users table insert notice:', dbError.message);
+                    }
                 }
 
                 return {
@@ -655,6 +679,7 @@
         updateUser: async function (id, updates) {
             if (!client) return null;
             try {
+                await sessionReadyPromise;
                 const payload = Object.assign({}, updates);
                 if (payload.college !== undefined && payload.department_id === undefined) {
                     payload.department_id = this.collegeToDeptId(payload.college);
