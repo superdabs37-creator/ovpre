@@ -79,7 +79,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -169,7 +169,7 @@
 
     <script>
         function loadProfile() {
-            const userJson = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user');
+            const userJson = sessionStorage.getItem('irecord_user');
             if (userJson) {
                 try {
                     const u = JSON.parse(userJson);
@@ -202,7 +202,7 @@
 
         async function handleSaveProfile(e) {
             e.preventDefault();
-            const userJson = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user') || '{}';
+            const userJson = sessionStorage.getItem('irecord_user') || '{}';
             try {
                 const u = JSON.parse(userJson);
                 u.fullname = document.getElementById('profFullName').value.trim();
@@ -222,7 +222,7 @@
                 }
 
                 sessionStorage.setItem('irecord_user', JSON.stringify(u));
-                localStorage.setItem('irecord_user', JSON.stringify(u));
+                sessionStorage.setItem('irecord_user', JSON.stringify(u));
 
                 const toast = document.getElementById('saveToast');
                 toast.style.display = 'flex';
@@ -232,7 +232,7 @@
         }
 
         async function saveUserPhoto(photo) {
-            const userJson = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user') || '{}';
+            const userJson = sessionStorage.getItem('irecord_user') || '{}';
             try {
                 const u = JSON.parse(userJson);
                 if (photo) {
@@ -246,7 +246,7 @@
                     await OVPRE_SUPABASE.updateUser(u.id, { profile_photo: photo || null });
                 }
                 sessionStorage.setItem('irecord_user', JSON.stringify(u));
-                localStorage.setItem('irecord_user', JSON.stringify(u));
+                sessionStorage.setItem('irecord_user', JSON.stringify(u));
                 window.location.reload();
             } catch (e) {}
         }

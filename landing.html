@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Check login state to update hero button, matching PHP flow
     try {
-        const user = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user'));
+        const user = JSON.parse(sessionStorage.getItem('irecord_user'));
         if (user && user.logged_in) {
             const heroBtn = document.getElementById('heroAuthBtn');
             if (heroBtn) {

@@ -62,7 +62,7 @@
     <script>
         (function() {
             try {
-                var u = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user'));
+                var u = JSON.parse(sessionStorage.getItem('irecord_user'));
                 if (u) {
                     if (u.role === 'Research Director') {
                         document.documentElement.classList.add('role-research-director');
@@ -144,7 +144,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -878,7 +878,7 @@
     <script>
         const currentUserRole = (function() {
             try {
-                const u = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user'));
+                const u = JSON.parse(sessionStorage.getItem('irecord_user'));
                 return u && u.role ? u.role : 'Super Admin';
             } catch(e) { return 'Super Admin'; }
         })();
@@ -905,7 +905,7 @@
 
         function getCurrentDashboardUser() {
             try {
-                const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+                const raw = sessionStorage.getItem('irecord_user');
                 if (raw) return JSON.parse(raw);
             } catch (e) {}
             return { id: 1, username: 'admin', fullname: 'Super Administrator', role: 'Super Admin' };
@@ -916,7 +916,7 @@
             if (u.is_registered === true) return true;
             if (u.is_demo === true) return false;
             try {
-                const regList = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
+                const regList = JSON.parse('[]');
                 if (regList.some(r =>
                     (u.id && r.id && String(r.id) === String(u.id)) ||
                     (u.username && r.username && r.username.toLowerCase() === u.username.toLowerCase()) ||
@@ -981,8 +981,8 @@
         function getDashboardMySubmissions(u) {
             let resList = null;
             let extList = null;
-            try { resList = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null'); } catch (e) {}
-            try { extList = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null'); } catch (e) {}
+            try { resList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null'); } catch (e) {}
+            try { extList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null'); } catch (e) {}
 
             let myRes = [];
             let myExt = [];
@@ -1017,8 +1017,8 @@
         function getDashboardDeptSubmissions(deptCode) {
             let resList = null;
             let extList = null;
-            try { resList = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null'); } catch (e) {}
-            try { extList = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null'); } catch (e) {}
+            try { resList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null'); } catch (e) {}
+            try { extList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null'); } catch (e) {}
             const deptRes = Array.isArray(resList)
                 ? resList.filter(p => !p.archived && normalizeDashboardDept(p.department_code || p.college) === deptCode)
                 : [];
@@ -1301,7 +1301,7 @@
             });
 
             try {
-                const resStored = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null');
+                const resStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null');
                 if (Array.isArray(resStored)) {
                     resStored.forEach(r => {
                         if (r.archived) return;
@@ -1329,7 +1329,7 @@
             } catch (e) {}
 
             try {
-                const extStored = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null');
+                const extStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null');
                 if (Array.isArray(extStored)) {
                     extStored.forEach(ex => {
                         if (ex.archived) return;
@@ -1895,7 +1895,7 @@
 
         function loadDashboardActivities() {
             try {
-                const stored = localStorage.getItem(ACTIVITY_STORAGE_KEY);
+                const stored = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__[ACTIVITY_STORAGE_KEY] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__[ACTIVITY_STORAGE_KEY]) : null);
                 if (stored) {
                     const parsed = JSON.parse(stored);
                     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -1908,7 +1908,7 @@
                             }
                         });
                         if (healed) {
-                            try { localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(parsed)); } catch (e) {}
+                            try { (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})(ACTIVITY_STORAGE_KEY,parsed); } catch (e) {}
                         }
                         return parsed;
                     }
@@ -1918,7 +1918,7 @@
             }
             const initial = getInitialCalendarActivities();
             try {
-                localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(initial));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})(ACTIVITY_STORAGE_KEY,initial);
             } catch (e) {}
             return initial;
         }
@@ -2867,8 +2867,8 @@
             function computeRealAnalyticsMetrics() {
                 let resList = null;
                 let extList = null;
-                try { resList = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null'); } catch (e) {}
-                try { extList = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null'); } catch (e) {}
+                try { resList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null'); } catch (e) {}
+                try { extList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null'); } catch (e) {}
 
                 const u = getCurrentDashboardUser();
                 const userDeptCode = isDeptScopedRole ? normalizeDashboardDept(u.department || u.college || '') : '';
@@ -3220,10 +3220,10 @@
                     const mappedDocs = Array.isArray(rawDocs) ? rawDocs.map(d => OVPRE_SUPABASE.mapDocumentToLocal(d)) : null;
                     const mappedActs = Array.isArray(rawActs) ? rawActs.map(a => OVPRE_SUPABASE.mapActivityToLocal(a)) : null;
 
-                    if (mappedRes && mappedRes.length) localStorage.setItem('ovpre_research_projects', JSON.stringify(mappedRes));
-                    if (mappedExt && mappedExt.length) localStorage.setItem('ovpre_extension_projects', JSON.stringify(mappedExt));
-                    if (mappedDocs && mappedDocs.length) localStorage.setItem('ovpre_admin_documents', JSON.stringify(mappedDocs));
-                    if (mappedActs && mappedActs.length) localStorage.setItem('ovpre_activities', JSON.stringify(mappedActs));
+                    if (mappedRes && mappedRes.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',mappedRes);
+                    if (mappedExt && mappedExt.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_extension_projects',mappedExt);
+                    if (mappedDocs && mappedDocs.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',mappedDocs);
+                    if (mappedActs && mappedActs.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_activities',mappedActs);
 
                     // Update KPI Cards only when live Supabase rows are returned (avoids zeroing out on Quick Role Testing / anon RLS)
                     const kpiRec = document.getElementById('kpiAcademicRecordsCount');

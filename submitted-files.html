@@ -70,7 +70,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -219,7 +219,7 @@
 
         function getStoredFiles() {
             try {
-                const stored = localStorage.getItem('irecord_submitted_files');
+                const stored = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['irecord_submitted_files'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['irecord_submitted_files']) : null);
                 if (stored) return JSON.parse(stored);
             } catch(e) {}
             return defaultFiles;
@@ -227,7 +227,7 @@
 
         function saveStoredFiles(files) {
             try {
-                localStorage.setItem('irecord_submitted_files', JSON.stringify(files));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('irecord_submitted_files',files);
             } catch(e) {}
         }
 
@@ -280,7 +280,7 @@
         function isMySubmittedFile(f) {
             let u = {};
             try {
-                u = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user') || '{}');
+                u = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
             } catch (e) {}
             const role = (u.role || 'Super Admin').toLowerCase();
             const isFaculty = role.includes('faculty') || role === 'researcher' || role === 'extensionist';
@@ -301,7 +301,7 @@
             let isReg = Boolean(u.is_registered);
             if (!isReg && !u.is_demo) {
                 try {
-                    const regList = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
+                    const regList = JSON.parse('[]');
                     isReg = regList.some(r =>
                         (u.id && r.id && String(r.id) === String(u.id)) ||
                         (u.username && r.username && r.username.toLowerCase() === myUsername)

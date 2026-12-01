@@ -79,11 +79,11 @@
             if (urlParams.get('logout') === '1') {
                 try {
                     sessionStorage.removeItem('irecord_user');
-                    localStorage.removeItem('irecord_user');
+                    
                     sessionStorage.removeItem('supabase_access_token');
-                    localStorage.removeItem('supabase_access_token');
+                    
                     sessionStorage.removeItem('supabase_refresh_token');
-                    localStorage.removeItem('supabase_refresh_token');
+                    
                     if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth) {
                         OVPRE_SUPABASE.client.auth.signOut().catch(() => {});
                     }
@@ -234,12 +234,12 @@
                             };
 
                             sessionStorage.setItem('irecord_user', JSON.stringify(userSession));
-                            localStorage.setItem('irecord_user', JSON.stringify(userSession));
+                            sessionStorage.setItem('irecord_user', JSON.stringify(userSession));
                             if (data.session) {
                                 sessionStorage.setItem('supabase_access_token', data.session.access_token);
                                 sessionStorage.setItem('supabase_refresh_token', data.session.refresh_token);
-                                localStorage.setItem('supabase_access_token', data.session.access_token);
-                                localStorage.setItem('supabase_refresh_token', data.session.refresh_token);
+                                sessionStorage.setItem('supabase_access_token', data.session.access_token);
+                                sessionStorage.setItem('supabase_refresh_token', data.session.refresh_token);
                             }
 
                             noticeBox.style.display = 'flex';

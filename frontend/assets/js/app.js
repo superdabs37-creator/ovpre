@@ -22,7 +22,7 @@ if (sidebarToggle && sidebar) {
             const isExpanded = appShell ? appShell.classList.toggle('sidebar-expanded') : sidebar.classList.toggle('expanded');
             sidebarToggle.setAttribute('aria-expanded', String(isExpanded));
             try {
-                localStorage.setItem('ovpre_admin_sidebar_expanded', isExpanded ? '1' : '0');
+                sessionStorage.setItem('ovpre_admin_sidebar_expanded', isExpanded ? '1' : '0');
             } catch (e) {}
         } else {
             setSidebarOpen(!sidebar.classList.contains('open'));
@@ -41,7 +41,7 @@ if (sidebarToggle && sidebar) {
 
     // Restore desktop sidebar expanded state from localStorage
     try {
-        const stored = localStorage.getItem('ovpre_admin_sidebar_expanded');
+        const stored = sessionStorage.getItem('ovpre_admin_sidebar_expanded');
         if (window.innerWidth > 900) {
             if (stored === '0') {
                 if (appShell) appShell.classList.remove('sidebar-expanded');
@@ -2213,7 +2213,7 @@ if (document.readyState === 'loading') {
 
     function setMaskState(target, isMasked) {
         try {
-            localStorage.setItem(STORAGE_KEY_PREFIX + target, isMasked ? '1' : '0');
+            sessionStorage.setItem(STORAGE_KEY_PREFIX + target, isMasked ? '1' : '0');
         } catch (e) {}
 
         if (document.body) {
@@ -2239,7 +2239,7 @@ if (document.readyState === 'loading') {
     function initTarget(target, defaultMasked = false) {
         let isMasked = defaultMasked;
         try {
-            const stored = localStorage.getItem(STORAGE_KEY_PREFIX + target);
+            const stored = sessionStorage.getItem(STORAGE_KEY_PREFIX + target);
             if (stored !== null) {
                 isMasked = stored === '1';
             }
@@ -2255,7 +2255,7 @@ if (document.readyState === 'loading') {
                 e.stopPropagation();
                 const target = btn.getAttribute('data-mask-target');
                 if (target) {
-                    const currentMasked = localStorage.getItem(STORAGE_KEY_PREFIX + target) === '1';
+                    const currentMasked = sessionStorage.getItem(STORAGE_KEY_PREFIX + target) === '1';
                     setMaskState(target, !currentMasked);
                 }
                 return;

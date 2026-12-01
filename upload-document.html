@@ -70,7 +70,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -169,7 +169,7 @@
 
         // Autofill author based on logged in user
         try {
-            const user = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user'));
+            const user = JSON.parse(sessionStorage.getItem('irecord_user'));
             if (user && user.fullname) {
                 document.getElementById('docAuthor').value = user.fullname;
             }
@@ -193,7 +193,7 @@
 
             let currentUser = {};
             try {
-                currentUser = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user') || '{}');
+                currentUser = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
             } catch (e) {}
 
             let uploadedFileName = fileName;
@@ -233,14 +233,14 @@
             };
             // Save to submitted files
             try {
-                let existing = JSON.parse(localStorage.getItem('irecord_submitted_files') || '[]');
+                let existing = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['irecord_submitted_files'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['irecord_submitted_files']) : null) || '[]');
                 existing.unshift(newDoc);
-                localStorage.setItem('irecord_submitted_files', JSON.stringify(existing));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('irecord_submitted_files',existing);
             } catch(err) {}
 
             // Save to admin documents
             try {
-                let adminDocs = JSON.parse(localStorage.getItem('irecord_admin_documents') || '[]');
+                let adminDocs = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['irecord_admin_documents'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['irecord_admin_documents']) : null) || '[]');
                 adminDocs.unshift({
                     id: newDoc.id,
                     title: newDoc.title,
@@ -252,7 +252,7 @@
                     description: newDoc.desc,
                     file_name: newDoc.filename
                 });
-                localStorage.setItem('irecord_admin_documents', JSON.stringify(adminDocs));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('irecord_admin_documents',adminDocs);
             } catch(err) {}
 
             const toast = document.getElementById('uploadToast');

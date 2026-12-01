@@ -36,7 +36,7 @@
 
         let activeUser = null;
         try {
-            activeUser = JSON.parse(sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user') || 'null');
+            activeUser = JSON.parse(sessionStorage.getItem('irecord_user') || 'null');
         } catch (e) {
             activeUser = null;
         }
@@ -54,11 +54,11 @@
         if (!logoutLink) return;
         try {
             sessionStorage.removeItem('irecord_user');
-            localStorage.removeItem('irecord_user');
+            
             sessionStorage.removeItem('supabase_access_token');
-            localStorage.removeItem('supabase_access_token');
+            
             sessionStorage.removeItem('supabase_refresh_token');
-            localStorage.removeItem('supabase_refresh_token');
+            
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth) {
                 OVPRE_SUPABASE.client.auth.signOut().catch(function () {});
             }
@@ -101,15 +101,15 @@
     OVPRE.store = {
         get(key, seed) {
             try {
-                const raw = localStorage.getItem(key);
-                if (raw) return JSON.parse(raw);
+                window.__OVPRE_MEM_STORE__ = window.__OVPRE_MEM_STORE__ || {};
+            if (Object.prototype.hasOwnProperty.call(window.__OVPRE_MEM_STORE__, key)) return window.__OVPRE_MEM_STORE__[key];
             } catch (e) { /* fall through to seed */ }
             const fresh = JSON.parse(JSON.stringify(seed === undefined ? [] : seed));
-            try { localStorage.setItem(key, JSON.stringify(fresh)); } catch (e) { /* ignore */ }
+            try { window.__OVPRE_MEM_STORE__[key] = fresh; } catch (e) { /* ignore */ }
             return fresh;
         },
         set(key, value) {
-            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+            try { window.__OVPRE_MEM_STORE__ = window.__OVPRE_MEM_STORE__ || {}; window.__OVPRE_MEM_STORE__[key] = value; } catch (e) { /* ignore */ }
             return value;
         },
         nextId(list) {
@@ -142,7 +142,7 @@
     OVPRE.user = function () {
         let user = null;
         try {
-            user = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user') || 'null');
+            user = JSON.parse(sessionStorage.getItem('irecord_user') || 'null');
         } catch (e) { user = null; }
         user = user || { id: 1, fullname: 'Super Administrator', role: 'Super Admin', department: '' };
         user.role = normalizeRole(user.role);
@@ -292,7 +292,7 @@
                         abstract: p.abstract || '',
                         archived: Boolean(p.archived_at)
                     }));
-                    localStorage.setItem('ovpre_research_projects', JSON.stringify(mapped));
+                    OVPRE.store.set('ovpre_research_projects', mapped);
                     if (typeof window.renderTable === 'function') window.renderTable();
                 }
             }
@@ -314,7 +314,7 @@
                         status: p.status || 'Pending Coordinator Review',
                         archived: Boolean(p.archived_at)
                     }));
-                    localStorage.setItem('ovpre_extension_projects', JSON.stringify(mapped));
+                    OVPRE.store.set('ovpre_extension_projects', mapped);
                     if (typeof window.renderTable === 'function') window.renderTable();
                 }
             }
@@ -333,7 +333,7 @@
                         content: a.content || '',
                         status: a.status || 'Published'
                     }));
-                    localStorage.setItem('ovpre_announcements', JSON.stringify(mapped));
+                    OVPRE.store.set('ovpre_announcements', mapped);
                     if (typeof window.renderAnnouncements === 'function') window.renderAnnouncements();
                 }
             }
@@ -342,7 +342,7 @@
                 const acts = await OVPRE_SUPABASE.fetchActivities();
                 if (Array.isArray(acts) && acts.length) {
                     const mapped = acts.map(a => OVPRE_SUPABASE.mapActivityToLocal ? OVPRE_SUPABASE.mapActivityToLocal(a) : a);
-                    localStorage.setItem('ovpre_activities', JSON.stringify(mapped));
+                    OVPRE.store.set('ovpre_activities', mapped);
                     if (typeof window.renderActivities === 'function') window.renderActivities();
                     if (typeof window.renderCalendar === 'function') window.renderCalendar();
                 }
@@ -352,8 +352,8 @@
                 const docs = await OVPRE_SUPABASE.fetchDocuments();
                 if (Array.isArray(docs) && docs.length) {
                     const mapped = docs.map(d => OVPRE_SUPABASE.mapDocumentToLocal ? OVPRE_SUPABASE.mapDocumentToLocal(d) : d);
-                    localStorage.setItem('ovpre_admin_documents', JSON.stringify(mapped));
-                    localStorage.setItem('irecord_submitted_files', JSON.stringify(mapped));
+                    OVPRE.store.set('ovpre_admin_documents', mapped);
+                    OVPRE.store.set('irecord_submitted_files', mapped);
                     if (typeof window.renderDocuments === 'function') window.renderDocuments();
                     if (typeof window.renderSubmittedFiles === 'function') window.renderSubmittedFiles();
                 }
@@ -363,7 +363,7 @@
                 const u = OVPRE.user ? OVPRE.user() : null;
                 const notifs = await OVPRE_SUPABASE.fetchNotifications(u ? u.id : null);
                 if (Array.isArray(notifs) && notifs.length) {
-                    localStorage.setItem('ovpre_notifications', JSON.stringify(notifs));
+                    OVPRE.store.set('ovpre_notifications', notifs);
                     if (typeof window.renderNotifications === 'function') window.renderNotifications();
                 }
             }

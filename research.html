@@ -70,7 +70,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -552,7 +552,7 @@
 
         function getProjects() {
             try {
-                const raw = localStorage.getItem('ovpre_research_projects');
+                const raw = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed) && parsed.length && parsed.some(item => item.title === initialSeed[0].title)) {
@@ -573,18 +573,18 @@
                                 mutated = true;
                             }
                         });
-                        if (mutated) localStorage.setItem('ovpre_research_projects', JSON.stringify(filtered));
+                        if (mutated) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',filtered);
                         return filtered;
                     }
                 }
             } catch (e) {}
-            localStorage.setItem('ovpre_research_projects', JSON.stringify(initialSeed));
+            (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',initialSeed);
             return initialSeed;
         }
 
         function saveProjects(list) {
             try {
-                localStorage.setItem('ovpre_research_projects', JSON.stringify(list));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',list);
             } catch (e) {}
         }
 
@@ -614,7 +614,7 @@
         function getCurrentUserRole() {
             try {
                 if (window.OVPRE && OVPRE.user) return OVPRE.user().role;
-                const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+                const raw = sessionStorage.getItem('irecord_user');
                 if (raw) return JSON.parse(raw).role || 'Super Admin';
             } catch (e) {}
             return 'Super Admin';
@@ -623,7 +623,7 @@
         function getCurrentUserFullname() {
             try {
                 if (window.OVPRE && OVPRE.user) return OVPRE.user().fullname;
-                const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+                const raw = sessionStorage.getItem('irecord_user');
                 if (raw) return JSON.parse(raw).fullname || 'Super Administrator';
             } catch (e) {}
             return 'Super Administrator';
@@ -631,7 +631,7 @@
 
         function getCurrentUserObj() {
             try {
-                const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+                const raw = sessionStorage.getItem('irecord_user');
                 if (raw) return JSON.parse(raw);
             } catch (e) {}
             return { id: 1, username: 'admin', fullname: 'Super Administrator', role: 'Super Admin' };
@@ -664,7 +664,7 @@
             if (u.is_registered === true) return true;
             if (u.is_demo === true) return false;
             try {
-                const regList = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
+                const regList = JSON.parse('[]');
                 if (regList.some(r =>
                     (u.id && r.id && String(r.id) === String(u.id)) ||
                     (u.username && r.username && r.username.toLowerCase() === u.username.toLowerCase()) ||
@@ -1678,12 +1678,12 @@
         // --- INITIALIZATION ---
         document.addEventListener('DOMContentLoaded', function () {
             try {
-                const stored = localStorage.getItem('ovpre_research_projects');
+                const stored = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null);
                 if (!stored || JSON.parse(stored).length < initialSeed.length) {
-                    localStorage.setItem('ovpre_research_projects', JSON.stringify(initialSeed));
+                    (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',initialSeed);
                 }
             } catch (e) {
-                localStorage.setItem('ovpre_research_projects', JSON.stringify(initialSeed));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',initialSeed);
             }
             renderTable();
             if (typeof filterCollegeOptionsForUser === 'function') {

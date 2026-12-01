@@ -210,7 +210,7 @@
 
     function getCurrentUser() {
         try {
-            const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+            const raw = sessionStorage.getItem('irecord_user');
             if (raw) {
                 const parsed = JSON.parse(raw);
                 parsed.role = normalizeRole(parsed.role);
@@ -224,7 +224,7 @@
                     parsed.fullname = ROLE_DEMO_NAMES[parsed.role] || 'User';
                 }
                 sessionStorage.setItem('irecord_user', JSON.stringify(parsed));
-                localStorage.setItem('irecord_user', JSON.stringify(parsed));
+                sessionStorage.setItem('irecord_user', JSON.stringify(parsed));
                 return parsed;
             }
         } catch (e) {}
@@ -238,7 +238,7 @@
             logged_in: true
         };
         sessionStorage.setItem('irecord_user', JSON.stringify(defaultUser));
-        localStorage.setItem('irecord_user', JSON.stringify(defaultUser));
+        sessionStorage.setItem('irecord_user', JSON.stringify(defaultUser));
         return defaultUser;
     }
 
@@ -298,7 +298,7 @@
 
     function ensureZyrusInRegisteredUsers() {
         try {
-            let list = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
+            let list = JSON.parse('[]' || '[]');
             if (!Array.isArray(list)) list = [];
             let changed = false;
 
@@ -320,7 +320,7 @@
             });
 
             if (changed) {
-                localStorage.setItem('irecord_registered_users', JSON.stringify(list));
+                
             }
             return list;
         } catch (e) {
@@ -376,7 +376,7 @@
         };
 
         sessionStorage.setItem('irecord_user', JSON.stringify(nextUser));
-        localStorage.setItem('irecord_user', JSON.stringify(nextUser));
+        sessionStorage.setItem('irecord_user', JSON.stringify(nextUser));
 
         const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
         const roleConf = ROLE_PORTALS[normalized] || ROLE_PORTALS['Faculty Researcher'];
@@ -408,7 +408,7 @@
         delete currentUser.photo;
 
         sessionStorage.setItem('irecord_user', JSON.stringify(currentUser));
-        localStorage.setItem('irecord_user', JSON.stringify(currentUser));
+        sessionStorage.setItem('irecord_user', JSON.stringify(currentUser));
 
         // Re-route appropriately if page is restricted
         const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';

@@ -20,8 +20,8 @@
             client = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
             console.info('[OVPRE Supabase] Connected successfully to ' + SUPABASE_CONFIG.url);
 
-            const token = window.SUPABASE_ACCESS_TOKEN || sessionStorage.getItem('supabase_access_token') || localStorage.getItem('supabase_access_token');
-            const refreshToken = window.SUPABASE_REFRESH_TOKEN || sessionStorage.getItem('supabase_refresh_token') || localStorage.getItem('supabase_refresh_token');
+            const token = window.SUPABASE_ACCESS_TOKEN || sessionStorage.getItem('supabase_access_token');
+            const refreshToken = window.SUPABASE_REFRESH_TOKEN || sessionStorage.getItem('supabase_refresh_token');
             if (client.auth && typeof client.auth.getSession === 'function') {
                 sessionReadyPromise = client.auth.getSession()
                     .then(({ data }) => {
@@ -34,9 +34,9 @@
                                 .then((res) => {
                                     if (res && res.error) {
                                         sessionStorage.removeItem('supabase_access_token');
-                                        localStorage.removeItem('supabase_access_token');
+                                        
                                         sessionStorage.removeItem('supabase_refresh_token');
-                                        localStorage.removeItem('supabase_refresh_token');
+                                        
                                     } else {
                                         console.info('[OVPRE Supabase] Authenticated session established.');
                                     }
@@ -54,7 +54,7 @@
     function getCurrentUser() {
         try {
             if (window.OVPRE && OVPRE.user) return OVPRE.user();
-            const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+            const raw = sessionStorage.getItem('irecord_user');
             if (raw) return JSON.parse(raw);
         } catch (e) {}
         return { fullname: 'System User', role: 'Super Admin', id: 1 };
@@ -618,8 +618,7 @@
             if (data && Array.isArray(data) && data.length) {
                 const mapped = data.map(this.mapResearchToLocal);
                 try {
-                    const raw = localStorage.getItem('ovpre_research_projects');
-                    let localList = raw ? JSON.parse(raw) : [];
+                    let localList = (window.OVPRE && OVPRE.store) ? OVPRE.store.get('ovpre_research_projects', []) : [];
                     // Merge Supabase records with local, updating existing IDs
                     mapped.forEach(cloudItem => {
                         const idx = localList.findIndex(p => p.id === cloudItem.id);
@@ -629,7 +628,7 @@
                             localList.unshift(cloudItem);
                         }
                     });
-                    localStorage.setItem('ovpre_research_projects', JSON.stringify(localList));
+                    if (window.OVPRE && OVPRE.store) OVPRE.store.set('ovpre_research_projects', localList);
                 } catch (e) {}
 
                 if (typeof window.renderTable === 'function' && window.location.pathname.includes('research.html')) {
@@ -644,8 +643,7 @@
             if (data && Array.isArray(data) && data.length) {
                 const mapped = data.map(this.mapExtensionToLocal);
                 try {
-                    const raw = localStorage.getItem('ovpre_extension_projects');
-                    let localList = raw ? JSON.parse(raw) : [];
+                    let localList = (window.OVPRE && OVPRE.store) ? OVPRE.store.get('ovpre_extension_projects', []) : [];
                     mapped.forEach(cloudItem => {
                         const idx = localList.findIndex(p => p.id === cloudItem.id);
                         if (idx !== -1) {
@@ -654,7 +652,7 @@
                             localList.unshift(cloudItem);
                         }
                     });
-                    localStorage.setItem('ovpre_extension_projects', JSON.stringify(localList));
+                    if (window.OVPRE && OVPRE.store) OVPRE.store.set('ovpre_extension_projects', localList);
                 } catch (e) {}
 
                 if (typeof window.renderTable === 'function' && window.location.pathname.includes('extension.html')) {
@@ -669,8 +667,7 @@
             if (data && Array.isArray(data) && data.length) {
                 const mapped = data.map(this.mapAnnouncementToLocal);
                 try {
-                    const raw = localStorage.getItem('ovpre_announcements');
-                    let localList = raw ? JSON.parse(raw) : [];
+                    let localList = (window.OVPRE && OVPRE.store) ? OVPRE.store.get('ovpre_announcements', []) : [];
                     mapped.forEach(cloudItem => {
                         const idx = localList.findIndex(a => a.id === cloudItem.id);
                         if (idx !== -1) {
@@ -679,7 +676,7 @@
                             localList.unshift(cloudItem);
                         }
                     });
-                    localStorage.setItem('ovpre_announcements', JSON.stringify(localList));
+                    if (window.OVPRE && OVPRE.store) OVPRE.store.set('ovpre_announcements', localList);
                 } catch (e) {}
 
                 if (typeof window.renderAnnouncements === 'function' && window.location.pathname.includes('announcements.html')) {

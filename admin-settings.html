@@ -70,7 +70,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -188,25 +188,37 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const savedAlerts = localStorage.getItem('ovpre_email_alerts');
-            const savedDigest = localStorage.getItem('ovpre_weekly_digest');
-            if (savedAlerts !== null) {
-                const el = document.getElementById('chkEmailAlerts');
-                if (el) el.checked = (savedAlerts === 'true');
-            }
-            if (savedDigest !== null) {
-                const el = document.getElementById('chkWeeklyDigest');
-                if (el) el.checked = (savedDigest === 'true');
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth) {
+                try {
+                    const { data } = await OVPRE_SUPABASE.client.auth.getUser();
+                    const meta = (data && data.user && data.user.user_metadata) ? data.user.user_metadata : {};
+                    if (typeof meta.ovpre_email_alerts === 'boolean') {
+                        const el = document.getElementById('chkEmailAlerts');
+                        if (el) el.checked = meta.ovpre_email_alerts;
+                    }
+                    if (typeof meta.ovpre_weekly_digest === 'boolean') {
+                        const el = document.getElementById('chkWeeklyDigest');
+                        if (el) el.checked = meta.ovpre_weekly_digest;
+                    }
+                } catch (err) {}
             }
         });
 
-        function handleSaveSettings(e) {
+        async function handleSaveSettings(e) {
             e.preventDefault();
             const elAlerts = document.getElementById('chkEmailAlerts');
             const elDigest = document.getElementById('chkWeeklyDigest');
-            if (elAlerts) localStorage.setItem('ovpre_email_alerts', elAlerts.checked);
-            if (elDigest) localStorage.setItem('ovpre_weekly_digest', elDigest.checked);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth) {
+                try {
+                    await OVPRE_SUPABASE.client.auth.updateUser({
+                        data: {
+                            ovpre_email_alerts: elAlerts ? Boolean(elAlerts.checked) : false,
+                            ovpre_weekly_digest: elDigest ? Boolean(elDigest.checked) : false
+                        }
+                    });
+                } catch (err) {}
+            }
 
             const toast = document.getElementById('saveToast');
             toast.innerHTML = '<i class="ri-checkbox-circle-line" style="font-size: 1.2rem;"></i> Settings successfully saved and applied!';
@@ -344,5 +356,7 @@
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261201c"></script>
 </body>
 </html>

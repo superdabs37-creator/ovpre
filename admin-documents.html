@@ -70,7 +70,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -1239,19 +1239,19 @@
 
         function getDocs() {
             try {
-                const raw = localStorage.getItem('ovpre_admin_documents');
+                const raw = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_admin_documents'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_admin_documents']) : null);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed) && parsed.length && parsed[0].category_name) return parsed;
                 }
             } catch (e) {}
-            localStorage.setItem('ovpre_admin_documents', JSON.stringify(initialDocuments));
+            (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',initialDocuments);
             return initialDocuments;
         }
 
         function saveDocs(list) {
             try {
-                localStorage.setItem('ovpre_admin_documents', JSON.stringify(list));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',list);
             } catch (e) {}
         }
 
@@ -1275,7 +1275,7 @@
             if (sfTitle) sfTitle.innerHTML = `<i class="ri-folder-shared-line" style="color: #15803d; font-size: 1.25rem;"></i><span>${isArchived ? 'Archived Submission Folders' : 'Submission Folders'}</span>`;
             const _currentUser = (function() {
                 try {
-                    const u = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user');
+                    const u = sessionStorage.getItem('irecord_user');
                     return u ? JSON.parse(u) : null;
                 } catch(e) { return null; }
             })();
@@ -1795,7 +1795,7 @@
 
         function applyRoleFolders() {
             try {
-                const u = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user');
+                const u = sessionStorage.getItem('irecord_user');
                 const user = u ? JSON.parse(u) : null;
                 const role = (user && user.role) ? user.role : '';
                 const rf = document.getElementById('researchFolder');
@@ -1876,7 +1876,7 @@
             });
 
             try {
-                const resStored = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null');
+                const resStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null');
                 if (Array.isArray(resStored)) {
                     resStored.forEach(r => {
                         if (r.archived) return;
@@ -1904,7 +1904,7 @@
             } catch (e) {}
 
             try {
-                const extStored = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null');
+                const extStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null');
                 if (Array.isArray(extStored)) {
                     extStored.forEach(ex => {
                         if (ex.archived) return;
