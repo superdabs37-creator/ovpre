@@ -80,6 +80,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261201"></script>
     <script>
         window.quickLoginAccount = function(username) {
             let registeredUsers = [];
@@ -215,33 +216,61 @@
                     'jeysii': 'jeysii@gmail.com'
                 };
 
-                const targetEmail = usernameInput.includes('@') 
+                let targetEmail = usernameInput.includes('@') 
                     ? usernameInput 
-                    : (USERNAME_EMAIL_MAP[usernameInput.toLowerCase()] || (usernameInput.toLowerCase() + '@plsp.edu.ph'));
+                    : (USERNAME_EMAIL_MAP[usernameInput.toLowerCase()] || '');
+
+                // Resolve username to email directly from Supabase users table if not in static map
+                if (!targetEmail && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                    const lookedUp = await OVPRE_SUPABASE.findUserByIdentifier(usernameInput);
+                    if (lookedUp && lookedUp.email) {
+                        targetEmail = lookedUp.email;
+                    }
+                }
+                if (!targetEmail) {
+                    targetEmail = usernameInput.toLowerCase() + '@plsp.edu.ph';
+                }
 
                 // Try authenticating with Supabase Auth cloud service
                 let supabaseSuccess = false;
-                if (window.supabase && typeof window.supabase.createClient === 'function') {
+                const sb = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client)
+                    ? window.OVPRE_SUPABASE.client
+                    : (window.supabase && typeof window.supabase.createClient === 'function'
+                        ? window.supabase.createClient('https://yolquvpmptfjblfldbuh.supabase.co', 'sb_publishable_0tb6TAlGiK3xHBjZkNuCZw_l6ImNFmC')
+                        : null);
+
+                if (sb) {
                     try {
-                        const sb = window.supabase.createClient(
-                            'https://yolquvpmptfjblfldbuh.supabase.co',
-                            'sb_publishable_0tb6TAlGiK3xHBjZkNuCZw_l6ImNFmC'
-                        );
                         const { data, error } = await sb.auth.signInWithPassword({
                             email: targetEmail,
                             password: passwordInput
                         });
 
                         if (!error && data && data.user) {
-                            supabaseSuccess = true;
                             const u = data.user;
                             const meta = u.user_metadata || {};
+                            const dbProfile = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady())
+                                ? await OVPRE_SUPABASE.findUserByIdentifier(u.email)
+                                : null;
+
+                            if (dbProfile && ['Pending Approval', 'Inactive', 'Rejected', 'Suspended'].includes(dbProfile.status)) {
+                                await sb.auth.signOut().catch(() => {});
+                                showError('Your account status is "' + dbProfile.status + '". Please contact an administrator.');
+                                return;
+                            }
+
+                            supabaseSuccess = true;
                             const userSession = {
-                                id: u.id,
-                                username: usernameInput,
-                                fullname: meta.fullname || meta.full_name || usernameInput,
-                                role: meta.role || (usernameInput.toLowerCase() === 'admin' ? 'Super Admin' : 'Researcher'),
+                                id: (dbProfile && dbProfile.id) || u.id,
+                                auth_user_id: u.id,
+                                username: (dbProfile && dbProfile.username) || meta.username || usernameInput,
+                                fullname: (dbProfile && dbProfile.fullname) || meta.fullname || meta.full_name || usernameInput,
+                                role: (dbProfile && dbProfile.role) || meta.role || (usernameInput.toLowerCase() === 'admin' ? 'Super Admin' : 'Researcher'),
+                                department_id: (dbProfile && dbProfile.department_id) || meta.department_id || null,
+                                department: (dbProfile && dbProfile.department) || '',
+                                college: (dbProfile && dbProfile.college) || '',
                                 email: u.email,
+                                status: (dbProfile && dbProfile.status) || 'Active',
                                 is_registered: true,
                                 logged_in: true
                             };

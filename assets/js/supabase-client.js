@@ -475,6 +475,191 @@
             if (badge) badge.remove();
         },
 
+        // --- USERS & AUTHENTICATION ---
+        _deptCodeById: {
+            1: 'CCST',
+            2: 'COE',
+            3: 'CONAHS',
+            4: 'CAS',
+            5: 'CBA',
+            6: 'CHK',
+            7: 'CTE',
+            8: 'CTHM',
+            9: 'COA'
+        },
+
+        _deptNameById: {
+            1: 'College of Computer Studies and Technology',
+            2: 'College of Engineering',
+            3: 'College of Nursing and Allied Health Sciences',
+            4: 'College of Arts and Sciences',
+            5: 'College of Business Administration',
+            6: 'College of Human Kinetics',
+            7: 'College of Teacher Education',
+            8: 'College of Tourism and Hospitality Management',
+            9: 'College of Accountancy'
+        },
+
+        collegeToDeptId: function (val) {
+            if (!val) return null;
+            if (/^\d+$/.test(String(val).trim())) return Number(val);
+            const upper = String(val).toUpperCase();
+            for (const [id, code] of Object.entries(this._deptCodeById)) {
+                if (upper.includes(code)) return Number(id);
+            }
+            for (const [id, name] of Object.entries(this._deptNameById)) {
+                if (upper.includes(name.toUpperCase())) return Number(id);
+            }
+            return null;
+        },
+
+        mapUserToLocal: function (u) {
+            if (!u) return null;
+            const deptId = u.department_id ? Number(u.department_id) : null;
+            const code = (deptId && this._deptCodeById[deptId]) || u.college || 'Institutional';
+            const deptName = (deptId && this._deptNameById[deptId]) || u.department || code;
+            return {
+                id: u.id,
+                auth_user_id: u.auth_user_id || null,
+                fullname: u.fullname || u.username || 'User',
+                username: u.username || (u.email ? u.email.split('@')[0] : 'user'),
+                email: u.email || '',
+                role: u.role || 'Researcher',
+                department_id: deptId,
+                college: code,
+                department: deptName,
+                status: u.status || 'Active',
+                created_at: u.created_at ? String(u.created_at).slice(0, 10) : new Date().toISOString().slice(0, 10),
+                profile_photo: u.profile_photo || '',
+                is_registered: true
+            };
+        },
+
+        findUserByIdentifier: async function (identifier) {
+            if (!client || !identifier) return null;
+            const clean = String(identifier).trim();
+            try {
+                const col = clean.includes('@') ? 'email' : 'username';
+                const { data, error } = await client
+                    .from('users')
+                    .select('id, auth_user_id, fullname, username, email, role, department_id, status, created_at, profile_photo')
+                    .ilike(col, clean)
+                    .is('deleted_at', null)
+                    .limit(1);
+                if (error) throw error;
+                return (data && data.length) ? this.mapUserToLocal(data[0]) : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] findUserByIdentifier failed:', err.message);
+                return null;
+            }
+        },
+
+        fetchUsers: async function () {
+            if (!client) return null;
+            try {
+                const { data, error } = await client
+                    .from('users')
+                    .select('id, auth_user_id, fullname, username, email, role, department_id, status, created_at, profile_photo')
+                    .is('deleted_at', null)
+                    .order('id', { ascending: true });
+                if (error) throw error;
+                return (data || []).map(u => this.mapUserToLocal(u));
+            } catch (err) {
+                console.warn('[OVPRE Supabase] fetchUsers failed:', err.message);
+                return null;
+            }
+        },
+
+        registerUser: async function (payload) {
+            if (!client) return { user: null, session: null, error: new Error('Supabase client not ready') };
+            try {
+                const deptId = this.collegeToDeptId(payload.department_id || payload.department || payload.college);
+                const { data: authData, error: authError } = await client.auth.signUp({
+                    email: payload.email,
+                    password: payload.password,
+                    options: {
+                        data: {
+                            fullname: payload.fullname,
+                            username: payload.username,
+                            role: payload.role,
+                            department_id: deptId
+                        }
+                    }
+                });
+                if (authError) {
+                    return { user: null, session: null, error: authError };
+                }
+
+                const authUser = authData ? authData.user : null;
+                const row = {
+                    auth_user_id: authUser ? authUser.id : null,
+                    fullname: payload.fullname,
+                    username: payload.username,
+                    email: payload.email,
+                    phone: payload.phone || null,
+                    gender: payload.gender || null,
+                    birthday: payload.birthday || null,
+                    role: payload.role,
+                    department_id: deptId,
+                    status: payload.status || 'Active'
+                };
+
+                let dbUser = null;
+                const { data: inserted, error: dbError } = await client
+                    .from('users')
+                    .insert([row])
+                    .select();
+                if (!dbError && inserted && inserted.length) {
+                    dbUser = this.mapUserToLocal(inserted[0]);
+                } else if (dbError) {
+                    console.warn('[OVPRE Supabase] users table insert notice:', dbError.message);
+                }
+
+                return {
+                    user: dbUser || {
+                        id: authUser ? authUser.id : Date.now(),
+                        auth_user_id: authUser ? authUser.id : null,
+                        fullname: payload.fullname,
+                        username: payload.username,
+                        email: payload.email,
+                        role: payload.role,
+                        department_id: deptId,
+                        college: (deptId && this._deptCodeById[deptId]) || 'Institutional',
+                        department: payload.department || '',
+                        status: payload.status || 'Active',
+                        created_at: new Date().toISOString().slice(0, 10),
+                        is_registered: true
+                    },
+                    session: authData ? authData.session : null,
+                    error: null
+                };
+            } catch (err) {
+                console.warn('[OVPRE Supabase] registerUser failed:', err.message);
+                return { user: null, session: null, error: err };
+            }
+        },
+
+        updateUser: async function (id, updates) {
+            if (!client) return null;
+            try {
+                const payload = Object.assign({}, updates);
+                if (payload.college !== undefined && payload.department_id === undefined) {
+                    payload.department_id = this.collegeToDeptId(payload.college);
+                    delete payload.college;
+                }
+                const { data, error } = await client
+                    .from('users')
+                    .update(payload)
+                    .eq('id', id)
+                    .select();
+                if (error) throw error;
+                return (data && data.length) ? this.mapUserToLocal(data[0]) : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] updateUser failed:', err.message);
+                return null;
+            }
+        },
+
         renderRealtimeBadge: function () {
             // Live Realtime badge disabled
             const badge = document.getElementById('ovpreRealtimeBadge');

@@ -1968,8 +1968,8 @@
     // Initialize college affiliation visibility based on default selected role
     syncCollegeVisibility();
 
-    // Form submission & auto-login
-    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+    // Form submission & auto-login (wired directly to Supabase)
+    document.getElementById('registrationForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         if (!validateStep(currentStep)) return;
 
@@ -1991,9 +1991,11 @@
         const gender = document.getElementById('gender').value;
         const deptSelect = document.getElementById('department_id');
         const department = deptSelect && deptSelect.selectedIndex > 0 ? deptSelect.options[deptSelect.selectedIndex].text : '';
+        const deptIdVal = deptSelect && deptSelect.value ? deptSelect.value : null;
         const email = document.getElementById('email').value.trim();
         const username = document.getElementById('username').value.trim();
         const phone = document.getElementById('phone').value.trim();
+        const passwordInput = document.getElementById('password') ? document.getElementById('password').value : '';
 
         // Determine system role
         let finalRole = 'Research Director';
@@ -2005,10 +2007,42 @@
             finalRole = specificRole === 'Faculty Extensionist' ? 'Faculty Extensionist' : 'Faculty Researcher';
         }
 
-        const newUser = {
+        const fullname = (firstName + ' ' + lastName).trim() || username;
+        let createdUser = null;
+
+        if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+            const res = await OVPRE_SUPABASE.registerUser({
+                fullname,
+                username,
+                email,
+                password: passwordInput,
+                phone,
+                gender,
+                birthday,
+                role: finalRole,
+                department,
+                department_id: deptIdVal,
+                status: 'Active'
+            });
+
+            if (res.error) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="ri-user-add-line"></i> Create Account';
+                alert('Registration failed: ' + (res.error.message || 'Please check your details and try again.'));
+                return;
+            }
+
+            createdUser = Object.assign({}, res.user, { logged_in: true, is_registered: true });
+            if (res.session) {
+                sessionStorage.setItem('supabase_access_token', res.session.access_token);
+                sessionStorage.setItem('supabase_refresh_token', res.session.refresh_token);
+            }
+        }
+
+        const newUser = createdUser || {
             id: Date.now(),
             username: username,
-            fullname: (firstName + ' ' + lastName).trim() || username,
+            fullname: fullname,
             role: finalRole,
             email: email,
             phone: phone,
@@ -2039,6 +2073,8 @@
         }, 700);
     });
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-client.js?v=20261201"></script>
 
 </body>
 </html>

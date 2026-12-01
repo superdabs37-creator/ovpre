@@ -204,14 +204,21 @@
             setTimeout(() => { toast.style.display = 'none'; }, 4000);
         }
 
-        function acceptUser(id) {
-            const user = pendingList.find(u => u.id === id);
+        async function acceptUser(id) {
+            const user = pendingList.find(u => String(u.id) === String(id));
             if (!user) return;
 
-            pendingList = pendingList.filter(u => u.id !== id);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id))) {
+                await OVPRE_SUPABASE.updateUser(id, {
+                    status: 'Active',
+                    approved_at: new Date().toISOString()
+                });
+            }
+
+            pendingList = pendingList.filter(u => String(u.id) !== String(id));
             localStorage.setItem('irecord_pending_users', JSON.stringify(pendingList));
 
-            // Also add to active users in admin-users
+            // Also add to active users cache
             try {
                 let activeUsers = JSON.parse(localStorage.getItem('irecord_users_list') || '[]');
                 activeUsers.push({
@@ -231,19 +238,40 @@
             showToast(`Accepted and activated account for ${user.fullname} (${user.username}).`, true);
         }
 
-        function rejectUser(id) {
-            const user = pendingList.find(u => u.id === id);
+        async function rejectUser(id) {
+            const user = pendingList.find(u => String(u.id) === String(id));
             if (!user) return;
 
             const reason = prompt(`Reason for rejecting account application for ${user.fullname} (optional):`);
             if (reason === null) return; // user cancelled prompt
 
-            pendingList = pendingList.filter(u => u.id !== id);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id))) {
+                await OVPRE_SUPABASE.updateUser(id, {
+                    status: 'Inactive',
+                    rejected_at: new Date().toISOString(),
+                    rejection_reason: reason || null
+                });
+            }
+
+            pendingList = pendingList.filter(u => String(u.id) !== String(id));
             localStorage.setItem('irecord_pending_users', JSON.stringify(pendingList));
 
             renderPending(pendingList);
             showToast(`Rejected account application for ${user.fullname}${reason ? ': ' + reason : ''}.`, false);
         }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            renderPending(pendingList);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const remoteUsers = await OVPRE_SUPABASE.fetchUsers();
+                if (Array.isArray(remoteUsers)) {
+                    const remotePending = remoteUsers.filter(u => u.status === 'Pending Approval' || u.status === 'Pending');
+                    pendingList = remotePending;
+                    localStorage.setItem('irecord_pending_users', JSON.stringify(pendingList));
+                    renderPending(pendingList);
+                }
+            }
+        });
 
         function handleSearch(q) {
             const term = (q || '').toLowerCase().trim();
@@ -265,5 +293,7 @@
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261201"></script>
 </body>
 </html>

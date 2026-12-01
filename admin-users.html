@@ -257,7 +257,12 @@
             { id: 'usr_zyrus', fullname: 'Zyrus', email: 'zyrus@plsp.edu.ph', username: 'zyrus', role: 'Faculty Researcher', department: 'College of Computer Studies and Technology (CCST)', college: 'CCST', created_at: '2026-11-18', status: 'Active', is_registered: true }
         ];
 
+        let cloudUsersCache = null;
+
         function getUsers() {
+            if (Array.isArray(cloudUsersCache) && cloudUsersCache.length) {
+                return cloudUsersCache;
+            }
             try {
                 let saved = JSON.parse(localStorage.getItem('irecord_registered_users'));
                 if (!saved || !saved.length) {
@@ -267,6 +272,18 @@
                 return saved;
             } catch(e) {
                 return DEFAULT_USERS;
+            }
+        }
+
+        async function loadUsersFromSupabase() {
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) return;
+            const remoteUsers = await OVPRE_SUPABASE.fetchUsers();
+            if (Array.isArray(remoteUsers) && remoteUsers.length) {
+                cloudUsersCache = remoteUsers;
+                try {
+                    localStorage.setItem('irecord_registered_users', JSON.stringify(remoteUsers));
+                } catch(e) {}
+                renderUsers(remoteUsers);
             }
         }
 
@@ -334,7 +351,7 @@
             document.getElementById('userCountBadge').textContent = `Showing ${users.length} Active Accounts`;
         }
 
-        window.handleBulkUsersSubmit = function(e) {
+        window.handleBulkUsersSubmit = async function(e) {
             e.preventDefault();
             const checkedBoxes = Array.from(document.querySelectorAll('#usersTable [data-row-select]:checked'));
             const ids = checkedBoxes.map(c => String(c.value));
@@ -343,13 +360,17 @@
                 return;
             }
             let users = getUsers();
-            ids.forEach(id => {
+            for (const id of ids) {
                 const u = users.find(item => String(item.id) === id);
                 if (u && u.role !== 'Super Admin') {
                     u.status = (u.status === 'Inactive') ? 'Active' : 'Inactive';
                     u.archived = (u.status === 'Inactive');
+                    if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(u.id))) {
+                        await OVPRE_SUPABASE.updateUser(u.id, { status: u.status });
+                    }
                 }
-            });
+            }
+            cloudUsersCache = users;
             localStorage.setItem('irecord_registered_users', JSON.stringify(users));
             if (window.OVPRE && OVPRE.toast) {
                 OVPRE.toast(`${ids.length} account status updated / archived successfully.`, 'success');
@@ -392,26 +413,37 @@
             document.getElementById('editUserModal').classList.remove('open');
         }
 
-        function saveUserChanges(e) {
+        async function saveUserChanges(e) {
             e.preventDefault();
             const id = document.getElementById('editUserId').value;
             let users = getUsers();
             const idx = users.findIndex(u => String(u.id) === String(id));
             if (idx !== -1) {
-                users[idx].fullname = document.getElementById('editFullName').value;
-                users[idx].username = document.getElementById('editUsername').value;
-                users[idx].email = document.getElementById('editEmail').value;
-                users[idx].role = document.getElementById('editRole').value;
-                users[idx].college = document.getElementById('editCollege').value;
-                users[idx].status = document.getElementById('editStatus').value;
+                const updatedFields = {
+                    fullname: document.getElementById('editFullName').value,
+                    username: document.getElementById('editUsername').value,
+                    email: document.getElementById('editEmail').value,
+                    role: document.getElementById('editRole').value,
+                    college: document.getElementById('editCollege').value,
+                    status: document.getElementById('editStatus').value
+                };
+                Object.assign(users[idx], updatedFields);
+
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id))) {
+                    await OVPRE_SUPABASE.updateUser(id, updatedFields);
+                }
+
+                cloudUsersCache = users;
                 localStorage.setItem('irecord_registered_users', JSON.stringify(users));
                 renderUsers();
                 closeEditUserModal();
+                if (window.OVPRE && OVPRE.toast) OVPRE.toast('User account updated.', 'success');
             }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             renderUsers();
+            loadUsersFromSupabase();
         });
 
     </script>
