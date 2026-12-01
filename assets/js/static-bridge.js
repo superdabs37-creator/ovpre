@@ -18,6 +18,54 @@
     const OVPRE = (window.OVPRE = window.OVPRE || {});
 
     /* ---------------------------------------------------------------
+       Auth Guard for Protected Pages (blocks direct URL access when logged out)
+       --------------------------------------------------------------- */
+    (function enforceAuthGuard() {
+        const path = (window.location.pathname || '').toLowerCase();
+        const file = path.split('/').pop() || 'index.html';
+        const publicPages = new Set([
+            '', 'index', 'index.html',
+            'landing', 'landing.html',
+            'login', 'login.html',
+            'register', 'register.html',
+            'forgot-password', 'forgot-password.html',
+            'reset-password', 'reset-password.html',
+            '403', '403.html', '404', '404.html', '500', '500.html'
+        ]);
+        if (publicPages.has(file)) return;
+
+        let activeUser = null;
+        try {
+            activeUser = JSON.parse(sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user') || 'null');
+        } catch (e) {
+            activeUser = null;
+        }
+
+        if (!activeUser || activeUser.logged_in === false) {
+            document.documentElement.style.visibility = 'hidden';
+            window.location.replace('login.html');
+            return;
+        }
+    })();
+
+    // Ensure any logout link clears all auth/session tokens
+    document.addEventListener('click', function (e) {
+        const logoutLink = e.target && e.target.closest ? e.target.closest('a[href*="logout=1"]') : null;
+        if (!logoutLink) return;
+        try {
+            sessionStorage.removeItem('irecord_user');
+            localStorage.removeItem('irecord_user');
+            sessionStorage.removeItem('supabase_access_token');
+            localStorage.removeItem('supabase_access_token');
+            sessionStorage.removeItem('supabase_refresh_token');
+            localStorage.removeItem('supabase_refresh_token');
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth) {
+                OVPRE_SUPABASE.client.auth.signOut().catch(function () {});
+            }
+        } catch (err) {}
+    });
+
+    /* ---------------------------------------------------------------
        Formatting helpers (PHP equivalents)
        --------------------------------------------------------------- */
     OVPRE.h = function (value) {
