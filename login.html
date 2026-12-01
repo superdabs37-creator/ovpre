@@ -29,13 +29,13 @@
                 <label for="username">Username or email</label>
                 <div class="input-control">
                     <i class="ri-user-line"></i>
-                    <input type="text" id="username" name="username" placeholder="Enter username or email" required>
+                    <input type="text" id="username" name="username" placeholder="Enter username or email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required>
                 </div>
 
                 <label for="password">Password</label>
                 <div class="input-control">
                     <i class="ri-lock-line"></i>
-                    <input type="password" id="password" name="password" placeholder="Enter password" required>
+                    <input type="password" id="password" name="password" placeholder="Enter password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" required>
                     <button type="button" class="password-toggle-btn" id="togglePassword" aria-label="Show password" style="background:none;border:none;padding:0;cursor:pointer;color:var(--muted);display:flex;align-items:center;margin-left:auto;">
                         <i class="ri-eye-line" id="togglePasswordIcon"></i>
                     </button>
@@ -168,7 +168,7 @@
                 };
 
                 let targetEmail = usernameInput.includes('@') 
-                    ? usernameInput 
+                    ? usernameInput.toLowerCase() 
                     : (USERNAME_EMAIL_MAP[usernameInput.toLowerCase()] || '');
 
                 // Resolve username to email directly from Supabase users table if not in static map
