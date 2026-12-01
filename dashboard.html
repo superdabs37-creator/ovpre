@@ -988,13 +988,9 @@
             let myExt = [];
             if (Array.isArray(resList)) {
                 myRes = resList.filter(p => !p.archived && isMyDashboardResearch(p, u));
-            } else if (!isRegisteredDashboardUser(u) && isFacultyResearcher) {
-                myRes = [{ id: 1, title: 'AI-Driven Early Crop Disease Detection for Calabarzon Farming', status: 'Approved', created_at: '2026-01-15' }, { id: 8 }, { id: 9 }, { id: 10 }];
             }
             if (Array.isArray(extList)) {
                 myExt = extList.filter(p => !p.archived && isMyDashboardExtension(p, u));
-            } else if (!isRegisteredDashboardUser(u) && isFacultyExtensionist) {
-                myExt = [{ id: 2, title: 'Digital Financial Literacy & Cloud Bookkeeping for San Pablo Wet Market Vendors', status: 'Pending Coordinator Review', created_at: '2026-02-05' }, { id: 6 }];
             }
             return { myRes, myExt };
         }
