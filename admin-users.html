@@ -209,8 +209,10 @@
                                 <option value="OVPRE Admin">OVPRE Admin</option>
                                 <option value="Research Director">Research Director</option>
                                 <option value="Extension Director">Extension Director</option>
-                                <option value="Research Coordinator">RIUH/COUNCIL Research</option>
-                                <option value="Extension Coordinator">RIUH/COUNCIL Extension</option>
+                                <option value="Research Coordinator">RIUH/COORDINATOR Research</option>
+                                <option value="Extension Coordinator">RIUH/COORDINATOR Extension</option>
+                                <option value="COUNCIL Research">COUNCIL Research</option>
+                                <option value="COUNCIL Extension">COUNCIL Extension</option>
                                 <option value="Faculty Researcher">Faculty Researcher (RIUH)</option>
                                 <option value="Faculty Extensionist">Faculty Extensionist (RIUH)</option>
                             </select>
@@ -301,8 +303,8 @@
                 else if (u.role.includes('Extensionist')) roleBadgeColor = '#ccfbf1; color: #0f766e;';
 
                 const displayRole = u.role === 'Research Coordinator'
-                    ? 'RIUH/COUNCIL Research'
-                    : (u.role === 'Extension Coordinator' ? 'RIUH/COUNCIL Extension' : u.role);
+                    ? 'RIUH/COORDINATOR Research'
+                    : (u.role === 'Extension Coordinator' ? 'RIUH/COORDINATOR Extension' : u.role);
 
                 tr.innerHTML = `
                     <td class="table-checkbox-col" style="width: 44px; text-align: center; padding: 14px 8px;">

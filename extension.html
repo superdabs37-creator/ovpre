@@ -433,7 +433,7 @@
         <div class="modal-backdrop" data-close-modal></div>
         <form class="modal-card" id="coordForm" onsubmit="handleCoordSubmit(event)" style="max-width: 620px;">
             <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2 id="coordModalHeading" style="color: #15803d;"><i class="ri-check-double-line"></i> RIUH/COUNCIL Extension Evaluation</h2>
+            <h2 id="coordModalHeading" style="color: #15803d;"><i class="ri-check-double-line"></i> RIUH/COORDINATOR Extension Evaluation</h2>
             <input type="hidden" id="coordProjId" name="id">
             <p><strong id="coordProjTitle"></strong></p>
             <label class="field"><span>Screening Remarks &amp; Community Alignment:</span>
@@ -983,7 +983,7 @@
             const isSuperAdmin = (userRole === 'Super Admin');
             const isOVPREAdmin = (userRole === 'OVPRE Admin');
             const isExecutive = isSuperAdmin || isOVPREAdmin;
-            const isCoordinator = (userRole === 'Extension Coordinator');
+            const isCoordinator = (userRole === 'Extension Coordinator' || userRole === 'COUNCIL Extension');
             const isDirector = (userRole === 'Extension Director');
             const isFaculty = (userRole === 'Faculty Extensionist' || userRole === 'Extensionist');
             const userDeptCode = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
@@ -1443,7 +1443,7 @@
         function openCoordModal(id, isRevisionOnly) {
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
-            if (userRole !== 'Extension Coordinator') {
+            if (userRole !== 'Extension Coordinator' && userRole !== 'COUNCIL Extension') {
                 OVPRE.toast('Access Denied: Only College Extension Coordinators can screen proposals.', 'error');
                 return;
             }
@@ -1480,7 +1480,7 @@
             event.preventDefault();
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
-            if (userRole !== 'Extension Coordinator') {
+            if (userRole !== 'Extension Coordinator' && userRole !== 'COUNCIL Extension') {
                 OVPRE.toast('Access Denied: Only College Extension Coordinators can screen proposals.', 'error');
                 return;
             }

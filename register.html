@@ -924,7 +924,7 @@
             <div class="step-pane active" id="pane-step-1">
                 <div class="step-header">
                     <h3><i class="ri-user-settings-line" style="color:var(--reg-green);"></i> Select Account Type</h3>
-                    <p>Choose whether the account is for Admin/Directors, RIUH/COUNCIL, or Faculty (Researchers / Extensionists).</p>
+                    <p>Choose whether the account is for Admin/Directors, RIUH/COORDINATOR, or Faculty (Researchers / Extensionists).</p>
                 </div>
 
                 <div class="account-type-grid">
@@ -941,15 +941,15 @@
                         <div class="account-type-radio"></div>
                     </div>
 
-                    <!-- Option 2: RIUH/COUNCIL -->
+                    <!-- Option 2: RIUH/COORDINATOR -->
                     <div class="account-type-card" data-type="child" onclick="handleCardClick('child', this)">
                         <div class="account-type-icon"><i class="ri-user-shared-line"></i></div>
                         <div class="account-type-info" style="flex: 1;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <h4 style="margin: 0;">RIUH/COUNCIL</h4>
-                                <span class="selected-subrole-badge" id="coordinatorBadge"><i class="ri-flask-line"></i> RIUH/COUNCIL Research</span>
+                                <h4 style="margin: 0;">RIUH/COORDINATOR</h4>
+                                <span class="selected-subrole-badge" id="coordinatorBadge"><i class="ri-flask-line"></i> RIUH/COORDINATOR Research</span>
                             </div>
-                            <p style="margin-top: 4px;">For RIUH/COUNCIL Research and Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCoordinatorModal();"><i class="ri-edit-line"></i> Change</span></p>
+                            <p style="margin-top: 4px;">For RIUH/COORDINATOR Research and Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCoordinatorModal();"><i class="ri-edit-line"></i> Change</span></p>
                         </div>
                         <div class="account-type-radio"></div>
                     </div>
@@ -963,6 +963,19 @@
                                 <span class="selected-subrole-badge" id="facultyBadge"><i class="ri-flask-line"></i> Faculty Researcher</span>
                             </div>
                             <p style="margin-top: 4px;">For Faculty Researchers and Faculty Extensionists. <span class="change-subrole-btn" onclick="event.stopPropagation(); openFacultyModal();"><i class="ri-edit-line"></i> Change Track</span></p>
+                        </div>
+                        <div class="account-type-radio"></div>
+                    </div>
+
+                    <!-- Option 4: COUNCIL (Research & Extension) -->
+                    <div class="account-type-card" data-type="council" onclick="handleCardClick('council', this)">
+                        <div class="account-type-icon"><i class="ri-government-line"></i></div>
+                        <div class="account-type-info" style="flex: 1;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                <h4 style="margin: 0;">COUNCIL (Research &amp; Extension)</h4>
+                                <span class="selected-subrole-badge" id="councilBadge"><i class="ri-flask-line"></i> COUNCIL Research</span>
+                            </div>
+                            <p style="margin-top: 4px;">For COUNCIL Research and COUNCIL Extension evaluators &amp; proponents. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCouncilModal();"><i class="ri-edit-line"></i> Change Track</span></p>
                         </div>
                         <div class="account-type-radio"></div>
                     </div>
@@ -1258,28 +1271,28 @@
     <div class="role-modal-card">
         <div class="role-modal-header">
             <div>
-                <h3 id="modalCoordTitle"><i class="ri-user-shared-line" style="color: var(--reg-green);"></i> Select RIUH/COUNCIL Track</h3>
-                <p>Choose your designated RIUH/COUNCIL assignment for your college.</p>
+                <h3 id="modalCoordTitle"><i class="ri-user-shared-line" style="color: var(--reg-green);"></i> Select RIUH/COORDINATOR Track</h3>
+                <p>Choose your designated RIUH/COORDINATOR assignment for your college.</p>
             </div>
             <button type="button" class="role-modal-close" onclick="closeCoordinatorModal()" aria-label="Close modal">
                 <i class="ri-close-line"></i>
             </button>
         </div>
         <div class="role-modal-body">
-            <!-- Option 1: RIUH/COUNCIL Research -->
+            <!-- Option 1: RIUH/COORDINATOR Research -->
             <div class="role-option-item selected" data-role="Research Coordinator" onclick="selectSpecificRole('Research Coordinator', this)">
                 <div class="role-option-icon"><i class="ri-flask-line"></i></div>
                 <div class="role-option-content">
-                    <h4>RIUH/COUNCIL Research <span class="role-pill pill-research">Research Track</span></h4>
+                    <h4>RIUH/COORDINATOR Research <span class="role-pill pill-research">Research Track</span></h4>
                 </div>
                 <div class="role-option-radio"></div>
             </div>
 
-            <!-- Option 2: RIUH/COUNCIL Extension -->
+            <!-- Option 2: RIUH/COORDINATOR Extension -->
             <div class="role-option-item" data-role="Extension Coordinator" onclick="selectSpecificRole('Extension Coordinator', this)">
                 <div class="role-option-icon"><i class="ri-community-line"></i></div>
                 <div class="role-option-content">
-                    <h4>RIUH/COUNCIL Extension <span class="role-pill pill-extension">Extension Track</span></h4>
+                    <h4>RIUH/COORDINATOR Extension <span class="role-pill pill-extension">Extension Track</span></h4>
                 </div>
                 <div class="role-option-radio"></div>
             </div>
@@ -1333,6 +1346,48 @@
                 Cancel
             </button>
             <button type="button" class="btn-next" onclick="confirmFacultyRole()" style="margin: 0; padding: 9px 22px;">
+                <i class="ri-check-line"></i> Confirm Selection
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for COUNCIL Role Selection -->
+<div class="role-modal-overlay" id="councilModal" role="dialog" aria-modal="true" aria-labelledby="modalCouncilTitle">
+    <div class="role-modal-card">
+        <div class="role-modal-header">
+            <div>
+                <h3 id="modalCouncilTitle"><i class="ri-government-line" style="color: var(--reg-green);"></i> Select COUNCIL Track</h3>
+                <p>Choose your designated COUNCIL track: Research or Extension.</p>
+            </div>
+            <button type="button" class="role-modal-close" onclick="closeCouncilModal()" aria-label="Close modal">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+        <div class="role-modal-body">
+            <!-- Option 1: COUNCIL Research -->
+            <div class="role-option-item selected" data-role="COUNCIL Research" onclick="selectSpecificRole('COUNCIL Research', this)">
+                <div class="role-option-icon"><i class="ri-flask-line"></i></div>
+                <div class="role-option-content">
+                    <h4>COUNCIL Research <span class="role-pill pill-research">Research Track</span></h4>
+                </div>
+                <div class="role-option-radio"></div>
+            </div>
+
+            <!-- Option 2: COUNCIL Extension -->
+            <div class="role-option-item" data-role="COUNCIL Extension" onclick="selectSpecificRole('COUNCIL Extension', this)">
+                <div class="role-option-icon"><i class="ri-community-line"></i></div>
+                <div class="role-option-content">
+                    <h4>COUNCIL Extension <span class="role-pill pill-extension">Extension Track</span></h4>
+                </div>
+                <div class="role-option-radio"></div>
+            </div>
+        </div>
+        <div class="role-modal-footer">
+            <button type="button" class="btn-prev" onclick="closeCouncilModal()" style="margin: 0; padding: 9px 18px;">
+                Cancel
+            </button>
+            <button type="button" class="btn-next" onclick="confirmCouncilRole()" style="margin: 0; padding: 9px 22px;">
                 <i class="ri-check-line"></i> Confirm Selection
             </button>
         </div>
@@ -1473,6 +1528,8 @@
             openCoordinatorModal();
         } else if (type === 'work') {
             openFacultyModal();
+        } else if (type === 'council') {
+            openCouncilModal();
         }
     }
 
@@ -1493,6 +1550,10 @@
         } else if (type === 'work') {
             if (!['Researcher', 'Faculty Extensionist'].includes(roleInput.value)) {
                 roleInput.value = 'Researcher';
+            }
+        } else if (type === 'council') {
+            if (!['COUNCIL Research', 'COUNCIL Extension'].includes(roleInput.value)) {
+                roleInput.value = 'COUNCIL Research';
             }
         }
 
@@ -1587,7 +1648,7 @@
         const badge = document.getElementById('coordinatorBadge');
         if (badge) {
             let icon = tempSelectedRole === 'Extension Coordinator' ? 'ri-community-line' : 'ri-flask-line';
-            let label = tempSelectedRole === 'Extension Coordinator' ? 'RIUH/COUNCIL Extension' : 'RIUH/COUNCIL Research';
+            let label = tempSelectedRole === 'Extension Coordinator' ? 'RIUH/COORDINATOR Extension' : 'RIUH/COORDINATOR Research';
             badge.innerHTML = `<i class="${icon}"></i> ${label}`;
         }
         closeCoordinatorModal();
@@ -1633,6 +1694,45 @@
             badge.innerHTML = `<i class="${icon}"></i> ${label}`;
         }
         closeFacultyModal();
+        updateRecap();
+    }
+
+    // 4. COUNCIL Modal
+    function openCouncilModal() {
+        let currentRole = document.getElementById('specificRoleInput')?.value || 'COUNCIL Research';
+        if (!['COUNCIL Research', 'COUNCIL Extension'].includes(currentRole)) {
+            currentRole = 'COUNCIL Research';
+        }
+        tempSelectedRole = currentRole;
+        document.querySelectorAll('#councilModal .role-option-item').forEach(item => {
+            item.classList.toggle('selected', item.getAttribute('data-role') === currentRole);
+        });
+        const modal = document.getElementById('councilModal');
+        if (modal) {
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    function closeCouncilModal() {
+        const modal = document.getElementById('councilModal');
+        if (modal) {
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function confirmCouncilRole() {
+        const roleInput = document.getElementById('specificRoleInput');
+        if (roleInput) {
+            roleInput.value = tempSelectedRole;
+        }
+        const badge = document.getElementById('councilBadge');
+        if (badge) {
+            let icon = tempSelectedRole === 'COUNCIL Extension' ? 'ri-community-line' : 'ri-flask-line';
+            badge.innerHTML = `<i class="${icon}"></i> ${tempSelectedRole}`;
+        }
+        closeCouncilModal();
         updateRecap();
     }
 
@@ -1886,7 +1986,10 @@
 
         let accountTypeLabel = 'Admin/Directors (' + specificRole + ')';
         if (type === 'child') {
-            accountTypeLabel = 'Coordinator (' + specificRole + ')';
+            const coordLabel = specificRole === 'Extension Coordinator' ? 'RIUH/COORDINATOR Extension' : 'RIUH/COORDINATOR Research';
+            accountTypeLabel = 'RIUH/COORDINATOR (' + coordLabel + ')';
+        } else if (type === 'council') {
+            accountTypeLabel = 'COUNCIL (' + specificRole + ')';
         } else if (type === 'work') {
             const displayRole = specificRole === 'Faculty Extensionist' ? 'Faculty Extensionist' : 'Faculty Researcher';
             accountTypeLabel = 'Faculty (' + displayRole + ')';
@@ -2004,6 +2107,8 @@
             finalRole = specificRole === 'OVPRE Admin' ? 'Super Admin' : specificRole;
         } else if (accountType === 'child') {
             finalRole = specificRole;
+        } else if (accountType === 'council') {
+            finalRole = specificRole === 'COUNCIL Extension' ? 'COUNCIL Extension' : 'COUNCIL Research';
         } else if (accountType === 'work') {
             finalRole = specificRole === 'Faculty Extensionist' ? 'Faculty Extensionist' : 'Faculty Researcher';
         }

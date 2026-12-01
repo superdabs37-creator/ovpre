@@ -690,8 +690,8 @@
                 const prepRole = document.getElementById('printPreparedByRole');
                 if (prepName && u.fullname) prepName.textContent = u.fullname;
                 if (prepRole && u.role) {
-                    const roleDisplay = u.role === 'Research Coordinator' ? 'RIUH/COUNCIL Research'
-                        : (u.role === 'Extension Coordinator' ? 'RIUH/COUNCIL Extension' : u.role);
+                    const roleDisplay = u.role === 'Research Coordinator' ? 'RIUH/COORDINATOR Research'
+                        : (u.role === 'Extension Coordinator' ? 'RIUH/COORDINATOR Extension' : u.role);
                     prepRole.textContent = roleDisplay;
                 }
             } catch (e) {}

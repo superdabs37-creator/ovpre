@@ -415,7 +415,7 @@
         <div class="modal-backdrop" data-close-modal></div>
         <form class="modal-card" id="coordForm" onsubmit="handleCoordSubmit(event)" style="max-width: 620px;">
             <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2 id="coordModalHeading" style="color: #15803d;"><i class="ri-check-double-line"></i> RIUH/COUNCIL Research Evaluation</h2>
+            <h2 id="coordModalHeading" style="color: #15803d;"><i class="ri-check-double-line"></i> RIUH/COORDINATOR Research Evaluation</h2>
             <input type="hidden" id="coordProjId" name="id">
             <p><strong id="coordProjTitle"></strong></p>
             <label class="field"><span>Screening Remarks / Endorsement Note:</span>
@@ -998,7 +998,7 @@
             const isSuperAdmin = (userRole === 'Super Admin');
             const isOVPREAdmin = (userRole === 'OVPRE Admin');
             const isExecutive = isSuperAdmin || isOVPREAdmin;
-            const isCoordinator = (userRole === 'Research Coordinator');
+            const isCoordinator = (userRole === 'Research Coordinator' || userRole === 'COUNCIL Research');
             const isDirector = (userRole === 'Research Director');
             const isFaculty = (userRole === 'Faculty Researcher' || userRole === 'Researcher');
             const userDeptCode = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
@@ -1440,7 +1440,7 @@
         function openCoordModal(id, isRevisionOnly) {
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
-            if (userRole !== 'Research Coordinator') {
+            if (userRole !== 'Research Coordinator' && userRole !== 'COUNCIL Research') {
                 OVPRE.toast('Access Denied: Only College Research Coordinators can screen proposals.', 'error');
                 return;
             }
@@ -1477,7 +1477,7 @@
             event.preventDefault();
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
-            if (userRole !== 'Research Coordinator') {
+            if (userRole !== 'Research Coordinator' && userRole !== 'COUNCIL Research') {
                 OVPRE.toast('Access Denied: Only College Research Coordinators can screen proposals.', 'error');
                 return;
             }

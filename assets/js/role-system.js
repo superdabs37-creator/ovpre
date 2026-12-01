@@ -71,11 +71,11 @@
             canReviewExtension: true
         },
         'Research Coordinator': {
-            title: 'RIUH/COUNCIL Research',
+            title: 'RIUH/COORDINATOR Research',
             roleName: 'Research Coordinator',
-            portalTitle: 'RIUH/COUNCIL Research Portal',
+            portalTitle: 'RIUH/COORDINATOR Research Portal',
             subtitle: 'Evaluate and endorse research proposals, submit institutional research documents & proposals, and monitor college progress.',
-            division: 'RIUH/COUNCIL Research',
+            division: 'RIUH/COORDINATOR Research',
             avatar: 'RR',
             nav: ['dashboard', 'records', 'research', 'reports', 'announcements', 'activities'],
             primaryAction: { label: 'Evaluate & Submit Research', href: 'research.html', icon: 'ri-check-double-line' },
@@ -85,18 +85,52 @@
             canReviewExtension: false
         },
         'Extension Coordinator': {
-            title: 'RIUH/COUNCIL Extension',
+            title: 'RIUH/COORDINATOR Extension',
             roleName: 'Extension Coordinator',
-            portalTitle: 'RIUH/COUNCIL Extension Portal',
+            portalTitle: 'RIUH/COORDINATOR Extension Portal',
             subtitle: 'Evaluate and endorse extension proposals, submit community extension documents & proposals, and monitor college progress.',
-            division: 'RIUH/COUNCIL Extension',
+            division: 'RIUH/COORDINATOR Extension',
             avatar: 'RE',
             nav: ['dashboard', 'records', 'extension', 'reports', 'announcements', 'activities'],
             primaryAction: { label: 'Evaluate & Submit Extension', href: 'extension.html', icon: 'ri-check-double-line' },
             canAccessSettings: false,
             canAccessRecords: true,
             canReviewResearch: false,
-            canReviewExtension: true
+            canReviewExtension: true,
+            canSubmitDocuments: true,
+            canSubmitProposals: true
+        },
+        'COUNCIL Research': {
+            title: 'COUNCIL Research',
+            roleName: 'COUNCIL Research',
+            portalTitle: 'COUNCIL Research Portal',
+            subtitle: 'Evaluate and endorse research proposals, submit institutional research documents & proposals, and monitor college progress.',
+            division: 'COUNCIL Research',
+            avatar: 'CR',
+            nav: ['dashboard', 'records', 'research', 'reports', 'announcements', 'activities'],
+            primaryAction: { label: 'Evaluate & Submit Research', href: 'research.html', icon: 'ri-check-double-line' },
+            canAccessSettings: false,
+            canAccessRecords: true,
+            canReviewResearch: true,
+            canReviewExtension: false,
+            canSubmitDocuments: true,
+            canSubmitProposals: true
+        },
+        'COUNCIL Extension': {
+            title: 'COUNCIL Extension',
+            roleName: 'COUNCIL Extension',
+            portalTitle: 'COUNCIL Extension Portal',
+            subtitle: 'Evaluate and endorse extension proposals, submit community extension documents & proposals, and monitor college progress.',
+            division: 'COUNCIL Extension',
+            avatar: 'CE',
+            nav: ['dashboard', 'records', 'extension', 'reports', 'announcements', 'activities'],
+            primaryAction: { label: 'Evaluate & Submit Extension', href: 'extension.html', icon: 'ri-check-double-line' },
+            canAccessSettings: false,
+            canAccessRecords: true,
+            canReviewResearch: false,
+            canReviewExtension: true,
+            canSubmitDocuments: true,
+            canSubmitProposals: true
         },
         'Faculty Researcher': {
             title: 'Faculty Researcher',
@@ -157,8 +191,10 @@
         const lower = role.toLowerCase();
         if (lower.includes('research') && lower.includes('director')) return 'Research Director';
         if (lower.includes('extension') && lower.includes('director')) return 'Extension Director';
-        if (lower.includes('riuh/council') && lower.includes('research')) return 'Research Coordinator';
-        if (lower.includes('riuh/council') && lower.includes('extension')) return 'Extension Coordinator';
+        if (lower.includes('riuh/coordinator') && lower.includes('research')) return 'Research Coordinator';
+        if (lower.includes('riuh/coordinator') && lower.includes('extension')) return 'Extension Coordinator';
+        if (lower.includes('council') && lower.includes('research')) return 'COUNCIL Research';
+        if (lower.includes('council') && lower.includes('extension')) return 'COUNCIL Extension';
         if (lower.includes('research') && lower.includes('coord')) return 'Research Coordinator';
         if (lower.includes('extension') && lower.includes('coord')) return 'Extension Coordinator';
         if (lower.includes('riuh') && lower.includes('extension')) return 'Faculty Extensionist';

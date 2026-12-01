@@ -125,8 +125,10 @@
         const lower = String(role).toLowerCase();
         if (lower.includes('research') && lower.includes('director')) return 'Research Director';
         if (lower.includes('extension') && lower.includes('director')) return 'Extension Director';
-        if (lower.includes('riuh/council') && lower.includes('research')) return 'Research Coordinator';
-        if (lower.includes('riuh/council') && lower.includes('extension')) return 'Extension Coordinator';
+        if (lower.includes('riuh/coordinator') && lower.includes('research')) return 'Research Coordinator';
+        if (lower.includes('riuh/coordinator') && lower.includes('extension')) return 'Extension Coordinator';
+        if (lower.includes('council') && lower.includes('research')) return 'COUNCIL Research';
+        if (lower.includes('council') && lower.includes('extension')) return 'COUNCIL Extension';
         if (lower.includes('research') && lower.includes('coord')) return 'Research Coordinator';
         if (lower.includes('extension') && lower.includes('coord')) return 'Extension Coordinator';
         if (lower.includes('faculty') && lower.includes('extension')) return 'Faculty Extensionist';
@@ -162,9 +164,9 @@
             isResearchDirector: role === 'Research Director',
             isExtensionDirector: role === 'Extension Director',
             isDirector: role === 'Research Director' || role === 'Extension Director',
-            isResearchCoordinator: role === 'Research Coordinator',
-            isExtensionCoordinator: role === 'Extension Coordinator',
-            isCoordinator: role === 'Research Coordinator' || role === 'Extension Coordinator',
+            isResearchCoordinator: role === 'Research Coordinator' || role === 'COUNCIL Research',
+            isExtensionCoordinator: role === 'Extension Coordinator' || role === 'COUNCIL Extension',
+            isCoordinator: role === 'Research Coordinator' || role === 'Extension Coordinator' || role === 'COUNCIL Research' || role === 'COUNCIL Extension',
             isFacultyResearcher: role === 'Faculty Researcher',
             isFacultyExtensionist: role === 'Faculty Extensionist',
             isFaculty: role === 'Faculty Researcher' || role === 'Faculty Extensionist'
