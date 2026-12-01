@@ -37,29 +37,92 @@
             font-size: 1.45rem;
             flex-shrink: 0;
         }
-        .print-only-summary-header {
+        .print-only-summary-header,
+        .print-only-summary-body,
+        .print-only-signatories {
             display: none;
         }
         @media print {
+            @page {
+                size: auto;
+                margin: 14mm 15mm;
+            }
+            body {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .content-area {
+                padding: 0 !important;
+                gap: 14px !important;
+            }
             .no-print,
             .btn-toggle-mask {
                 display: none !important;
             }
             .print-only-summary-header {
                 display: block !important;
-                margin-bottom: 18px;
+                margin-bottom: 14px;
                 padding-bottom: 12px;
-                border-bottom: 2px solid #15803d;
+                border-bottom: 2.5px solid #15803d;
+            }
+            .print-only-summary-body {
+                display: grid !important;
+                gap: 14px;
+                margin-top: 6px;
+            }
+            .print-only-signatories {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 40px;
+                margin-top: 28px;
+                padding-top: 10px;
+                break-inside: avoid;
             }
             .print-summary-grid {
                 display: grid !important;
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: 14px !important;
+                gap: 12px !important;
+                margin-bottom: 6px !important;
             }
             .report-stat-card {
+                padding: 14px 16px !important;
+                border-radius: 12px !important;
                 box-shadow: none !important;
                 border: 1px solid #cbd5e1 !important;
                 break-inside: avoid;
+            }
+            .print-box {
+                border: 1px solid #cbd5e1;
+                border-radius: 10px;
+                padding: 12px 14px;
+                background: #ffffff;
+                break-inside: avoid;
+            }
+            .print-summary-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.82rem;
+            }
+            .print-summary-table th,
+            .print-summary-table td {
+                padding: 6px 8px;
+                border-bottom: 1px solid #e2e8f0;
+                text-align: left;
+            }
+            .print-summary-table th {
+                background: #f0fdf4 !important;
+                color: #14532d;
+                font-size: 0.74rem;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+            }
+            .print-summary-table tfoot td {
+                border-top: 2px solid #cbd5e1;
+                border-bottom: none;
+                font-weight: 800;
+                color: #0f172a;
+                background: #f8fafc !important;
             }
         }
     </style>
@@ -131,14 +194,18 @@
             <main class="content-area">
                 <!-- Print-Only Official Summary Header -->
                 <section class="print-only-summary-header" aria-hidden="true">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;">
-                        <div>
-                            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #15803d;">Pamantasan ng Lungsod ng San Pablo &bull; OVPRE</div>
-                            <h2 style="margin: 4px 0 2px; font-size: 1.45rem; font-weight: 800; color: #0f172a;">Official Reports Summary</h2>
-                            <p id="printSummaryScope" style="margin: 0; font-size: 0.85rem; color: #475569;">Scope: FY 2026 &bull; All Colleges &bull; All Tracks &bull; All Workflow Stages</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <img src="assets/img/ovpre-logo.jpg" alt="OVPRE Seal" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #15803d;">
+                            <div>
+                                <div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #15803d;">Pamantasan ng Lungsod ng San Pablo</div>
+                                <div style="font-size: 0.78rem; font-weight: 600; color: #475569;">Office of the Vice President for Research and Extension (OVPRE)</div>
+                                <h2 style="margin: 2px 0 0; font-size: 1.32rem; font-weight: 800; color: #0f172a;">Official Reports Summary</h2>
+                            </div>
                         </div>
-                        <div style="text-align: right; font-size: 0.8rem; color: #64748b;">
-                            <div><strong>Printed:</strong> <span id="printSummaryDate"></span></div>
+                        <div style="text-align: right; font-size: 0.78rem; color: #475569; line-height: 1.45;">
+                            <div style="white-space: nowrap;"><strong>Date Printed:</strong> <span id="printSummaryDate"></span></div>
+                            <div id="printSummaryScope" style="max-width: 280px; margin-left: auto;">Scope: FY 2026 &bull; All Colleges</div>
                         </div>
                     </div>
                 </section>
@@ -408,6 +475,64 @@
                         </table>
                     </div>
                 </section>
+
+                <!-- Print-Only Summary Breakdown & Signatories -->
+                <section class="print-only-summary-body" aria-hidden="true">
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+                        <div class="print-box">
+                            <div style="font-size: 0.84rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Summary by Track</div>
+                            <table class="print-summary-table">
+                                <thead>
+                                    <tr><th>Track</th><th style="text-align: right;">Projects</th><th style="text-align: right;">Grants</th></tr>
+                                </thead>
+                                <tbody id="printTrackSummaryBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="print-box">
+                            <div style="font-size: 0.84rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Summary by Approval Status</div>
+                            <table class="print-summary-table">
+                                <thead>
+                                    <tr><th>Status</th><th style="text-align: right;">Count</th><th style="text-align: right;">Share</th></tr>
+                                </thead>
+                                <tbody id="printStatusSummaryBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="print-box">
+                        <div style="font-size: 0.84rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">College / Department Breakdown</div>
+                        <table class="print-summary-table">
+                            <thead>
+                                <tr>
+                                    <th>College / Unit</th>
+                                    <th style="text-align: right;">Research</th>
+                                    <th style="text-align: right;">Extension</th>
+                                    <th style="text-align: right;">Total</th>
+                                    <th style="text-align: right;">Total Grants</th>
+                                </tr>
+                            </thead>
+                            <tbody id="printCollegeSummaryBody"></tbody>
+                            <tfoot id="printCollegeSummaryFoot"></tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="print-only-signatories" aria-hidden="true">
+                    <div>
+                        <div style="font-size: 0.76rem; color: #64748b; margin-bottom: 26px;">Prepared by:</div>
+                        <div style="border-top: 1px solid #334155; padding-top: 5px;">
+                            <div id="printPreparedByName" style="font-size: 0.86rem; font-weight: 800; color: #0f172a;">OVPRE Administrator</div>
+                            <div id="printPreparedByRole" style="font-size: 0.76rem; color: #475569;">System User</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.76rem; color: #64748b; margin-bottom: 26px;">Noted / Approved by:</div>
+                        <div style="border-top: 1px solid #334155; padding-top: 5px;">
+                            <div style="font-size: 0.86rem; font-weight: 800; color: #0f172a;">Office of the Vice President for Research and Extension</div>
+                            <div style="font-size: 0.76rem; color: #475569;">Pamantasan ng Lungsod ng San Pablo</div>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
@@ -553,6 +678,105 @@
                 dateEl.textContent = new Date().toLocaleString('en-US', {
                     month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
                 });
+            }
+
+            // Populate signatory from current logged-in user
+            try {
+                const u = JSON.parse(sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user') || '{}');
+                const prepName = document.getElementById('printPreparedByName');
+                const prepRole = document.getElementById('printPreparedByRole');
+                if (prepName && u.fullname) prepName.textContent = u.fullname;
+                if (prepRole && u.role) {
+                    const roleDisplay = u.role === 'Research Coordinator' ? 'RIUH/COUNCIL Research'
+                        : (u.role === 'Extension Coordinator' ? 'RIUH/COUNCIL Extension' : u.role);
+                    prepRole.textContent = roleDisplay;
+                }
+            } catch (e) {}
+
+            // Aggregate visible rows for Track, Status, and College summary tables
+            const rows = Array.from(document.querySelectorAll('#reportBody tr')).filter(r => r.style.display !== 'none');
+            const trackTotals = { Research: { count: 0, grants: 0 }, Extension: { count: 0, grants: 0 } };
+            const statusTotals = {};
+            const collegeTotals = {};
+            let grandGrants = 0;
+
+            rows.forEach(r => {
+                const trk = r.getAttribute('data-track') || 'Research';
+                const st = r.getAttribute('data-status') || 'Pending';
+                const col = r.getAttribute('data-college') || 'OVPRE';
+                const grantText = (r.cells[6] ? r.cells[6].textContent : '0').replace(/[^0-9.]/g, '');
+                const grantVal = parseFloat(grantText) || 0;
+                grandGrants += grantVal;
+
+                if (!trackTotals[trk]) trackTotals[trk] = { count: 0, grants: 0 };
+                trackTotals[trk].count++;
+                trackTotals[trk].grants += grantVal;
+
+                statusTotals[st] = (statusTotals[st] || 0) + 1;
+
+                if (!collegeTotals[col]) collegeTotals[col] = { research: 0, extension: 0, grants: 0 };
+                if (trk === 'Extension') collegeTotals[col].extension++;
+                else collegeTotals[col].research++;
+                collegeTotals[col].grants += grantVal;
+            });
+
+            const fmtMoney = (n) => '₱' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const trackBody = document.getElementById('printTrackSummaryBody');
+            if (trackBody) {
+                trackBody.innerHTML = Object.entries(trackTotals).map(([k, v]) => `
+                    <tr>
+                        <td><strong>${k}</strong></td>
+                        <td style="text-align: right;">${v.count}</td>
+                        <td style="text-align: right;">${fmtMoney(v.grants)}</td>
+                    </tr>
+                `).join('') + `
+                    <tr>
+                        <td><strong>Total</strong></td>
+                        <td style="text-align: right;"><strong>${rows.length}</strong></td>
+                        <td style="text-align: right;"><strong>${fmtMoney(grandGrants)}</strong></td>
+                    </tr>
+                `;
+            }
+
+            const statusBody = document.getElementById('printStatusSummaryBody');
+            if (statusBody) {
+                const totalRows = rows.length || 1;
+                statusBody.innerHTML = Object.entries(statusTotals).map(([k, v]) => `
+                    <tr>
+                        <td><strong>${k}</strong></td>
+                        <td style="text-align: right;">${v}</td>
+                        <td style="text-align: right;">${Math.round((v / totalRows) * 100)}%</td>
+                    </tr>
+                `).join('');
+            }
+
+            const colBody = document.getElementById('printCollegeSummaryBody');
+            const colFoot = document.getElementById('printCollegeSummaryFoot');
+            if (colBody && colFoot) {
+                let sumRes = 0, sumExt = 0;
+                colBody.innerHTML = Object.entries(collegeTotals).map(([k, v]) => {
+                    sumRes += v.research;
+                    sumExt += v.extension;
+                    return `
+                        <tr>
+                            <td><strong>${k}</strong></td>
+                            <td style="text-align: right;">${v.research}</td>
+                            <td style="text-align: right;">${v.extension}</td>
+                            <td style="text-align: right;">${v.research + v.extension}</td>
+                            <td style="text-align: right;">${fmtMoney(v.grants)}</td>
+                        </tr>
+                    `;
+                }).join('');
+                colFoot.innerHTML = `
+                    <tr>
+                        <td>Grand Total</td>
+                        <td style="text-align: right;">${sumRes}</td>
+                        <td style="text-align: right;">${sumExt}</td>
+                        <td style="text-align: right;">${sumRes + sumExt}</td>
+                        <td style="text-align: right;">${fmtMoney(grandGrants)}</td>
+                    </tr>
+                `;
             }
         }
 
