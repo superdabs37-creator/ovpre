@@ -162,6 +162,9 @@
             const unreadCount = list.filter(n => n.status === 'Unread').length;
             const unreadSpan = document.getElementById('unreadCountSpan');
             if (unreadSpan) unreadSpan.textContent = unreadCount;
+            if (window.OVPRE && typeof window.OVPRE.renderNotificationBadge === 'function') {
+                window.OVPRE.renderNotificationBadge(unreadCount);
+            }
 
             const tbody = document.getElementById('notifTableBody');
             if (!tbody) return;
@@ -224,7 +227,7 @@
                         <td style="vertical-align: middle; text-align: right; white-space: nowrap;">
                             <div style="display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end;">
                                 ${n.link ? `<a class="ghost-btn action-btn notification-btn-open" href="${n.link}" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-arrow-right-up-line"></i> Open</a>` : ''}
-                                ${isUnread ? `<button class="ghost-btn action-btn notification-btn-mark" type="button" onclick="markSingleAsRead(${n.id})" title="Mark as Read" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-check-line"></i> Mark as Read</button>` : ''}
+                                ${isUnread ? `<button class="ghost-btn action-btn notification-btn-mark" type="button" onclick="markSingleAsRead('${String(n.id).replace(/'/g, "\\'")}')" title="Mark as Read" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-check-line"></i> Mark as Read</button>` : ''}
                             </div>
                         </td>
                     `;
@@ -256,11 +259,16 @@
 
         async function markSingleAsRead(id) {
             const list = getStoredNotifs();
-            const n = list.find(item => item.id === id);
+            const n = list.find(item => String(item.id) === String(id));
             if (n) n.status = 'Read';
             saveNotifs(list);
-            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id))) {
-                await OVPRE_SUPABASE.updateNotification(id, { status: 'Read' });
+            const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                if (/^\d+$/.test(String(id))) {
+                    await OVPRE_SUPABASE.updateNotification(Number(id), { status: 'Read' });
+                } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
+                    OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, id);
+                }
             }
             showToastAlert('Notification marked as read.');
             renderNotifs();
@@ -268,9 +276,14 @@
 
         async function markAllAsRead() {
             const list = getStoredNotifs();
+            const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
             for (const n of list) {
-                if (n.status !== 'Read' && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(n.id))) {
-                    await OVPRE_SUPABASE.updateNotification(n.id, { status: 'Read' });
+                if (n.status !== 'Read' && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                    if (/^\d+$/.test(String(n.id))) {
+                        await OVPRE_SUPABASE.updateNotification(Number(n.id), { status: 'Read' });
+                    } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
+                        OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, n.id);
+                    }
                 }
                 n.status = 'Read';
             }
@@ -281,14 +294,19 @@
 
         async function markSelectedAsRead() {
             const checked = Array.from(document.querySelectorAll('#notificationsTable [data-row-select]:checked'));
-            const ids = checked.map(c => Number(c.value));
+            const ids = checked.map(c => String(c.value));
             if (!ids.length) return;
             const list = getStoredNotifs();
+            const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
             for (const n of list) {
-                if (ids.includes(n.id)) {
+                if (ids.includes(String(n.id))) {
                     n.status = 'Read';
-                    if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(n.id))) {
-                        await OVPRE_SUPABASE.updateNotification(n.id, { status: 'Read' });
+                    if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                        if (/^\d+$/.test(String(n.id))) {
+                            await OVPRE_SUPABASE.updateNotification(Number(n.id), { status: 'Read' });
+                        } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
+                            OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, n.id);
+                        }
                     }
                 }
             }
@@ -311,7 +329,9 @@
             renderNotifs();
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
-                const remoteNotifs = await OVPRE_SUPABASE.fetchNotifications(u ? u.id : null);
+                const remoteNotifs = typeof OVPRE_SUPABASE.fetchLiveNotifications === 'function'
+                    ? await OVPRE_SUPABASE.fetchLiveNotifications(u)
+                    : await OVPRE_SUPABASE.fetchNotifications(u ? u.id : null);
                 if (Array.isArray(remoteNotifs)) {
                     cloudNotifs = remoteNotifs;
                     renderNotifs();

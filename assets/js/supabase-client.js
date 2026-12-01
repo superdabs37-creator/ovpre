@@ -550,6 +550,143 @@
             }
         },
 
+        getReadNotificationKeys: function (userId) {
+            try {
+                const key = 'ovpre_read_notif_keys_' + (userId || 'anon');
+                const raw = sessionStorage.getItem(key);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+            } catch (e) {
+                return new Set();
+            }
+        },
+
+        markNotificationKeyRead: function (userId, notifKey) {
+            try {
+                const key = 'ovpre_read_notif_keys_' + (userId || 'anon');
+                const set = this.getReadNotificationKeys(userId);
+                set.add(String(notifKey));
+                sessionStorage.setItem(key, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+        },
+
+        fetchLiveNotifications: async function (user) {
+            if (!client) return [];
+            try {
+                await sessionReadyPromise;
+                const u = user || getCurrentUser() || {};
+                const uid = u.id || null;
+                const role = String(u.role || '').toLowerCase();
+                const isAdmin = role.includes('super admin') || role.includes('ovpre admin');
+                const isResearchReviewer = isAdmin || role.includes('research director') || role.includes('research coordinator') || role.includes('council research');
+                const isExtensionReviewer = isAdmin || role.includes('extension director') || role.includes('extension coordinator') || role.includes('council extension');
+                const isReviewer = isResearchReviewer || isExtensionReviewer;
+                const readKeys = this.getReadNotificationKeys(uid);
+
+                const [dbNotifs, docs, resProjects, extProjects] = await Promise.all([
+                    this.fetchNotifications(uid),
+                    this.fetchDocuments(),
+                    (isResearchReviewer || !isReviewer) ? this.fetchResearchProjects() : Promise.resolve([]),
+                    (isExtensionReviewer || !isReviewer) ? this.fetchExtensionProjects() : Promise.resolve([])
+                ]);
+
+                const isAwaitingReview = function (st) {
+                    const s = String(st || '').toLowerCase();
+                    return s.includes('pending') || s.includes('under review') || s.includes('submitted') || s.includes('for revision') || s.includes('endorsed');
+                };
+                const isFacultyOutcome = function (st) {
+                    const s = String(st || '').toLowerCase();
+                    return s.includes('revision') || s.includes('approved') || s.includes('rejected');
+                };
+
+                const items = [];
+                if (Array.isArray(dbNotifs)) {
+                    dbNotifs.forEach(function (n) {
+                        items.push({
+                            id: n.id,
+                            message: n.message || 'New notification',
+                            link: n.link || '',
+                            time: n.time || (n.created_at ? String(n.created_at).slice(0, 10) : 'Recent'),
+                            status: n.status || 'Unread',
+                            isSynthetic: false
+                        });
+                    });
+                }
+
+                if (Array.isArray(docs)) {
+                    docs.forEach(function (d) {
+                        if (!d || d.archived_at) return;
+                        const include = isReviewer
+                            ? isAwaitingReview(d.status)
+                            : (uid && String(d.uploaded_by) === String(uid) && isFacultyOutcome(d.status));
+                        if (!include) return;
+                        const key = 'doc-' + d.id;
+                        items.push({
+                            id: key,
+                            message: (isReviewer ? 'New document submitted: "' : 'Document status update: "') + (d.title || d.filename || 'Untitled Document') + '" (' + (d.status || 'Pending') + ')',
+                            link: isReviewer ? 'admin-documents.html' : 'submitted-files.html',
+                            time: d.submission_date ? String(d.submission_date).slice(0, 10) : (d.created_at ? String(d.created_at).slice(0, 10) : 'Recent'),
+                            status: readKeys.has(key) ? 'Read' : 'Unread',
+                            isSynthetic: true
+                        });
+                    });
+                }
+
+                if (Array.isArray(resProjects)) {
+                    resProjects.forEach(function (p) {
+                        if (!p || p.archived_at) return;
+                        const include = isResearchReviewer
+                            ? isAwaitingReview(p.status)
+                            : (!isReviewer && uid && String(p.submitted_by) === String(uid) && isFacultyOutcome(p.status));
+                        if (!include) return;
+                        const key = 'res-' + p.id;
+                        items.push({
+                            id: key,
+                            message: (isResearchReviewer ? 'Research submission: "' : 'Research status update: "') + (p.title || 'Untitled Research') + '" (' + (p.status || 'Pending') + ')',
+                            link: 'research.html',
+                            time: p.created_at ? String(p.created_at).slice(0, 10) : 'Recent',
+                            status: readKeys.has(key) ? 'Read' : 'Unread',
+                            isSynthetic: true
+                        });
+                    });
+                }
+
+                if (Array.isArray(extProjects)) {
+                    extProjects.forEach(function (e) {
+                        if (!e || e.archived_at) return;
+                        const include = isExtensionReviewer
+                            ? isAwaitingReview(e.status)
+                            : (!isReviewer && uid && String(e.submitted_by) === String(uid) && isFacultyOutcome(e.status));
+                        if (!include) return;
+                        const key = 'ext-' + e.id;
+                        items.push({
+                            id: key,
+                            message: (isExtensionReviewer ? 'Extension submission: "' : 'Extension status update: "') + (e.project_title || e.title || 'Untitled Extension') + '" (' + (e.status || 'Pending') + ')',
+                            link: 'extension.html',
+                            time: e.created_at ? String(e.created_at).slice(0, 10) : 'Recent',
+                            status: readKeys.has(key) ? 'Read' : 'Unread',
+                            isSynthetic: true
+                        });
+                    });
+                }
+
+                items.sort(function (a, b) {
+                    if (a.status === 'Unread' && b.status !== 'Unread') return -1;
+                    if (a.status !== 'Unread' && b.status === 'Unread') return 1;
+                    return String(b.time || '').localeCompare(String(a.time || ''));
+                });
+                return items;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] fetchLiveNotifications failed:', err.message);
+                return [];
+            }
+        },
+
+        getUnreadNotificationCount: async function (user) {
+            const list = await this.fetchLiveNotifications(user);
+            return Array.isArray(list) ? list.filter(function (n) { return n.status === 'Unread'; }).length : 0;
+        },
+
         // --- SYSTEM ACTIVITY / AUDIT LOGS ---
         fetchAuditLogs: async function (limit) {
             if (!client) return null;

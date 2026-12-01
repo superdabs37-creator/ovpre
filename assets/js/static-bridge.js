@@ -359,10 +359,10 @@
                 }
             }
 
-            if (isNotifications && typeof OVPRE_SUPABASE.fetchNotifications === 'function') {
+            if (isNotifications && typeof OVPRE_SUPABASE.fetchLiveNotifications === 'function') {
                 const u = OVPRE.user ? OVPRE.user() : null;
-                const notifs = await OVPRE_SUPABASE.fetchNotifications(u ? u.id : null);
-                if (Array.isArray(notifs) && notifs.length) {
+                const notifs = await OVPRE_SUPABASE.fetchLiveNotifications(u);
+                if (Array.isArray(notifs)) {
                     OVPRE.store.set('ovpre_notifications', notifs);
                     if (typeof window.renderNotifications === 'function') window.renderNotifications();
                 }
@@ -372,10 +372,79 @@
         }
     };
 
+    OVPRE.renderNotificationBadge = function (count) {
+        const num = Math.max(0, Number(count) || 0);
+        const label = num > 99 ? '99+' : String(num);
+        document.querySelectorAll('a.topbar-icon[href*="notifications.html"]').forEach(function (bell) {
+            let badge = bell.querySelector('.topbar-notif-badge');
+            if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'topbar-notif-badge is-empty';
+                badge.setAttribute('aria-live', 'polite');
+                bell.appendChild(badge);
+            }
+            if (num > 0) {
+                badge.textContent = label;
+                badge.classList.remove('is-empty');
+                bell.classList.add('has-notifications');
+                bell.setAttribute('title', num + ' unread notification' + (num === 1 ? '' : 's'));
+                bell.setAttribute('aria-label', 'Notifications (' + num + ' unread)');
+            } else {
+                badge.textContent = '';
+                badge.classList.add('is-empty');
+                bell.classList.remove('has-notifications');
+                bell.setAttribute('title', 'Notifications');
+                bell.setAttribute('aria-label', 'Notifications');
+            }
+        });
+    };
+
+    OVPRE.refreshNotificationBadge = async function () {
+        if (!window.OVPRE_SUPABASE || !window.OVPRE_SUPABASE.isReady()) return 0;
+        try {
+            const u = OVPRE.user ? OVPRE.user() : null;
+            if (!u || !u.role) return 0;
+            if (typeof OVPRE_SUPABASE.getUnreadNotificationCount === 'function') {
+                const count = await OVPRE_SUPABASE.getUnreadNotificationCount(u);
+                OVPRE.renderNotificationBadge(count);
+                return count;
+            }
+        } catch (e) {
+            console.warn('[OVPRE] Notification badge refresh notice:', e);
+        }
+        return 0;
+    };
+
     document.addEventListener('DOMContentLoaded', function () {
+        if (window.OVPRE_SUPABASE) {
+            ['createDocument', 'createResearchProject', 'createExtensionProject', 'updateDocument', 'updateResearchProject', 'updateExtensionProject'].forEach(function (fnName) {
+                const orig = window.OVPRE_SUPABASE[fnName];
+                if (typeof orig === 'function' && !orig._notifWrapped) {
+                    const wrapped = async function () {
+                        const res = await orig.apply(this, arguments);
+                        if (OVPRE.refreshNotificationBadge) OVPRE.refreshNotificationBadge();
+                        return res;
+                    };
+                    wrapped._notifWrapped = true;
+                    window.OVPRE_SUPABASE[fnName] = wrapped;
+                }
+            });
+        }
+
         // Auto-sync in background after DOM is ready
         setTimeout(function () {
             if (OVPRE.syncWithSupabase) OVPRE.syncWithSupabase();
-        }, 100);
+            if (OVPRE.refreshNotificationBadge) OVPRE.refreshNotificationBadge();
+        }, 120);
+
+        window.addEventListener('focus', function () {
+            if (OVPRE.refreshNotificationBadge) OVPRE.refreshNotificationBadge();
+        });
+
+        setInterval(function () {
+            if (document.visibilityState === 'visible' && OVPRE.refreshNotificationBadge) {
+                OVPRE.refreshNotificationBadge();
+            }
+        }, 30000);
     });
 })();
