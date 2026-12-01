@@ -153,6 +153,8 @@
         createResearchProject: async function (project) {
             if (!client) return null;
             try {
+                await sessionReadyPromise;
+                const user = getCurrentUser();
                 const payload = {
                     title: project.title,
                     researchers: project.researchers || project.lead,
@@ -161,6 +163,7 @@
                     status: project.status || 'Pending Coordinator Review',
                     workflow_stage: project.stage || 'Proposal',
                     grant_amount: parseFloat(project.budget) || 0,
+                    submitted_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
                     archived_at: project.archived ? new Date().toISOString() : null
                 };
                 const { data, error } = await client
@@ -230,6 +233,8 @@
         createExtensionProject: async function (project) {
             if (!client) return null;
             try {
+                await sessionReadyPromise;
+                const user = getCurrentUser();
                 const payload = {
                     project_title: project.title || project.project_title,
                     coordinator: project.coordinator || project.lead,
@@ -238,6 +243,7 @@
                     location: project.location || '',
                     status: project.status || 'Pending Coordinator Review',
                     workflow_stage: project.stage || 'Proposal',
+                    submitted_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
                     archived_at: project.archived ? new Date().toISOString() : null
                 };
                 const { data, error } = await client
