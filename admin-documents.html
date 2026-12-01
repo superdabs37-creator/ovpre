@@ -1819,36 +1819,7 @@
         // =========================================================
         // COMPLETED COLLEGES DIRECTORY LOGIC & PREVIEW
         // =========================================================
-        const completedColleges = [
-            {
-                department_name: 'College of Computer Studies and Technology',
-                projects: [
-                    { id: 1, type: 'Research', title: 'AI-Driven Early Crop Disease Detection for Calabarzon Farming', status: 'Completed', description: 'Machine learning model trained on local agrarian crop foliage images to detect leaf blight before visible manifestation.', submitter_name: 'Dr. Aris Thorne', file_name: 'AI-Driven-Crop-Disease-Detection-Model.pdf', file_url: 'research.html#proposal-1' },
-                    { id: 5, type: 'Research', title: 'Smart Campus IoT Energy Consumption Monitor', status: 'Completed', description: 'Real-time telemetry measuring sub-station electrical loads across campus academic wings.', submitter_name: 'Dr. Aris Thorne', file_name: 'Smart-Campus-IoT-Energy-System.pdf', file_url: 'research.html#proposal-5' },
-                    { id: 2, type: 'Extension', title: 'IT Skills Training & Digital Literacy for Barangay San Juan', status: 'Completed', description: 'Four-weekend computer literacy bootcamp for senior citizens and out-of-school youth in Barangay San Juan.', submitter_name: 'Prof. Clara Reyes', file_name: 'IT-Digital-Literacy-BrgySanJuan.pdf', file_url: 'extension.html#project-2' }
-                ]
-            },
-            {
-                department_name: 'College of Engineering',
-                projects: [
-                    { id: 3, type: 'Extension', title: 'Community Water Filtration System Installation in Barangay San Lucas', status: 'Completed', description: 'Design and local fabrication of gravity-fed bio-sand water filters for clean drinking water.', submitter_name: 'Engr. Katrina Valdez', file_name: 'Water-Filtration-Community-Design.pdf', file_url: 'extension.html#project-3' },
-                    { id: 6, type: 'Research', title: 'Solar-Powered Low-Cost Post-Harvest Food Dryer', status: 'Completed', description: 'Convective drying chamber powered by photovoltaic thermal panels for fruit and vegetable preservation.', submitter_name: 'Engr. Katrina Valdez', file_name: 'Solar-Dryer-Apparatus-Documentation.pdf', file_url: 'research.html#proposal-6' }
-                ]
-            },
-            {
-                department_name: 'College of Nursing and Allied Health Sciences',
-                projects: [
-                    { id: 4, type: 'Research', title: 'Pediatric Immunization Hesitancy Dynamics in Post-Pandemic Households', status: 'Completed', description: 'Mixed-method epidemiological survey on rural maternal attitudes regarding primary childhood vaccines.', submitter_name: 'Dr. Elena Ramos', file_name: 'Pediatric-Immunization-Survey-Report.pdf', file_url: 'research.html#proposal-4' }
-                ]
-            },
-            {
-                department_name: 'College of Business Administration',
-                projects: [
-                    { id: 7, type: 'Research', title: 'Micro-Enterprise E-Commerce Adoption and Supply Chain Resiliency', status: 'Completed', description: 'Empirical assessment of digital point-of-sale adoption among public market retail cooperatives.', submitter_name: 'Dr. Michael Chen', file_name: 'Micro-Enterprise-ECommerce-Adoption.pdf', file_url: 'research.html#proposal-7' },
-                    { id: 8, type: 'Extension', title: 'Financial Literacy & Bookkeeping Coaching for Market Vendors', status: 'Completed', description: 'Weekly accounting clinic assisting micro-traders in basic ledger balancing and microfinance navigation.', submitter_name: 'Prof. Leo Gomez', file_name: 'Financial-Literacy-Coaching-Modules.pdf', file_url: 'extension.html#project-8' }
-                ]
-            }
-        ];
+        const completedColleges = [];
 
         function normalizeCompletedCollegeDept(dept) {
             const s = String(dept || '').toLowerCase();
