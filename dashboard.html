@@ -247,7 +247,7 @@
                                 <i class="ri-team-line"></i>
                             </span>
                         </div>
-                        <div style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">15 <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">/ 15</span></div>
+                        <div id="kpiUsersCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">15 <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">/ 15</span></div>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                             <small style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Active accounts</small>
                             <span class="kpi-card-action"><i class="ri-arrow-right-up-line"></i></span>
@@ -2583,7 +2583,15 @@
 
             // 2. Monthly Submission Trends Multi-Series Area Chart (Green, Yellow, Orange)
             const monthlyCanvas = document.getElementById('monthlySubmissionTrendChart');
-            if (monthlyCanvas) {
+            let monthlyTrendChartInstance = null;
+
+            function renderMonthlySubmissionTrendsChart(liveRes, liveExt, liveDocs) {
+                if (!monthlyCanvas) return;
+                if (monthlyTrendChartInstance) {
+                    monthlyTrendChartInstance.destroy();
+                    monthlyTrendChartInstance = null;
+                }
+
                 // Dynamic vertical linear gradient generator for smooth, translucent area fills
                 const createTrendGradient = (ctx, chartArea, colorStart, colorMid, colorEnd) => {
                     if (!chartArea) return colorStart;
@@ -2594,9 +2602,64 @@
                     return gradient;
                 };
 
+                // Build rolling 12-month buckets ending at current month
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const now = new Date();
+                const buckets = [];
+                for (let i = 11; i >= 0; i--) {
+                    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                    buckets.push({
+                        key: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+                        label: monthNames[d.getMonth()],
+                        res: 0,
+                        ext: 0,
+                        acc: 0
+                    });
+                }
+
+                const addToBucket = (list, field, dateFields) => {
+                    if (!Array.isArray(list)) return;
+                    list.forEach(item => {
+                        let rawDate = '';
+                        for (const df of dateFields) {
+                            if (item && item[df]) { rawDate = String(item[df]); break; }
+                        }
+                        if (!rawDate) return;
+                        const ym = rawDate.slice(0, 7);
+                        const match = buckets.find(b => b.key === ym);
+                        if (match) {
+                            match[field]++;
+                        } else {
+                            // Also match by month name/number if year is outside rolling window
+                            const dt = new Date(rawDate);
+                            if (!Number.isNaN(dt.getTime())) {
+                                const mLabel = monthNames[dt.getMonth()];
+                                const mBucket = buckets.find(b => b.label === mLabel);
+                                if (mBucket) mBucket[field]++;
+                            }
+                        }
+                    });
+                };
+
+                const hasLiveRes = Array.isArray(liveRes) && liveRes.length > 0;
+                const hasLiveExt = Array.isArray(liveExt) && liveExt.length > 0;
+                const hasLiveDocs = Array.isArray(liveDocs) && liveDocs.length > 0;
+
+                if (hasLiveRes) addToBucket(liveRes, 'res', ['created_at', 'submission_date']);
+                if (hasLiveExt) addToBucket(liveExt, 'ext', ['created_at', 'start_date']);
+                if (hasLiveDocs) addToBucket(liveDocs, 'acc', ['submission_date', 'created_at']);
+
+                const labels = (hasLiveRes || hasLiveExt || hasLiveDocs)
+                    ? buckets.map(b => b.label)
+                    : ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+
+                const resSeries = hasLiveRes ? buckets.map(b => b.res) : [3, 5, 7, 4, 8, 6, 9, 8, 11, 10, 14, 16];
+                const extSeries = hasLiveExt ? buckets.map(b => b.ext) : [2, 3, 3, 4, 5, 4, 6, 5, 6, 5, 7, 7];
+                const accSeries = hasLiveDocs ? buckets.map(b => b.acc) : [1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 6, 6];
+
                 const datasetResearch = {
                     label: 'Research Proposals',
-                    data: [3, 5, 7, 4, 8, 6, 9, 8, 11, 10, 14, 16],
+                    data: resSeries,
                     borderColor: '#15803d',
                     backgroundColor: (context) => createTrendGradient(
                         context.chart.ctx,
@@ -2622,7 +2685,7 @@
 
                 const datasetExtension = {
                     label: 'Extension Programs',
-                    data: [2, 3, 3, 4, 5, 4, 6, 5, 6, 5, 7, 7],
+                    data: extSeries,
                     borderColor: '#eab308',
                     backgroundColor: (context) => createTrendGradient(
                         context.chart.ctx,
@@ -2648,7 +2711,7 @@
 
                 const datasetAccomplishment = {
                     label: 'Accomplishment Reports',
-                    data: [1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 6, 6],
+                    data: accSeries,
                     borderColor: '#ea580c',
                     backgroundColor: (context) => createTrendGradient(
                         context.chart.ctx,
@@ -2678,10 +2741,10 @@
                         ? [datasetExtension, datasetAccomplishment]
                         : [datasetResearch, datasetExtension, datasetAccomplishment];
 
-                new Chart(monthlyCanvas, {
+                monthlyTrendChartInstance = new Chart(monthlyCanvas, {
                     type: 'line',
                     data: {
-                        labels: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+                        labels: labels,
                         datasets: monthlyDatasets
                     },
                     options: {
@@ -2783,6 +2846,8 @@
                     }
                 });
             }
+
+            renderMonthlySubmissionTrendsChart(null, null, null);
 
             // 3 & 4. Submission Status Breakdown & Completion by Stream (Real Supabase + Local Data Driven)
             const donutCanvas = document.getElementById('submissionStatusDonutChart');
@@ -3141,30 +3206,85 @@
 
             updateSubmissionCompletionAnalyticsUI();
 
-            // Sync with real existing Supabase records and refresh analytics automatically
+            // Sync ALL dashboard analytics (KPI cards + all charts) with live Supabase data
             if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.isReady === 'function' && OVPRE_SUPABASE.isReady()) {
                 Promise.all([
-                    new Promise(resolve => OVPRE_SUPABASE.syncResearchProjects(() => resolve())),
-                    new Promise(resolve => OVPRE_SUPABASE.syncExtensionProjects(() => resolve()))
-                ]).then(() => {
+                    OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : Promise.resolve(null),
+                    OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : Promise.resolve(null),
+                    OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : Promise.resolve(null),
+                    OVPRE_SUPABASE.fetchActivities ? OVPRE_SUPABASE.fetchActivities() : Promise.resolve(null),
+                    OVPRE_SUPABASE.fetchUsers ? OVPRE_SUPABASE.fetchUsers() : Promise.resolve(null)
+                ]).then(([rawRes, rawExt, rawDocs, rawActs, rawUsers]) => {
+                    const mappedRes = Array.isArray(rawRes) ? rawRes.map(r => OVPRE_SUPABASE.mapResearchToLocal(r)) : null;
+                    const mappedExt = Array.isArray(rawExt) ? rawExt.map(e => OVPRE_SUPABASE.mapExtensionToLocal(e)) : null;
+                    const mappedDocs = Array.isArray(rawDocs) ? rawDocs.map(d => OVPRE_SUPABASE.mapDocumentToLocal(d)) : null;
+                    const mappedActs = Array.isArray(rawActs) ? rawActs.map(a => OVPRE_SUPABASE.mapActivityToLocal(a)) : null;
+
+                    if (mappedRes) localStorage.setItem('ovpre_research_projects', JSON.stringify(mappedRes));
+                    if (mappedExt) localStorage.setItem('ovpre_extension_projects', JSON.stringify(mappedExt));
+                    if (mappedDocs) localStorage.setItem('ovpre_admin_documents', JSON.stringify(mappedDocs));
+                    if (mappedActs) localStorage.setItem('ovpre_activities', JSON.stringify(mappedActs));
+
+                    // Update KPI Cards from live Supabase counts
+                    const kpiRec = document.getElementById('kpiAcademicRecordsCount');
+                    if (kpiRec && mappedDocs) kpiRec.textContent = mappedDocs.filter(d => !d.archived).length;
+
+                    const kpiRes = document.getElementById('kpiResearchCount');
+                    if (kpiRes && mappedRes) kpiRes.textContent = mappedRes.filter(r => !r.archived).length;
+
+                    const kpiExt = document.getElementById('kpiExtensionCount');
+                    if (kpiExt && mappedExt) kpiExt.textContent = mappedExt.filter(e => !e.archived).length;
+
+                    const kpiActs = document.getElementById('kpiUpcomingActivitiesCount');
+                    if (kpiActs && mappedActs) kpiActs.textContent = mappedActs.filter(a => !a.archived).length;
+
+                    const kpiUsr = document.getElementById('kpiUsersCount');
+                    if (kpiUsr && Array.isArray(rawUsers)) {
+                        const activeUsersCount = rawUsers.filter(u => (u.status || 'Active') === 'Active').length;
+                        kpiUsr.innerHTML = `${activeUsersCount} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">/ ${rawUsers.length}</span>`;
+                    }
+
+                    // Update Differentiated Submissions by College chart from live Supabase data
+                    if ((mappedRes && mappedRes.length) || (mappedExt && mappedExt.length) || (mappedDocs && mappedDocs.length)) {
+                        submissionsBreakdown.forEach(c => {
+                            const code = normalizeDashboardDept(c.department_name);
+                            if (mappedRes) {
+                                c.res_proposals = mappedRes.filter(r => !r.archived && normalizeDashboardDept(r.college) === code).length;
+                                c.res_publications = mappedRes.filter(r => !r.archived && normalizeDashboardDept(r.college) === code && String(r.status).toLowerCase().includes('approved')).length;
+                            }
+                            if (mappedExt) {
+                                c.ext_proposals = mappedExt.filter(e => !e.archived && normalizeDashboardDept(e.college) === code).length;
+                            }
+                            if (mappedDocs) {
+                                c.ext_accomplishments = mappedDocs.filter(d => !d.archived && normalizeDashboardDept(d.college || d.department) === code).length;
+                            }
+                        });
+                        const diffSel = document.getElementById('diffChartSelector');
+                        renderDiffChart(diffSel ? diffSel.value : 'all');
+                    }
+
+                    // Update Monthly Submission Trends chart
+                    renderMonthlySubmissionTrendsChart(mappedRes, mappedExt, mappedDocs);
+
+                    // Update Status Donut & Wing Bar charts
                     updateSubmissionCompletionAnalyticsUI();
+
+                    // Update Upcoming Activities Donut & KPIs if present
+                    if (typeof renderUpcomingActivitiesAnalytics === 'function') {
+                        renderUpcomingActivitiesAnalytics();
+                    }
                     if (typeof window.renderCompletedColleges === 'function') {
                         window.renderCompletedColleges();
                     }
+                }).catch(err => {
+                    console.warn('[OVPRE Dashboard] Analytics Supabase sync notice:', err && err.message);
                 });
-                // Ensure resolve even if sync returns no rows
-                setTimeout(() => {
-                    updateSubmissionCompletionAnalyticsUI();
-                    if (typeof window.renderCompletedColleges === 'function') {
-                        window.renderCompletedColleges();
-                    }
-                }, 1200);
             }
         });
 
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261112"></script>
+    <script src="assets/js/supabase-client.js?v=20261201"></script>
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
