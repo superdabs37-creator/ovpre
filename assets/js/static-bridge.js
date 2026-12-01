@@ -217,9 +217,12 @@
 
         try {
             const page = window.location.pathname.toLowerCase();
-            const isResearch = module === 'research' || page.includes('research.html');
-            const isExtension = module === 'extension' || page.includes('extension.html');
-            const isAnnouncements = module === 'announcements' || page.includes('announcements.html');
+            const isResearch = module === 'research' || page.includes('research.html') || page.includes('dashboard.html');
+            const isExtension = module === 'extension' || page.includes('extension.html') || page.includes('dashboard.html');
+            const isAnnouncements = module === 'announcements' || page.includes('announcements.html') || page.includes('dashboard.html');
+            const isActivities = module === 'activities' || page.includes('activities.html') || page.includes('dashboard.html');
+            const isDocuments = module === 'documents' || page.includes('admin-documents.html') || page.includes('submitted-files.html') || page.includes('dashboard.html');
+            const isNotifications = module === 'notifications' || page.includes('notifications.html');
 
             if (isResearch) {
                 const projects = await OVPRE_SUPABASE.fetchResearchProjects();
@@ -280,6 +283,36 @@
                     }));
                     localStorage.setItem('ovpre_announcements', JSON.stringify(mapped));
                     if (typeof window.renderAnnouncements === 'function') window.renderAnnouncements();
+                }
+            }
+
+            if (isActivities && typeof OVPRE_SUPABASE.fetchActivities === 'function') {
+                const acts = await OVPRE_SUPABASE.fetchActivities();
+                if (Array.isArray(acts) && acts.length) {
+                    const mapped = acts.map(a => OVPRE_SUPABASE.mapActivityToLocal ? OVPRE_SUPABASE.mapActivityToLocal(a) : a);
+                    localStorage.setItem('ovpre_activities', JSON.stringify(mapped));
+                    if (typeof window.renderActivities === 'function') window.renderActivities();
+                    if (typeof window.renderCalendar === 'function') window.renderCalendar();
+                }
+            }
+
+            if (isDocuments && typeof OVPRE_SUPABASE.fetchDocuments === 'function') {
+                const docs = await OVPRE_SUPABASE.fetchDocuments();
+                if (Array.isArray(docs) && docs.length) {
+                    const mapped = docs.map(d => OVPRE_SUPABASE.mapDocumentToLocal ? OVPRE_SUPABASE.mapDocumentToLocal(d) : d);
+                    localStorage.setItem('ovpre_admin_documents', JSON.stringify(mapped));
+                    localStorage.setItem('irecord_submitted_files', JSON.stringify(mapped));
+                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
+                    if (typeof window.renderSubmittedFiles === 'function') window.renderSubmittedFiles();
+                }
+            }
+
+            if (isNotifications && typeof OVPRE_SUPABASE.fetchNotifications === 'function') {
+                const u = OVPRE.user ? OVPRE.user() : null;
+                const notifs = await OVPRE_SUPABASE.fetchNotifications(u ? u.id : null);
+                if (Array.isArray(notifs) && notifs.length) {
+                    localStorage.setItem('ovpre_notifications', JSON.stringify(notifs));
+                    if (typeof window.renderNotifications === 'function') window.renderNotifications();
                 }
             }
         } catch (e) {

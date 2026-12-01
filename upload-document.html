@@ -175,7 +175,7 @@
             }
         } catch(e) {}
 
-        function handleUploadSubmit(e) {
+        async function handleUploadSubmit(e) {
             e.preventDefault();
             const submitBtn = document.getElementById('submitBtn');
             submitBtn.disabled = true;
@@ -188,15 +188,37 @@
             const subDate = document.getElementById('docDate').value;
             const desc = document.getElementById('docDescription').value.trim();
             const fileInput = document.getElementById('docFile');
-            const fileName = fileInput.files[0] ? fileInput.files[0].name : `${title.toLowerCase().replace(/\\s+/g, '_')}.pdf`;
+            const fileObj = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0] : null;
+            const fileName = fileObj ? fileObj.name : `${title.toLowerCase().replace(/\s+/g, '_')}.pdf`;
 
             let currentUser = {};
             try {
                 currentUser = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user') || '{}');
             } catch (e) {}
 
+            let uploadedFileName = fileName;
+            let cloudDoc = null;
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                if (fileObj) {
+                    const storageRes = await OVPRE_SUPABASE.uploadDocument(fileObj, 'records');
+                    if (storageRes && storageRes.path) {
+                        uploadedFileName = storageRes.path;
+                    }
+                }
+                cloudDoc = await OVPRE_SUPABASE.createDocument({
+                    title,
+                    description: desc,
+                    author,
+                    department,
+                    filename: uploadedFileName,
+                    original_filename: fileName,
+                    submission_date: subDate,
+                    status: 'Pending'
+                });
+            }
+
             const newDoc = {
-                id: Date.now(),
+                id: (cloudDoc && cloudDoc.id) || Date.now(),
                 title: title,
                 desc: desc,
                 category: category,
@@ -245,5 +267,7 @@
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261201"></script>
 </body>
 </html>

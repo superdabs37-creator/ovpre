@@ -264,35 +264,50 @@
             }
         }
 
-        function markSingleAsRead(id) {
+        async function markSingleAsRead(id) {
             const list = getStoredNotifs();
             const n = list.find(item => item.id === id);
             if (n) n.status = 'Read';
             saveNotifs(list);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id))) {
+                await OVPRE_SUPABASE.updateNotification(id, { status: 'Read' });
+            }
             showToastAlert('Notification marked as read.');
             renderNotifs();
         }
 
-        function markAllAsRead() {
+        async function markAllAsRead() {
             const list = getStoredNotifs();
-            list.forEach(n => { n.status = 'Read'; });
+            for (const n of list) {
+                if (n.status !== 'Read' && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(n.id))) {
+                    await OVPRE_SUPABASE.updateNotification(n.id, { status: 'Read' });
+                }
+                n.status = 'Read';
+            }
             saveNotifs(list);
             showToastAlert('All notifications marked as read.');
             renderNotifs();
         }
 
-        function markSelectedAsRead() {
+        async function markSelectedAsRead() {
             const checked = Array.from(document.querySelectorAll('#notificationsTable [data-row-select]:checked'));
             const ids = checked.map(c => Number(c.value));
             if (!ids.length) return;
             const list = getStoredNotifs();
-            list.forEach(n => {
-                if (ids.includes(n.id)) n.status = 'Read';
-            });
+            for (const n of list) {
+                if (ids.includes(n.id)) {
+                    n.status = 'Read';
+                    if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(n.id))) {
+                        await OVPRE_SUPABASE.updateNotification(n.id, { status: 'Read' });
+                    }
+                }
+            }
             saveNotifs(list);
             showToastAlert(`${ids.length} notification(s) marked as read.`);
             renderNotifs();
         }
+
+        window.renderNotifications = renderNotifs;
 
         function showToastAlert(msg) {
             const t = document.getElementById('toastAlert');
@@ -309,5 +324,7 @@
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261201"></script>
 </body>
 </html>

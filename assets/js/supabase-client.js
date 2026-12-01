@@ -346,9 +346,26 @@
         },
 
         // --- ACTIVITIES ---
+        mapActivityToLocal: function (a) {
+            return {
+                id: a.id,
+                title: a.title || '',
+                activity_type: a.activity_type || 'Workshop',
+                date: a.date ? String(a.date).slice(0, 10) : '',
+                date_to: a.date_to ? String(a.date_to).slice(0, 10) : (a.date ? String(a.date).slice(0, 10) : ''),
+                venue: a.venue || '',
+                description: a.description || '',
+                approval_status: a.approval_status || 'Approved',
+                created_by: a.created_by || null,
+                created_at: a.created_at ? String(a.created_at).slice(0, 10) : '',
+                archived: Boolean(a.archived_at)
+            };
+        },
+
         fetchActivities: async function () {
             if (!client) return null;
             try {
+                await sessionReadyPromise;
                 const { data, error } = await client
                     .from('activities')
                     .select('*')
@@ -357,6 +374,190 @@
                 return data;
             } catch (err) {
                 console.warn('[OVPRE Supabase] fetchActivities failed:', err.message);
+                return null;
+            }
+        },
+
+        createActivity: async function (act) {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const user = getCurrentUser();
+                const payload = {
+                    title: act.title,
+                    activity_type: act.activity_type || 'Workshop',
+                    date: act.date,
+                    date_to: act.date_to || act.date,
+                    venue: act.venue || '',
+                    description: act.description || '',
+                    approval_status: act.approval_status || 'Pending',
+                    created_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
+                    archived_at: act.archived ? new Date().toISOString() : null
+                };
+                const { data, error } = await client.from('activities').insert([payload]).select();
+                if (error) throw error;
+                return data ? data[0] : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] createActivity failed:', err.message);
+                return null;
+            }
+        },
+
+        updateActivity: async function (id, updates) {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const { data, error } = await client.from('activities').update(updates).eq('id', id).select();
+                if (error) throw error;
+                return data ? data[0] : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] updateActivity failed:', err.message);
+                return null;
+            }
+        },
+
+        // --- DOCUMENTS / RECORDS ---
+        mapDocumentToLocal: function (d) {
+            const deptId = d.department_id ? Number(d.department_id) : null;
+            const college = (deptId && this._deptCodeById[deptId]) || 'CCST';
+            return {
+                id: d.id,
+                title: d.title || '',
+                description: d.description || '',
+                author: d.author || 'Faculty Researcher',
+                department_id: deptId,
+                college: college,
+                department: (deptId && this._deptNameById[deptId]) || college,
+                filename: d.filename || d.original_filename || 'document.pdf',
+                original_filename: d.original_filename || d.filename || 'document.pdf',
+                uploaded_by: d.uploaded_by || null,
+                status: d.status || 'Pending',
+                status_remarks: d.status_remarks || '',
+                submission_date: d.submission_date ? String(d.submission_date).slice(0, 10) : (d.created_at ? String(d.created_at).slice(0, 10) : ''),
+                created_at: d.created_at ? String(d.created_at).slice(0, 10) : '',
+                archived: Boolean(d.archived_at)
+            };
+        },
+
+        fetchDocuments: async function () {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const { data, error } = await client
+                    .from('documents')
+                    .select('*')
+                    .order('id', { ascending: false });
+                if (error) throw error;
+                return data;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] fetchDocuments failed:', err.message);
+                return null;
+            }
+        },
+
+        createDocument: async function (doc) {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const user = getCurrentUser();
+                const deptId = this.collegeToDeptId(doc.department_id || doc.department || doc.college || user.department_id || user.college);
+                const payload = {
+                    title: doc.title,
+                    description: doc.description || '',
+                    author: doc.author || user.fullname || 'Faculty Member',
+                    department_id: deptId || 1,
+                    filename: doc.filename || doc.original_filename || 'document.pdf',
+                    original_filename: doc.original_filename || doc.filename || 'document.pdf',
+                    uploaded_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
+                    status: doc.status || 'Pending',
+                    submission_date: doc.submission_date || new Date().toISOString().slice(0, 10),
+                    status_remarks: doc.status_remarks || ''
+                };
+                const { data, error } = await client.from('documents').insert([payload]).select();
+                if (error) throw error;
+                return data ? data[0] : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] createDocument failed:', err.message);
+                return null;
+            }
+        },
+
+        updateDocument: async function (id, updates) {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const { data, error } = await client.from('documents').update(updates).eq('id', id).select();
+                if (error) throw error;
+                return data ? data[0] : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] updateDocument failed:', err.message);
+                return null;
+            }
+        },
+
+        // --- NOTIFICATIONS ---
+        fetchNotifications: async function (userId) {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                let q = client.from('notifications').select('*').order('id', { ascending: false });
+                if (userId && /^\d+$/.test(String(userId))) {
+                    q = q.eq('user_id', Number(userId));
+                }
+                const { data, error } = await q;
+                if (error) throw error;
+                return data;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] fetchNotifications failed:', err.message);
+                return null;
+            }
+        },
+
+        updateNotification: async function (id, updates) {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const { data, error } = await client.from('notifications').update(updates).eq('id', id).select();
+                if (error) throw error;
+                return data ? data[0] : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] updateNotification failed:', err.message);
+                return null;
+            }
+        },
+
+        // --- SYSTEM ACTIVITY / AUDIT LOGS ---
+        fetchAuditLogs: async function (limit) {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const { data, error } = await client
+                    .from('audit_logs')
+                    .select('*')
+                    .order('id', { ascending: false })
+                    .limit(limit || 100);
+                if (error) throw error;
+                return data;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] fetchAuditLogs failed:', err.message);
+                return null;
+            }
+        },
+
+        logAudit: async function (action) {
+            if (!client || !action) return null;
+            try {
+                await sessionReadyPromise;
+                const user = getCurrentUser();
+                const payload = {
+                    user_id: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
+                    action: String(action)
+                };
+                const { data, error } = await client.from('audit_logs').insert([payload]).select();
+                if (error) throw error;
+                return data ? data[0] : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] logAudit failed:', err.message);
                 return null;
             }
         },
