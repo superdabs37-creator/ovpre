@@ -245,50 +245,31 @@
     </div>
 
     <script>
-        const DEFAULT_USERS = [
-            { id: 1, fullname: 'Super Administrator', email: 'admin@dlsp.edu.ph', username: 'admin', role: 'Super Admin', college: 'Institutional', created_at: '2026-09-01', status: 'Active' },
-            { id: 2, fullname: 'Dr. Aris Ramos', email: 'aramos@dlsp.edu.ph', username: 'aramos_rd', role: 'Research Director', college: 'Institutional', created_at: '2026-09-15', status: 'Active' },
-            { id: 3, fullname: 'Dr. Maricel Gomez', email: 'mgomez@dlsp.edu.ph', username: 'mgomez_ed', role: 'Extension Director', college: 'Institutional', created_at: '2026-09-18', status: 'Active' },
-            { id: 4, fullname: 'Prof. Engr. Mark Santos', email: 'msantos@dlsp.edu.ph', username: 'msantos_ccst', role: 'Research Coordinator', college: 'CCST', created_at: '2026-10-01', status: 'Active' },
-            { id: 5, fullname: 'Prof. Elena Cruz', email: 'ecruz@dlsp.edu.ph', username: 'ecruz_cba', role: 'Extension Coordinator', college: 'CBA', created_at: '2026-10-05', status: 'Active' },
-            { id: 6, fullname: 'Prof. Juan Dela Cruz', email: 'jdelacruz@dlsp.edu.ph', username: 'jdelacruz', role: 'Faculty Researcher', college: 'CCST', created_at: '2026-10-12', status: 'Active' },
-            { id: 7, fullname: 'Prof. Maria Bautista', email: 'mbautista@dlsp.edu.ph', username: 'mbautista', role: 'Faculty Extensionist', college: 'CONAHS', created_at: '2026-10-14', status: 'Active' },
-            { id: 8, fullname: 'Prof. Lorna Bautista', email: 'lbautista@dlsp.edu.ph', username: 'lbautista', role: 'Faculty Researcher', college: 'CONAHS', created_at: '2026-10-20', status: 'Active' },
-            { id: 'usr_zyrus', fullname: 'Zyrus', email: 'zyrus@plsp.edu.ph', username: 'zyrus', role: 'Faculty Researcher', department: 'College of Computer Studies and Technology (CCST)', college: 'CCST', created_at: '2026-11-18', status: 'Active', is_registered: true }
-        ];
-
-        let cloudUsersCache = null;
+        let cloudUsersCache = [];
 
         function getUsers() {
-            if (Array.isArray(cloudUsersCache) && cloudUsersCache.length) {
-                return cloudUsersCache;
-            }
-            try {
-                let saved = JSON.parse(localStorage.getItem('irecord_registered_users'));
-                if (!saved || !saved.length) {
-                    localStorage.setItem('irecord_registered_users', JSON.stringify(DEFAULT_USERS));
-                    return DEFAULT_USERS;
-                }
-                return saved;
-            } catch(e) {
-                return DEFAULT_USERS;
-            }
+            return Array.isArray(cloudUsersCache) ? cloudUsersCache : [];
         }
 
         async function loadUsersFromSupabase() {
-            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) return;
+            const tbody = document.getElementById('userTableBody');
+            const badge = document.getElementById('userCountBadge');
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) {
+                if (badge) badge.textContent = 'Supabase client not ready';
+                return;
+            }
+            if (badge) badge.textContent = 'Loading accounts from Supabase...';
             const remoteUsers = await OVPRE_SUPABASE.fetchUsers();
             if (Array.isArray(remoteUsers) && remoteUsers.length) {
                 cloudUsersCache = remoteUsers;
-                try {
-                    localStorage.setItem('irecord_registered_users', JSON.stringify(remoteUsers));
-                } catch(e) {}
                 renderUsers(remoteUsers);
             } else {
-                const badge = document.getElementById('userCountBadge');
-                if (badge) {
-                    badge.textContent = badge.textContent + ' (Local Cache — Log in as Super Admin to sync Supabase)';
+                cloudUsersCache = [];
+                renderUsers([]);
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#64748b;">No users returned from Supabase. Make sure you are signed in as Super Admin / OVPRE Admin.</td></tr>';
                 }
+                if (badge) badge.textContent = '0 Accounts (Sign in with Super Admin account)';
             }
         }
 
@@ -380,9 +361,8 @@
                 }
             }
             cloudUsersCache = users;
-            localStorage.setItem('irecord_registered_users', JSON.stringify(users));
             if (window.OVPRE && OVPRE.toast) {
-                OVPRE.toast(`${ids.length} account status updated / archived successfully.`, 'success');
+                OVPRE.toast(`${ids.length} account status updated / archived in Supabase.`, 'success');
             }
             renderUsers();
         };
@@ -443,10 +423,9 @@
                 }
 
                 cloudUsersCache = users;
-                localStorage.setItem('irecord_registered_users', JSON.stringify(users));
                 renderUsers();
                 closeEditUserModal();
-                if (window.OVPRE && OVPRE.toast) OVPRE.toast('User account updated.', 'success');
+                if (window.OVPRE && OVPRE.toast) OVPRE.toast('User account updated in Supabase.', 'success');
             }
         }
 

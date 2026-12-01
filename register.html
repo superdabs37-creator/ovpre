@@ -2009,59 +2009,41 @@
         }
 
         const fullname = (firstName + ' ' + lastName).trim() || username;
-        let createdUser = null;
-
-        if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-            const res = await OVPRE_SUPABASE.registerUser({
-                fullname,
-                username,
-                email,
-                password: passwordInput,
-                phone,
-                gender,
-                birthday,
-                role: finalRole,
-                department,
-                department_id: deptIdVal,
-                status: 'Active'
-            });
-
-            if (res.error) {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="ri-user-add-line"></i> Create Account';
-                alert('Registration failed: ' + (res.error.message || 'Please check your details and try again.'));
-                return;
-            }
-
-            createdUser = Object.assign({}, res.user, { logged_in: true, is_registered: true });
-            if (res.session) {
-                sessionStorage.setItem('supabase_access_token', res.session.access_token);
-                sessionStorage.setItem('supabase_refresh_token', res.session.refresh_token);
-                localStorage.setItem('supabase_access_token', res.session.access_token);
-                localStorage.setItem('supabase_refresh_token', res.session.refresh_token);
-            }
+        if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="ri-user-add-line"></i> Create Account';
+            alert('Supabase connection is not ready. Please refresh the page and try again.');
+            return;
         }
 
-        const newUser = createdUser || {
-            id: Date.now(),
-            username: username,
-            fullname: fullname,
+        const res = await OVPRE_SUPABASE.registerUser({
+            fullname,
+            username,
+            email,
+            password: passwordInput,
+            phone,
+            gender,
+            birthday,
             role: finalRole,
-            email: email,
-            phone: phone,
-            department: department,
-            birthday: birthday,
-            gender: gender,
-            is_registered: true,
-            logged_in: true,
-            created_at: new Date().toISOString()
-        };
+            department,
+            department_id: deptIdVal,
+            status: 'Active'
+        });
 
-        try {
-            let users = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
-            users.push(newUser);
-            localStorage.setItem('irecord_registered_users', JSON.stringify(users));
-        } catch(err) {}
+        if (res.error || !res.user) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="ri-user-add-line"></i> Create Account';
+            alert('Registration failed: ' + ((res.error && res.error.message) || 'Could not save account to Supabase.'));
+            return;
+        }
+
+        const newUser = Object.assign({}, res.user, { logged_in: true, is_registered: true });
+        if (res.session) {
+            sessionStorage.setItem('supabase_access_token', res.session.access_token);
+            sessionStorage.setItem('supabase_refresh_token', res.session.refresh_token);
+            localStorage.setItem('supabase_access_token', res.session.access_token);
+            localStorage.setItem('supabase_refresh_token', res.session.refresh_token);
+        }
 
         sessionStorage.setItem('irecord_user', JSON.stringify(newUser));
         localStorage.setItem('irecord_user', JSON.stringify(newUser));

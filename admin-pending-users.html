@@ -138,21 +138,7 @@
         </div>
     </div>
     <script>
-        const initialPending = [
-            { id: 101, fullname: 'Engr. Rafael Mendoza', username: 'rmendoza', email: 'rmendoza@dlsp.edu.ph', role: 'Faculty Researcher', college: 'College of Engineering (COE)', created_at: 'Nov 02, 2026', status: 'Pending Approval' },
-            { id: 102, fullname: 'Dr. Clarissa Reyes', username: 'creyes', email: 'creyes@dlsp.edu.ph', role: 'Faculty Extensionist', college: 'College of Arts and Sciences (CAS)', created_at: 'Nov 04, 2026', status: 'Pending Approval' },
-            { id: 103, fullname: 'Prof. Benjamin Tan', username: 'btan', email: 'btan@dlsp.edu.ph', role: 'Research Coordinator', college: 'College of Teacher Education (CTE)', created_at: 'Nov 07, 2026', status: 'Pending Approval' }
-        ];
-
-        function getPendingUsers() {
-            try {
-                const stored = localStorage.getItem('irecord_pending_users');
-                if (stored) return JSON.parse(stored);
-            } catch(e) {}
-            return initialPending;
-        }
-
-        let pendingList = getPendingUsers();
+        let pendingList = [];
 
         function renderPending(list) {
             const tbody = document.getElementById('pendingTbody');
@@ -216,26 +202,8 @@
             }
 
             pendingList = pendingList.filter(u => String(u.id) !== String(id));
-            localStorage.setItem('irecord_pending_users', JSON.stringify(pendingList));
-
-            // Also add to active users cache
-            try {
-                let activeUsers = JSON.parse(localStorage.getItem('irecord_users_list') || '[]');
-                activeUsers.push({
-                    id: user.id,
-                    fullname: user.fullname,
-                    email: user.email,
-                    username: user.username,
-                    role: user.role,
-                    college: user.college,
-                    status: 'Active',
-                    created_at: new Date().toISOString().split('T')[0]
-                });
-                localStorage.setItem('irecord_users_list', JSON.stringify(activeUsers));
-            } catch(e) {}
-
             renderPending(pendingList);
-            showToast(`Accepted and activated account for ${user.fullname} (${user.username}).`, true);
+            showToast(`Accepted and activated account for ${user.fullname} (${user.username}) in Supabase.`, true);
         }
 
         async function rejectUser(id) {
@@ -254,8 +222,6 @@
             }
 
             pendingList = pendingList.filter(u => String(u.id) !== String(id));
-            localStorage.setItem('irecord_pending_users', JSON.stringify(pendingList));
-
             renderPending(pendingList);
             showToast(`Rejected account application for ${user.fullname}${reason ? ': ' + reason : ''}.`, false);
         }
@@ -265,9 +231,7 @@
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 const remoteUsers = await OVPRE_SUPABASE.fetchUsers();
                 if (Array.isArray(remoteUsers)) {
-                    const remotePending = remoteUsers.filter(u => u.status === 'Pending Approval' || u.status === 'Pending');
-                    pendingList = remotePending;
-                    localStorage.setItem('irecord_pending_users', JSON.stringify(pendingList));
+                    pendingList = remoteUsers.filter(u => u.status === 'Pending Approval' || u.status === 'Pending');
                     renderPending(pendingList);
                 }
             }

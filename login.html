@@ -244,14 +244,6 @@
                     targetEmail = usernameInput.toLowerCase() + '@plsp.edu.ph';
                 }
 
-                // Try authenticating with Supabase Auth cloud service
-                let supabaseSuccess = false;
-                const sb = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client)
-                    ? window.OVPRE_SUPABASE.client
-                    : (window.supabase && typeof window.supabase.createClient === 'function'
-                        ? window.supabase.createClient('https://yolquvpmptfjblfldbuh.supabase.co', 'sb_publishable_0tb6TAlGiK3xHBjZkNuCZw_l6ImNFmC')
-                        : null);
-
                 if (sb) {
                     try {
                         const { data, error } = await sb.auth.signInWithPassword({
@@ -260,7 +252,6 @@
                         });
 
                         if (error) {
-                            // Supabase Auth responded explicitly (e.g. Invalid login credentials) — do NOT bypass to localStorage
                             const msg = String(error.message || '').toLowerCase();
                             if (msg.includes('invalid login') || msg.includes('invalid credentials')) {
                                 showError('Invalid username/email or password.');
@@ -283,7 +274,6 @@
                                 return;
                             }
 
-                            supabaseSuccess = true;
                             const userSession = {
                                 id: (dbProfile && dbProfile.id) || u.id,
                                 auth_user_id: u.id,
@@ -321,67 +311,12 @@
                         }
                     } catch (sbErr) {
                         console.warn('[OVPRE Supabase] Auth attempt error:', sbErr);
+                        showError('Unable to reach Supabase authentication. Please check your internet connection.');
+                        return;
                     }
                 }
 
-                // If Supabase failed or offline, check registered prototype users
-                let registeredUsers = [];
-                try {
-                    registeredUsers = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
-                } catch(err) {}
-
-                const matchedUser = registeredUsers.find(u => 
-                    u.username.toLowerCase() === usernameInput.toLowerCase() || 
-                    u.email.toLowerCase() === usernameInput.toLowerCase()
-                );
-
-                const isDefaultAdmin = (usernameInput.toLowerCase() === 'admin' && (passwordInput === 'admin' || passwordInput === 'PLSP_Research2026!'));
-
-                if (!matchedUser && !isDefaultAdmin) {
-                    showError('Invalid credentials or temporarily locked account.');
-                    return;
-                }
-
-                if (matchedUser && (!matchedUser.password || matchedUser.password !== passwordInput)) {
-                    showError('Invalid username/email or password.');
-                    return;
-                }
-
-                const userSession = matchedUser ? {
-                    id: matchedUser.id || ('usr_' + matchedUser.username.toLowerCase()),
-                    username: matchedUser.username,
-                    fullname: matchedUser.fullname,
-                    role: matchedUser.role,
-                    email: matchedUser.email,
-                    phone: matchedUser.phone || '',
-                    birthday: matchedUser.birthday || '',
-                    gender: matchedUser.gender || '',
-                    photo: matchedUser.photo || '',
-                    department: matchedUser.department || '',
-                    is_registered: true,
-                    logged_in: true
-                } : {
-                    id: 1,
-                    username: 'admin',
-                    fullname: 'Super Administrator',
-                    role: 'Super Admin',
-                    email: 'admin@plsp.edu.ph',
-                    is_registered: true,
-                    logged_in: true
-                };
-
-                sessionStorage.setItem('irecord_user', JSON.stringify(userSession));
-                localStorage.setItem('irecord_user', JSON.stringify(userSession));
-
-                noticeBox.style.display = 'flex';
-                noticeBox.style.background = '#f0fdf4';
-                noticeBox.style.border = '1px solid #86efac';
-                noticeBox.style.color = '#166534';
-                noticeBox.innerHTML = '<i class="ri-checkbox-circle-line" style="font-size: 1.25rem;"></i> Sign-in successful! Redirecting to dashboard...';
-
-                setTimeout(() => {
-                    window.location.href = 'dashboard.html';
-                }, 600);
+                showError('Supabase authentication client is not available. Please refresh the page.');
             });
         })();
     </script>

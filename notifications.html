@@ -136,24 +136,14 @@
     </div>
 
     <script>
+        let cloudNotifs = [];
+
         function getStoredNotifs() {
-            try {
-                const s = localStorage.getItem('ovpre_notifications');
-                if (s) return JSON.parse(s);
-            } catch(e) {}
-            const defaults = [
-                {"id":1,"message":"Your research proposal \"AI-Driven Early Crop Disease Detection\" was approved by Executive VP.","time":"2026-03-10 • 10:15 AM","status":"Unread","link":"research.html"},
-                {"id":2,"message":"New research proposal submitted by Prof. Lorna Bautista awaiting coordinator screening.","time":"2026-03-09 • 02:40 PM","status":"Unread","link":"research.html"},
-                {"id":3,"message":"Extension proposal \"Community Water Filtration System\" endorsed by Extension Director.","time":"2026-03-08 • 11:20 AM","status":"Read","link":"extension.html"},
-                {"id":4,"message":"Quarterly physical accomplishment reporting deadline is approaching on March 31.","time":"2026-03-05 • 09:00 AM","status":"Read","link":"announcements.html"},
-                {"id":5,"message":"New campus activity \"Annual University Research Colloquium 2026\" published.","time":"2026-03-02 • 04:15 PM","status":"Read","link":"activities.html"}
-            ];
-            localStorage.setItem('ovpre_notifications', JSON.stringify(defaults));
-            return defaults;
+            return Array.isArray(cloudNotifs) ? cloudNotifs : [];
         }
 
         function saveNotifs(data) {
-            localStorage.setItem('ovpre_notifications', JSON.stringify(data));
+            cloudNotifs = Array.isArray(data) ? data : [];
         }
 
         function getNotificationCategory(item) {
@@ -317,8 +307,16 @@
             setTimeout(() => { t.style.display = 'none'; }, 3000);
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             renderNotifs();
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
+                const remoteNotifs = await OVPRE_SUPABASE.fetchNotifications(u ? u.id : null);
+                if (Array.isArray(remoteNotifs)) {
+                    cloudNotifs = remoteNotifs;
+                    renderNotifs();
+                }
+            }
         });
     </script>
     <script src="assets/js/app.js"></script>
