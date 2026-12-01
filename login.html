@@ -182,6 +182,12 @@
                     targetEmail = usernameInput.toLowerCase() + '@plsp.edu.ph';
                 }
 
+                const sb = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client)
+                    ? OVPRE_SUPABASE.client
+                    : (window.supabase && typeof window.supabase.createClient === 'function'
+                        ? window.supabase.createClient('https://yolquvpmptfjblfldbuh.supabase.co', 'sb_publishable_0tb6TAlGiK3xHBjZkNuCZw_l6ImNFmC')
+                        : null);
+
                 if (sb) {
                     try {
                         const { data, error } = await sb.auth.signInWithPassword({
