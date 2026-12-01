@@ -924,58 +924,58 @@
             <div class="step-pane active" id="pane-step-1">
                 <div class="step-header">
                     <h3><i class="ri-user-settings-line" style="color:var(--reg-green);"></i> Select Account Type</h3>
-                    <p>Choose whether the account is for Admin/Directors, RIUH/COORDINATOR, or Faculty (Researchers / Extensionists).</p>
+                    <p>Choose your role: Admin/Directors, COUNCIL, RIUH/COORDINATOR, or Faculty (Researchers / Extensionists).</p>
                 </div>
 
                 <div class="account-type-grid">
-                    <!-- Option 1: Admin / Directors -->
+                    <!-- 1. ADMIN / Director Research / Director Extension -->
                     <div class="account-type-card selected" data-type="personal" onclick="handleCardClick('personal', this)">
                         <div class="account-type-icon"><i class="ri-shield-star-line"></i></div>
                         <div class="account-type-info" style="flex: 1;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <h4 style="margin: 0;">Admin/Directors</h4>
-                                <span class="selected-subrole-badge" id="adminDirectorBadge"><i class="ri-award-line"></i> Research Director</span>
+                                <h4 style="margin: 0;">ADMIN / Directors</h4>
+                                <span class="selected-subrole-badge" id="adminDirectorBadge"><i class="ri-award-line"></i> Director Research</span>
                             </div>
-                            <p style="margin-top: 4px;">For Admin, Directors of OVPRE. <span class="change-subrole-btn" onclick="event.stopPropagation(); openAdminDirectorModal();"><i class="ri-edit-line"></i> Change</span></p>
+                            <p style="margin-top: 4px;">ADMIN, Director Research, Director Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openAdminDirectorModal();"><i class="ri-edit-line"></i> Change</span></p>
                         </div>
                         <div class="account-type-radio"></div>
                     </div>
 
-                    <!-- Option 2: RIUH/COORDINATOR -->
+                    <!-- 2. Council Research / Council Extension -->
+                    <div class="account-type-card" data-type="council" onclick="handleCardClick('council', this)">
+                        <div class="account-type-icon"><i class="ri-government-line"></i></div>
+                        <div class="account-type-info" style="flex: 1;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                <h4 style="margin: 0;">COUNCIL</h4>
+                                <span class="selected-subrole-badge" id="councilBadge"><i class="ri-flask-line"></i> Council Research</span>
+                            </div>
+                            <p style="margin-top: 4px;">Council Research and Council Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCouncilModal();"><i class="ri-edit-line"></i> Change Track</span></p>
+                        </div>
+                        <div class="account-type-radio"></div>
+                    </div>
+
+                    <!-- 3. Riuh/Coordinator Research / Riuh/Coordinator Extension -->
                     <div class="account-type-card" data-type="child" onclick="handleCardClick('child', this)">
                         <div class="account-type-icon"><i class="ri-user-shared-line"></i></div>
                         <div class="account-type-info" style="flex: 1;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
                                 <h4 style="margin: 0;">RIUH/COORDINATOR</h4>
-                                <span class="selected-subrole-badge" id="coordinatorBadge"><i class="ri-flask-line"></i> RIUH/COORDINATOR Research</span>
+                                <span class="selected-subrole-badge" id="coordinatorBadge"><i class="ri-flask-line"></i> Riuh/Coordinator Research</span>
                             </div>
-                            <p style="margin-top: 4px;">For RIUH/COORDINATOR Research and Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCoordinatorModal();"><i class="ri-edit-line"></i> Change</span></p>
+                            <p style="margin-top: 4px;">Riuh/Coordinator Research and Riuh/Coordinator Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCoordinatorModal();"><i class="ri-edit-line"></i> Change</span></p>
                         </div>
                         <div class="account-type-radio"></div>
                     </div>
 
-                    <!-- Option 3: Faculty (Researchers & Extensionists) -->
+                    <!-- 4. Faculty Researcher / Faculty Extensionist -->
                     <div class="account-type-card" data-type="work" onclick="handleCardClick('work', this)">
                         <div class="account-type-icon"><i class="ri-briefcase-line"></i></div>
                         <div class="account-type-info" style="flex: 1;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <h4 style="margin: 0;">Faculty (Researchers &amp; Extensionists)</h4>
+                                <h4 style="margin: 0;">Faculty</h4>
                                 <span class="selected-subrole-badge" id="facultyBadge"><i class="ri-flask-line"></i> Faculty Researcher</span>
                             </div>
-                            <p style="margin-top: 4px;">For Faculty Researchers and Faculty Extensionists. <span class="change-subrole-btn" onclick="event.stopPropagation(); openFacultyModal();"><i class="ri-edit-line"></i> Change Track</span></p>
-                        </div>
-                        <div class="account-type-radio"></div>
-                    </div>
-
-                    <!-- Option 4: COUNCIL (Research & Extension) -->
-                    <div class="account-type-card" data-type="council" onclick="handleCardClick('council', this)">
-                        <div class="account-type-icon"><i class="ri-government-line"></i></div>
-                        <div class="account-type-info" style="flex: 1;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <h4 style="margin: 0;">COUNCIL (Research &amp; Extension)</h4>
-                                <span class="selected-subrole-badge" id="councilBadge"><i class="ri-flask-line"></i> COUNCIL Research</span>
-                            </div>
-                            <p style="margin-top: 4px;">For COUNCIL Research and COUNCIL Extension evaluators &amp; proponents. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCouncilModal();"><i class="ri-edit-line"></i> Change Track</span></p>
+                            <p style="margin-top: 4px;">Faculty Researcher and Faculty Extensionist. <span class="change-subrole-btn" onclick="event.stopPropagation(); openFacultyModal();"><i class="ri-edit-line"></i> Change Track</span></p>
                         </div>
                         <div class="account-type-radio"></div>
                     </div>
@@ -1228,29 +1228,29 @@
             </button>
         </div>
         <div class="role-modal-body">
-            <!-- Option 1: Admin -->
+            <!-- Option 1: ADMIN -->
             <div class="role-option-item" data-role="OVPRE Admin" onclick="selectSpecificRole('OVPRE Admin', this)">
                 <div class="role-option-icon"><i class="ri-shield-user-line"></i></div>
                 <div class="role-option-content">
-                    <h4>Admin <span class="role-pill pill-admin">OVPRE Admin</span></h4>
+                    <h4>ADMIN <span class="role-pill pill-admin">OVPRE Admin</span></h4>
                 </div>
                 <div class="role-option-radio"></div>
             </div>
 
-            <!-- Option 2: Research Director -->
+            <!-- Option 2: Director Research -->
             <div class="role-option-item selected" data-role="Research Director" onclick="selectSpecificRole('Research Director', this)">
                 <div class="role-option-icon"><i class="ri-flask-line"></i></div>
                 <div class="role-option-content">
-                    <h4>Research Director <span class="role-pill pill-research">Research Division</span></h4>
+                    <h4>Director Research <span class="role-pill pill-research">Research Division</span></h4>
                 </div>
                 <div class="role-option-radio"></div>
             </div>
 
-            <!-- Option 3: Extension Director -->
+            <!-- Option 3: Director Extension -->
             <div class="role-option-item" data-role="Extension Director" onclick="selectSpecificRole('Extension Director', this)">
                 <div class="role-option-icon"><i class="ri-community-line"></i></div>
                 <div class="role-option-content">
-                    <h4>Extension Director <span class="role-pill pill-extension">Community Services</span></h4>
+                    <h4>Director Extension <span class="role-pill pill-extension">Community Services</span></h4>
                 </div>
                 <div class="role-option-radio"></div>
             </div>
