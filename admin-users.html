@@ -259,17 +259,28 @@
                 return;
             }
             if (badge) badge.textContent = 'Loading accounts from Supabase...';
-            const remoteUsers = await OVPRE_SUPABASE.fetchUsers();
+            const [sess, remoteUsers] = await Promise.all([
+                OVPRE_SUPABASE.getSessionStatus ? OVPRE_SUPABASE.getSessionStatus() : Promise.resolve({ hasSession: false }),
+                OVPRE_SUPABASE.fetchUsers()
+            ]);
             if (Array.isArray(remoteUsers) && remoteUsers.length) {
                 cloudUsersCache = remoteUsers;
                 renderUsers(remoteUsers);
             } else {
                 cloudUsersCache = [];
                 renderUsers([]);
-                if (tbody) {
-                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#64748b;">No users returned from Supabase. Make sure you are signed in as Super Admin / OVPRE Admin.</td></tr>';
+                let reason = 'No users returned from Supabase.';
+                if (!sess.hasSession) {
+                    reason = 'Walang active Supabase Auth session (huwag gumamit ng Quick Role Testing). Mag-Logout at mag-Login gamit ang Super Admin email/username at password.';
+                } else if (OVPRE_SUPABASE.lastUsersError) {
+                    reason = 'Supabase error: ' + OVPRE_SUPABASE.lastUsersError;
+                } else {
+                    reason = 'Naka-login bilang ' + (sess.email || 'user') + ', pero 0 rows ang ibinalik ng RLS (i-check kung naka-link ang auth_user_id at role = Super Admin sa public.users).';
                 }
-                if (badge) badge.textContent = '0 Accounts (Sign in with Super Admin account)';
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#b91c1c;font-weight:600;">' + reason + '</td></tr>';
+                }
+                if (badge) badge.textContent = sess.hasSession ? ('0 Accounts (' + (sess.email || 'Authenticated') + ')') : '0 Accounts (No Supabase Session)';
             }
         }
 
@@ -439,6 +450,6 @@
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261201b"></script>
+    <script src="assets/js/supabase-client.js?v=20261201c"></script>
 </body>
 </html>

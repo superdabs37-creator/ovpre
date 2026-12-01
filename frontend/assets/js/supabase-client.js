@@ -789,6 +789,7 @@
 
         fetchUsers: async function () {
             if (!client) return null;
+            this.lastUsersError = null;
             try {
                 await sessionReadyPromise;
                 const { data, error } = await client
@@ -796,11 +797,31 @@
                     .select('id, auth_user_id, fullname, username, email, role, department_id, status, created_at, profile_photo')
                     .is('deleted_at', null)
                     .order('id', { ascending: true });
-                if (error) throw error;
+                if (error) {
+                    this.lastUsersError = error.message;
+                    throw error;
+                }
                 return (data || []).map(u => this.mapUserToLocal(u));
             } catch (err) {
+                this.lastUsersError = this.lastUsersError || err.message;
                 console.warn('[OVPRE Supabase] fetchUsers failed:', err.message);
                 return null;
+            }
+        },
+
+        getSessionStatus: async function () {
+            if (!client || !client.auth) return { hasSession: false, email: null, uid: null };
+            try {
+                await sessionReadyPromise;
+                const { data } = await client.auth.getSession();
+                const user = data && data.session ? data.session.user : null;
+                return {
+                    hasSession: Boolean(data && data.session),
+                    email: user ? user.email : null,
+                    uid: user ? user.id : null
+                };
+            } catch (e) {
+                return { hasSession: false, email: null, uid: null };
             }
         },
 
