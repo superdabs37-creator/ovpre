@@ -941,15 +941,15 @@
                         <div class="account-type-radio"></div>
                     </div>
 
-                    <!-- Option 2: Coordinator -->
+                    <!-- Option 2: RIUH/COUNCIL -->
                     <div class="account-type-card" data-type="child" onclick="handleCardClick('child', this)">
                         <div class="account-type-icon"><i class="ri-user-shared-line"></i></div>
                         <div class="account-type-info" style="flex: 1;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <h4 style="margin: 0;">Coordinator</h4>
-                                <span class="selected-subrole-badge" id="coordinatorBadge"><i class="ri-flask-line"></i> Research Coordinator</span>
+                                <h4 style="margin: 0;">RIUH/COUNCIL</h4>
+                                <span class="selected-subrole-badge" id="coordinatorBadge"><i class="ri-flask-line"></i> RIUH/COUNCIL Research</span>
                             </div>
-                            <p style="margin-top: 4px;">For Research and Extension Coordinators. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCoordinatorModal();"><i class="ri-edit-line"></i> Change</span></p>
+                            <p style="margin-top: 4px;">For RIUH/COUNCIL Research and Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCoordinatorModal();"><i class="ri-edit-line"></i> Change</span></p>
                         </div>
                         <div class="account-type-radio"></div>
                     </div>
@@ -1258,28 +1258,28 @@
     <div class="role-modal-card">
         <div class="role-modal-header">
             <div>
-                <h3 id="modalCoordTitle"><i class="ri-user-shared-line" style="color: var(--reg-green);"></i> Select Coordinator Track</h3>
-                <p>Choose your designated coordinator assignment for your college.</p>
+                <h3 id="modalCoordTitle"><i class="ri-user-shared-line" style="color: var(--reg-green);"></i> Select RIUH/COUNCIL Track</h3>
+                <p>Choose your designated RIUH/COUNCIL assignment for your college.</p>
             </div>
             <button type="button" class="role-modal-close" onclick="closeCoordinatorModal()" aria-label="Close modal">
                 <i class="ri-close-line"></i>
             </button>
         </div>
         <div class="role-modal-body">
-            <!-- Option 1: Research Coordinator -->
+            <!-- Option 1: RIUH/COUNCIL Research -->
             <div class="role-option-item selected" data-role="Research Coordinator" onclick="selectSpecificRole('Research Coordinator', this)">
                 <div class="role-option-icon"><i class="ri-flask-line"></i></div>
                 <div class="role-option-content">
-                    <h4>Research Coordinator <span class="role-pill pill-research">Research Track</span></h4>
+                    <h4>RIUH/COUNCIL Research <span class="role-pill pill-research">Research Track</span></h4>
                 </div>
                 <div class="role-option-radio"></div>
             </div>
 
-            <!-- Option 2: Extension Coordinator -->
+            <!-- Option 2: RIUH/COUNCIL Extension -->
             <div class="role-option-item" data-role="Extension Coordinator" onclick="selectSpecificRole('Extension Coordinator', this)">
                 <div class="role-option-icon"><i class="ri-community-line"></i></div>
                 <div class="role-option-content">
-                    <h4>Extension Coordinator <span class="role-pill pill-extension">Extension Track</span></h4>
+                    <h4>RIUH/COUNCIL Extension <span class="role-pill pill-extension">Extension Track</span></h4>
                 </div>
                 <div class="role-option-radio"></div>
             </div>
@@ -1587,7 +1587,8 @@
         const badge = document.getElementById('coordinatorBadge');
         if (badge) {
             let icon = tempSelectedRole === 'Extension Coordinator' ? 'ri-community-line' : 'ri-flask-line';
-            badge.innerHTML = `<i class="${icon}"></i> ${tempSelectedRole}`;
+            let label = tempSelectedRole === 'Extension Coordinator' ? 'RIUH/COUNCIL Extension' : 'RIUH/COUNCIL Research';
+            badge.innerHTML = `<i class="${icon}"></i> ${label}`;
         }
         closeCoordinatorModal();
         updateRecap();

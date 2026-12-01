@@ -209,8 +209,8 @@
                                 <option value="OVPRE Admin">OVPRE Admin</option>
                                 <option value="Research Director">Research Director</option>
                                 <option value="Extension Director">Extension Director</option>
-                                <option value="Research Coordinator">Research Coordinator</option>
-                                <option value="Extension Coordinator">Extension Coordinator</option>
+                                <option value="Research Coordinator">RIUH/COUNCIL Research</option>
+                                <option value="Extension Coordinator">RIUH/COUNCIL Extension</option>
                                 <option value="Faculty Researcher">Faculty Researcher (RIUH)</option>
                                 <option value="Faculty Extensionist">Faculty Extensionist (RIUH)</option>
                             </select>
@@ -303,6 +303,10 @@
                 else if (u.role.includes('Admin')) roleBadgeColor = '#fef3c7; color: #b45309;';
                 else if (u.role.includes('Extensionist')) roleBadgeColor = '#ccfbf1; color: #0f766e;';
 
+                const displayRole = u.role === 'Research Coordinator'
+                    ? 'RIUH/COUNCIL Research'
+                    : (u.role === 'Extension Coordinator' ? 'RIUH/COUNCIL Extension' : u.role);
+
                 tr.innerHTML = `
                     <td class="table-checkbox-col" style="width: 44px; text-align: center; padding: 14px 8px;">
                         <input form="bulk-usersTable" type="checkbox" name="ids[]" value="${u.id}" aria-label="Select user ${u.id}" data-row-select="usersTable">
@@ -310,7 +314,7 @@
                     <td style="padding: 14px 12px; font-weight: 700; color: #64748b;">#${u.id}</td>
                     <td style="padding: 14px 12px;"><strong style="color: #0f172a;">${u.fullname}</strong></td>
                     <td style="padding: 14px 12px; font-size: 0.88rem; color: #475569;">${u.email}<br><small style="color: #64748b;">@${u.username}</small></td>
-                    <td style="padding: 14px 12px;"><span style="background: ${roleBadgeColor} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${u.role}</span></td>
+                    <td style="padding: 14px 12px;"><span style="background: ${roleBadgeColor} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${displayRole}</span></td>
                     <td style="padding: 14px 12px; font-size: 0.86rem; color: #334155;">${u.college || u.department || 'CCST'}</td>
                     <td style="padding: 14px 12px; font-size: 0.82rem; color: #64748b;">${u.created_at ? u.created_at.slice(0,10) : '2026-11-01'}</td>
                     <td style="padding: 14px 12px;"><span style="background: ${u.status === 'Inactive' ? '#fee2e2; color: #dc2626;' : '#dcfce7; color: #15803d;'} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${u.status || 'Active'}</span></td>

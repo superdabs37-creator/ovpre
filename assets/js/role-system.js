@@ -71,30 +71,30 @@
             canReviewExtension: true
         },
         'Research Coordinator': {
-            title: 'College Research Coordinator',
+            title: 'RIUH/COUNCIL Research',
             roleName: 'Research Coordinator',
-            portalTitle: 'College Research Coordinator Portal',
-            subtitle: 'College-level research liaison, initial proposal screening, endorsements, and local monitoring.',
-            division: 'College Research Coordination',
-            avatar: 'RC',
-            nav: ['dashboard', 'research', 'reports', 'announcements', 'activities'],
-            primaryAction: { label: 'Review College Proposals', href: 'research.html', icon: 'ri-check-double-line' },
+            portalTitle: 'RIUH/COUNCIL Research Portal',
+            subtitle: 'Evaluate and endorse research proposals, submit institutional research documents & proposals, and monitor college progress.',
+            division: 'RIUH/COUNCIL Research',
+            avatar: 'RR',
+            nav: ['dashboard', 'records', 'research', 'reports', 'announcements', 'activities'],
+            primaryAction: { label: 'Evaluate & Submit Research', href: 'research.html', icon: 'ri-check-double-line' },
             canAccessSettings: false,
-            canAccessRecords: false,
+            canAccessRecords: true,
             canReviewResearch: true,
             canReviewExtension: false
         },
         'Extension Coordinator': {
-            title: 'College Extension Coordinator',
+            title: 'RIUH/COUNCIL Extension',
             roleName: 'Extension Coordinator',
-            portalTitle: 'College Extension Coordinator Portal',
-            subtitle: 'College-level extension liaison, community project screening, and local monitoring.',
-            division: 'College Extension Coordination',
-            avatar: 'EC',
-            nav: ['dashboard', 'extension', 'reports', 'announcements', 'activities'],
-            primaryAction: { label: 'Review College Projects', href: 'extension.html', icon: 'ri-check-double-line' },
+            portalTitle: 'RIUH/COUNCIL Extension Portal',
+            subtitle: 'Evaluate and endorse extension proposals, submit community extension documents & proposals, and monitor college progress.',
+            division: 'RIUH/COUNCIL Extension',
+            avatar: 'RE',
+            nav: ['dashboard', 'records', 'extension', 'reports', 'announcements', 'activities'],
+            primaryAction: { label: 'Evaluate & Submit Extension', href: 'extension.html', icon: 'ri-check-double-line' },
             canAccessSettings: false,
-            canAccessRecords: false,
+            canAccessRecords: true,
             canReviewResearch: false,
             canReviewExtension: true
         },
@@ -157,6 +157,8 @@
         const lower = role.toLowerCase();
         if (lower.includes('research') && lower.includes('director')) return 'Research Director';
         if (lower.includes('extension') && lower.includes('director')) return 'Extension Director';
+        if (lower.includes('riuh/council') && lower.includes('research')) return 'Research Coordinator';
+        if (lower.includes('riuh/council') && lower.includes('extension')) return 'Extension Coordinator';
         if (lower.includes('research') && lower.includes('coord')) return 'Research Coordinator';
         if (lower.includes('extension') && lower.includes('coord')) return 'Extension Coordinator';
         if (lower.includes('riuh') && lower.includes('extension')) return 'Faculty Extensionist';
