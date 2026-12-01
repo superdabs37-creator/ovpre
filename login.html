@@ -259,7 +259,18 @@
                             password: passwordInput
                         });
 
-                        if (!error && data && data.user) {
+                        if (error) {
+                            // Supabase Auth responded explicitly (e.g. Invalid login credentials) — do NOT bypass to localStorage
+                            const msg = String(error.message || '').toLowerCase();
+                            if (msg.includes('invalid login') || msg.includes('invalid credentials')) {
+                                showError('Invalid username/email or password.');
+                            } else {
+                                showError(error.message || 'Sign-in failed. Please check your credentials.');
+                            }
+                            return;
+                        }
+
+                        if (data && data.user) {
                             const u = data.user;
                             const meta = u.user_metadata || {};
                             const dbProfile = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady())
@@ -331,8 +342,8 @@
                     return;
                 }
 
-                if (matchedUser && matchedUser.password && matchedUser.password !== passwordInput) {
-                    showError('Invalid credentials or temporarily locked account.');
+                if (matchedUser && (!matchedUser.password || matchedUser.password !== passwordInput)) {
+                    showError('Invalid username/email or password.');
                     return;
                 }
 
