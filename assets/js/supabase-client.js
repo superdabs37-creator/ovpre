@@ -592,7 +592,19 @@
 
                 const isAwaitingReview = function (st) {
                     const s = String(st || '').toLowerCase();
-                    return s.includes('pending') || s.includes('under review') || s.includes('submitted') || s.includes('for revision') || s.includes('endorsed');
+                    if (isAdmin) {
+                        return s.includes('pending') || s.includes('under review') || s.includes('submitted') || s.includes('for revision') || s.includes('endorsed');
+                    }
+                    if (role.includes('director')) {
+                        return s.includes('director') || s === 'under review';
+                    }
+                    if (role.includes('council')) {
+                        return s.includes('council');
+                    }
+                    if (role.includes('coordinator')) {
+                        return s.includes('coordinator') || s === 'pending' || s === 'under review' || s.includes('submitted');
+                    }
+                    return s.includes('pending') || s.includes('under review') || s.includes('submitted');
                 };
                 const isFacultyOutcome = function (st) {
                     const s = String(st || '').toLowerCase();

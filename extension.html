@@ -272,12 +272,37 @@
             </label>
             <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
                 <button class="primary-btn btn-endorse" type="submit" name="coord_action" value="endorse">
-                    <i class="ri-check-line"></i> Endorse to Director
+                    <i class="ri-check-line"></i> Endorse to COUNCIL
                 </button>
                 <button class="ghost-btn btn-revision" type="submit" name="coord_action" value="revision">
                     <i class="ri-arrow-go-back-line"></i> Return for Revision
                 </button>
                 <button class="ghost-btn danger-btn btn-decline" type="submit" name="coord_action" value="decline">
+                    <i class="ri-close-circle-line"></i> Decline Proposal
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- COUNCIL REVIEW & ENDORSEMENT MODAL -->
+    <div class="modal" id="councilModal" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="modal-backdrop" data-close-modal></div>
+        <form class="modal-card" id="councilForm" onsubmit="handleCouncilSubmit(event)" style="max-width: 620px;">
+            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
+            <h2 id="councilModalHeading" style="color: #7c3aed;"><i class="ri-shield-check-line"></i> COUNCIL Extension Review &amp; Endorsement</h2>
+            <input type="hidden" id="councilProjId" name="id">
+            <p><strong id="councilProjTitle"></strong></p>
+            <label class="field"><span>COUNCIL Review Remarks / Endorsement Note:</span>
+                <textarea id="councilRemarks" name="remarks" rows="3" required placeholder="COUNCIL verification notes regarding document completeness, community compliance, and endorsement to Extension Director..."></textarea>
+            </label>
+            <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
+                <button class="primary-btn btn-endorse" type="submit" name="council_action" value="endorse" style="background: #7c3aed; border-color: #7c3aed;">
+                    <i class="ri-check-double-line"></i> Approve &amp; Endorse to Director
+                </button>
+                <button class="ghost-btn btn-revision" type="submit" name="council_action" value="revision">
+                    <i class="ri-arrow-go-back-line"></i> Return for Revision
+                </button>
+                <button class="ghost-btn danger-btn btn-decline" type="submit" name="council_action" value="decline">
                     <i class="ri-close-circle-line"></i> Decline Proposal
                 </button>
             </div>
@@ -649,16 +674,17 @@
             const isSuperAdmin = (userRole === 'Super Admin');
             const isOVPREAdmin = (userRole === 'OVPRE Admin');
             const isExecutive = isSuperAdmin || isOVPREAdmin;
-            const isCoordinator = (userRole === 'Extension Coordinator' || userRole === 'COUNCIL Extension');
+            const isCoordinator = (userRole === 'Extension Coordinator');
+            const isCouncil = (userRole === 'COUNCIL Extension');
             const isDirector = (userRole === 'Extension Director');
             const isFaculty = (userRole === 'Faculty Extensionist' || userRole === 'Extensionist');
             const userDeptCode = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
 
-            // Faculty see ONLY their own submitted projects; Coordinators see ONLY their assigned department's projects!
+            // Faculty see ONLY their own submitted projects; Coordinators & COUNCIL see ONLY their assigned college's projects!
             let scopedAll = all;
             if (isFaculty) {
                 scopedAll = all.filter(isMyExtension);
-            } else if (isCoordinator) {
+            } else if (isCoordinator || isCouncil) {
                 scopedAll = all.filter(p => isSameDepartment(p, currentUser));
             }
 
@@ -667,10 +693,10 @@
             document.getElementById('activeCount').textContent = activeList.length;
             document.getElementById('archivedCount').textContent = archivedList.length;
 
-            // System Admin and Coordinators cannot submit proposals - hide submit button for Admin / Executive / Coordinator
+            // Faculty and RIUH/COORDINATOR can submit proposals; hide submit button for Admin / Director / COUNCIL
             const submitBtn = document.getElementById('btnSubmitProject');
             if (submitBtn) {
-                submitBtn.style.display = (isExecutive || isDirector) ? 'none' : 'inline-flex';
+                submitBtn.style.display = (isExecutive || isDirector || isCouncil) ? 'none' : 'inline-flex';
             }
 
             const myActiveList = activeList.filter(isMyExtension);
@@ -720,7 +746,17 @@
                     banner.innerHTML = `
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
                             <i class="ri-building-2-fill" style="color: #d97706; font-size: 1.15rem;"></i>
-                            <span>Department Coordinator View (<strong>${userDeptCode || 'Assigned College'}</strong> — ${OVPRE.h(currentUser.fullname || 'Coordinator')}): Showing extension initiatives submitted exclusively under <strong>${OVPRE.h(currentUser.department || userDeptCode)}</strong> (<strong>${currentTab === 'active' ? activeList.length : archivedList.length}</strong> found)</span>
+                            <span>RIUH/COORDINATOR View (<strong>${userDeptCode || 'Assigned College'}</strong> — ${OVPRE.h(currentUser.fullname || 'Coordinator')}): Screen faculty initiatives &amp; submit PDFs to <strong>${userDeptCode || 'College'} COUNCIL Extension</strong> (<strong>${currentTab === 'active' ? activeList.length : archivedList.length}</strong> found)</span>
+                        </div>
+                    `;
+                }
+            } else if (isCouncil) {
+                if (banner) {
+                    banner.style.display = 'flex';
+                    banner.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
+                            <i class="ri-shield-check-fill" style="color: #7c3aed; font-size: 1.15rem;"></i>
+                            <span>COUNCIL Extension View (<strong>${userDeptCode || 'Assigned College'}</strong> — ${OVPRE.h(currentUser.fullname || 'COUNCIL')}): Review &amp; approve Coordinator-endorsed and Coordinator-submitted projects before forwarding to the <strong>Extension Director</strong> (<strong>${currentTab === 'active' ? activeList.length : archivedList.length}</strong> found)</span>
                         </div>
                     `;
                 }
@@ -772,28 +808,39 @@
                     if (currentTab === 'active') {
                         let workflowBtns = '';
 
-                        // Stage 1: STRICTLY College Coordinator ONLY (No override)
+                        // Stage 1: RIUH/COORDINATOR Screening (Faculty -> Coordinator -> COUNCIL)
                         if (isCoordinator && isSameDepartment(p, currentUser) && ['Pending Coordinator Review', 'Pending', 'Under Review'].includes(pStatus)) {
                             workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openCoordModal(${p.id}, false)" style="background: #15803d; color: #fff;" title="Endorse project to Extension Director">
-                                    <i class="ri-check-double-line"></i><span>Endorse</span>
+                                <button class="primary-btn action-btn" type="button" onclick="openCoordModal(${p.id}, false)" style="background: #15803d; color: #fff;" title="Endorse project to COUNCIL Extension">
+                                    <i class="ri-check-double-line"></i><span>Endorse to COUNCIL</span>
                                 </button>
                                 <button class="ghost-btn action-btn" type="button" onclick="openCoordModal(${p.id}, true)" style="color: #c2410c; border: 1px solid #fed7aa; background: #fff7ed;" title="Return to faculty for revision">
                                     <i class="ri-arrow-go-back-line"></i><span>Revision</span>
                                 </button>
                             `;
                         }
-                        // Stage 2: STRICTLY Extension Director ONLY (No override)
+                        // Stage 2: COUNCIL Review & Approval (Coordinator -> COUNCIL -> Director)
+                        else if (isCouncil && isSameDepartment(p, currentUser) && pStatus === 'Pending Council Review') {
+                            workflowBtns += `
+                                <button class="primary-btn action-btn" type="button" onclick="openCouncilModal(${p.id}, false)" style="background: #7c3aed; color: #fff;" title="Approve and endorse project to Extension Director">
+                                    <i class="ri-shield-check-line"></i><span>Endorse to Director</span>
+                                </button>
+                                <button class="ghost-btn action-btn" type="button" onclick="openCouncilModal(${p.id}, true)" style="color: #c2410c; border: 1px solid #fed7aa; background: #fff7ed;" title="Return for revision">
+                                    <i class="ri-arrow-go-back-line"></i><span>Revision</span>
+                                </button>
+                            `;
+                        }
+                        // Stage 3: Institutional Extension Director Final Approval (COUNCIL -> Director -> Admin)
                         else if (isDirector && ['Pending Director Review', 'Under Review'].includes(pStatus)) {
                             workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openDirModal(${p.id})" style="background: #1d4ed8; color: #fff;" title="Director Project Evaluation">
+                                <button class="primary-btn action-btn" type="button" onclick="openDirModal(${p.id})" style="background: #1d4ed8; color: #fff;" title="Director Final Project Evaluation & Approval">
                                     <i class="ri-award-line"></i><span>Evaluate</span>
                                 </button>
                             `;
                         }
 
-                        // Revision: STRICTLY Faculty Proponent ONLY (No override)
-                        else if (isFaculty && isMyExtension(p) && pStatus === 'Needs Revision') {
+                        // Revision: Proponent (Faculty or Coordinator)
+                        else if ((isFaculty || isCoordinator) && isMyExtension(p) && pStatus === 'Needs Revision') {
                             workflowBtns += `
                                 <button class="primary-btn action-btn" type="button" onclick="openResubmitModal(${p.id})" style="background: #0284c7; color: #fff;" title="Review comments and resubmit revised extension project">
                                     <i class="ri-refresh-line"></i><span>Resubmit</span>
@@ -950,6 +997,10 @@
             const newId = (all.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0)) + 1;
 
             const currentUser = getCurrentUserObj();
+            const submitRole = getCurrentUserRole();
+            const isCoordSubmit = (submitRole === 'Extension Coordinator');
+            const initialStage = isCoordSubmit ? 'Stage 2: Council Review' : 'Stage 1: Coordinator Screening';
+            const initialStatus = isCoordSubmit ? 'Pending Council Review' : 'Pending Coordinator Review';
             const newProject = {
                 id: newId,
                 title,
@@ -962,8 +1013,8 @@
                 approved_budget: budget,
                 start_date: startDate || new Date().toISOString().slice(0, 10),
                 end_date: endDate || '2026-06-30',
-                stage: "Stage 1: Coordinator Screening",
-                status: "Pending Coordinator Review",
+                stage: initialStage,
+                status: initialStatus,
                 progress_status: "Planning",
                 created_at: new Date().toISOString().slice(0, 10),
                 description,
@@ -988,15 +1039,17 @@
 
             OVPRE.closeModal('createExtensionProjectModal');
             document.getElementById('createExtensionProjectForm').reset();
-            const routedDept = normalizeDepartmentCode(college || currentUser.department || 'CONAHS') || 'College'; OVPRE.toast('Extension proposal submitted successfully! Routed exclusively to ' + routedDept + ' Extension Coordinator.', 'success');
+            const routedDept = normalizeDepartmentCode(college || currentUser.department || 'CONAHS') || 'College';
+            const routedTarget = isCoordSubmit ? (routedDept + ' COUNCIL Extension') : (routedDept + ' Extension Coordinator');
+            OVPRE.toast('Extension proposal submitted successfully! Routed to ' + routedTarget + '.', 'success');
             renderTable();
         }
 
-        // --- FACULTY RESUBMIT MODAL & HANDLER ---
+        // --- FACULTY / COORDINATOR RESUBMIT MODAL & HANDLER ---
         function openResubmitModal(id) {
             const userRole = getCurrentUserRole();
-            if (userRole !== 'Faculty Extensionist' && userRole !== 'Extensionist') {
-                OVPRE.toast('Access Denied: Only faculty proponents can resubmit proposals.', 'error');
+            if (userRole !== 'Faculty Extensionist' && userRole !== 'Extensionist' && userRole !== 'Extension Coordinator') {
+                OVPRE.toast('Access Denied: Only proponents can resubmit proposals.', 'error');
                 return;
             }
 
@@ -1077,8 +1130,12 @@
             p.description = description;
             p.document_filename = docFilename;
             p.document_url = docUrl;
-            p.status = 'Pending Coordinator Review';
-            p.stage = 'Stage 1: Coordinator Screening';
+            const resubmitRole = getCurrentUserRole();
+            const isCoordResubmit = (resubmitRole === 'Extension Coordinator');
+            const nextStatus = isCoordResubmit ? 'Pending Council Review' : 'Pending Coordinator Review';
+            const nextStage = isCoordResubmit ? 'Stage 2: Council Review' : 'Stage 1: Coordinator Screening';
+            p.status = nextStatus;
+            p.stage = nextStage;
             p.resubmitted_at = new Date().toISOString().slice(0, 10);
 
             saveProjects(all);
@@ -1091,8 +1148,8 @@
                         community_partner: partner,
                         location,
                         budget,
-                        status: 'Pending Coordinator Review',
-                        workflow_stage: 'Stage 1: Coordinator Screening',
+                        status: nextStatus,
+                        workflow_stage: nextStage,
                         status_remarks: 'Revised and resubmitted by proponent'
                     });
                 } catch (e) {
@@ -1101,7 +1158,7 @@
             }
 
             OVPRE.closeModal('resubmitExtensionModal');
-            OVPRE.toast('Revised extension project resubmitted to College Coordinator successfully!', 'success');
+            OVPRE.toast('Revised extension project resubmitted to ' + (isCoordResubmit ? 'COUNCIL Extension' : 'College Coordinator') + ' successfully!', 'success');
             renderTable();
         }
 
@@ -1109,7 +1166,7 @@
         function openCoordModal(id, isRevisionOnly) {
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
-            if (userRole !== 'Extension Coordinator' && userRole !== 'COUNCIL Extension') {
+            if (userRole !== 'Extension Coordinator') {
                 OVPRE.toast('Access Denied: Only College Extension Coordinators can screen proposals.', 'error');
                 return;
             }
@@ -1146,7 +1203,7 @@
             event.preventDefault();
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
-            if (userRole !== 'Extension Coordinator' && userRole !== 'COUNCIL Extension') {
+            if (userRole !== 'Extension Coordinator') {
                 OVPRE.toast('Access Denied: Only College Extension Coordinators can screen proposals.', 'error');
                 return;
             }
@@ -1177,11 +1234,11 @@
             };
 
             if (action === 'endorse') {
-                p.status = 'Pending Director Review';
-                p.stage = 'Stage 2: Director Evaluation';
-                supabaseUpdates.status = 'Pending Director Review';
-                supabaseUpdates.workflow_stage = 'Stage 2: Director Evaluation';
-                OVPRE.toast(`Endorsed by ${coordDept || 'College'} Extension Coordinator to Extension Director!`, 'success');
+                p.status = 'Pending Council Review';
+                p.stage = 'Stage 2: Council Review';
+                supabaseUpdates.status = 'Pending Council Review';
+                supabaseUpdates.workflow_stage = 'Stage 2: Council Review';
+                OVPRE.toast(`Endorsed by ${coordDept || 'College'} RIUH/COORDINATOR to COUNCIL Extension!`, 'success');
             } else if (action === 'revision') {
                 p.status = 'Needs Revision';
                 p.stage = 'Stage 1: Coordinator Screening';
@@ -1207,6 +1264,111 @@
             }
 
             OVPRE.closeModal('coordModal');
+            renderTable();
+        }
+
+        // --- COUNCIL REVIEW & ENDORSEMENT (STRICTLY DEPARTMENT-SCOPED) ---
+        function openCouncilModal(id, isRevisionOnly) {
+            const userRole = getCurrentUserRole();
+            const currentUser = getCurrentUserObj();
+            if (userRole !== 'COUNCIL Extension') {
+                OVPRE.toast('Access Denied: Only COUNCIL Extension can review and endorse projects to the Director.', 'error');
+                return;
+            }
+
+            const all = getProjects();
+            const p = all.find(item => item.id === Number(id));
+            if (!p) return;
+
+            if (!isSameDepartment(p, currentUser)) {
+                const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
+                OVPRE.toast('Access Denied: Only ' + propDept + ' COUNCIL Extension can review this project.', 'error');
+                return;
+            }
+
+            const councilDept = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
+            document.getElementById('councilProjId').value = p.id;
+            document.getElementById('councilProjTitle').textContent = p.title;
+            document.getElementById('councilRemarks').value = p.council_remarks || '';
+
+            const heading = document.getElementById('councilModalHeading');
+            if (heading) {
+                if (isRevisionOnly) {
+                    heading.style.color = '#c2410c';
+                    heading.innerHTML = `<i class="ri-arrow-go-back-line"></i> Return Project for Revision (${councilDept || 'College'} COUNCIL)`;
+                } else {
+                    heading.style.color = '#7c3aed';
+                    heading.innerHTML = `<i class="ri-shield-check-line"></i> ${councilDept || 'College'} COUNCIL Extension Review`;
+                }
+            }
+            OVPRE.openModal('councilModal');
+        }
+
+        async function handleCouncilSubmit(event) {
+            event.preventDefault();
+            const userRole = getCurrentUserRole();
+            const currentUser = getCurrentUserObj();
+            if (userRole !== 'COUNCIL Extension') {
+                OVPRE.toast('Access Denied: Only COUNCIL Extension can review projects at this stage.', 'error');
+                return;
+            }
+
+            const submitter = event.submitter;
+            const action = submitter ? submitter.value : 'endorse';
+            const id = Number(document.getElementById('councilProjId').value);
+            const remarks = document.getElementById('councilRemarks').value.trim();
+
+            const all = getProjects();
+            const p = all.find(item => item.id === id);
+            if (!p) return;
+
+            if (!isSameDepartment(p, currentUser)) {
+                const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
+                OVPRE.toast('Access Denied: Only ' + propDept + ' COUNCIL Extension can review this project.', 'error');
+                return;
+            }
+
+            const councilDept = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
+            const fullname = currentUser.fullname || getCurrentUserFullname();
+            p.council_remarks = remarks;
+            p.council_name = fullname + (councilDept ? ` (${councilDept} COUNCIL)` : '');
+            p.council_reviewed_at = new Date().toISOString().slice(0, 10);
+
+            let supabaseUpdates = {
+                status_remarks: remarks
+            };
+
+            if (action === 'endorse') {
+                p.status = 'Pending Director Review';
+                p.stage = 'Stage 3: Director Evaluation';
+                supabaseUpdates.status = 'Pending Director Review';
+                supabaseUpdates.workflow_stage = 'Stage 3: Director Evaluation';
+                OVPRE.toast(`Approved by ${councilDept || 'College'} COUNCIL Extension and endorsed to Extension Director!`, 'success');
+            } else if (action === 'revision') {
+                p.status = 'Needs Revision';
+                p.stage = 'Stage 2: Council Review';
+                supabaseUpdates.status = 'Needs Revision';
+                supabaseUpdates.workflow_stage = 'Stage 2: Council Review';
+                OVPRE.toast(`Returned for revision by ${councilDept || 'college'} COUNCIL Extension.`, 'info');
+            } else if (action === 'decline') {
+                p.status = 'Declined';
+                p.stage = 'Terminated';
+                supabaseUpdates.status = 'Declined';
+                supabaseUpdates.workflow_stage = 'Terminated';
+                OVPRE.toast(`Project declined by ${councilDept || 'college'} COUNCIL Extension.`, 'error');
+            }
+
+            saveProjects(all);
+
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                try {
+                    await OVPRE_SUPABASE.updateExtensionProject(p.id, supabaseUpdates);
+                } catch (e) {
+                    console.warn('[OVPRE Supabase] update error:', e);
+                }
+            }
+
+            OVPRE.closeModal('councilModal');
             renderTable();
         }
         // --- DIRECTOR EVALUATION ---
@@ -1266,12 +1428,12 @@
                 p.progress_status = 'Ongoing';
                 supabaseUpdates.status = 'Approved';
                 supabaseUpdates.workflow_stage = 'Completed';
-                OVPRE.toast('Extension Director evaluation completed. Project Approved!', 'success');
+                OVPRE.toast('Final Approval granted by Extension Director! Endorsed to Admin Repository.', 'success');
             } else if (action === 'revision') {
                 p.status = 'Needs Revision';
-                p.stage = 'Stage 1: Coordinator Screening';
+                p.stage = 'Stage 2: Council Review';
                 supabaseUpdates.status = 'Needs Revision';
-                supabaseUpdates.workflow_stage = 'Stage 1: Coordinator Screening';
+                supabaseUpdates.workflow_stage = 'Stage 2: Council Review';
                 OVPRE.toast('Project returned for revision by Director.', 'info');
             } else if (action === 'decline') {
                 p.status = 'Declined';
@@ -1390,16 +1552,25 @@
             if (p.coordinator_remarks) {
                 trail.innerHTML += `
                     <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
-                        <strong>Stage 1: College Coordinator Screening</strong>
+                        <strong>Stage 1: RIUH/COORDINATOR Screening</strong>
                         <p style="margin: 4px 0;">${OVPRE.h(p.coordinator_remarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.coordinator_name || 'Coordinator')} | ${OVPRE.date(p.coordinator_reviewed_at || p.created_at)}</small>
+                    </div>
+                `;
+            }
+            if (p.council_remarks) {
+                trail.innerHTML += `
+                    <div style="background: #f5f3ff; border-left: 4px solid #7c3aed; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
+                        <strong>Stage 2: COUNCIL Extension Review &amp; Endorsement</strong>
+                        <p style="margin: 4px 0;">${OVPRE.h(p.council_remarks)}</p>
+                        <small style="color: #64748b;">${OVPRE.h(p.council_name || 'COUNCIL Extension')} | ${OVPRE.date(p.council_reviewed_at || p.created_at)}</small>
                     </div>
                 `;
             }
             if (p.director_remarks) {
                 trail.innerHTML += `
                     <div style="background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
-                        <strong>Stage 2: Director Evaluation (Rating: ${OVPRE.h(p.evaluation_rating || 'N/A')}/100)</strong>
+                        <strong>Stage 3: Extension Director Final Approval (Rating: ${OVPRE.h(p.evaluation_rating || 'N/A')}/100)</strong>
                         <p style="margin: 4px 0;">${OVPRE.h(p.director_remarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.director_name || 'Extension Director')} | ${OVPRE.date(p.director_reviewed_at || p.created_at)}</small>
                     </div>
