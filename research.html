@@ -548,6 +548,7 @@
             const userDept = normalizeDepartmentCode((u && (u.department || u.college)) || '');
             if (!userDept) return true;
             const propDept = normalizeDepartmentCode(p.department_code || p.college || '');
+            if (!propDept) return true;
             return propDept === userDept;
         }
 
@@ -1039,7 +1040,8 @@
 
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
-                    await OVPRE_SUPABASE.createResearchProject(newProposal);
+                    const created = await OVPRE_SUPABASE.createResearchProject(newProposal);
+                    if (created && created.id) { newProposal.id = created.id; saveProjects(all); }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] create error:', e);
                 }

@@ -72,11 +72,17 @@
 
         // --- MAP SUPABASE SCHEMAS TO LOCAL RECORD SCHEMAS ---
         mapResearchToLocal: function (r) {
+            const sub = r.submitter && typeof r.submitter === 'object' ? r.submitter : null;
+            const deptId = r.department_id || (sub && sub.department_id) ? Number(r.department_id || sub.department_id) : null;
+            const deptName = r.college || r.department_name || (deptId && this._deptNameById && this._deptNameById[deptId]) || '';
+            const deptCode = r.department_code || (deptId && this._deptCodeById && this._deptCodeById[deptId]) || '';
             return {
                 id: r.id,
                 title: r.title,
                 researchers: r.researchers || 'Faculty Researcher',
-                college: r.college || 'College of Computer Studies and Technology',
+                college: deptName,
+                department_id: deptId,
+                department_code: deptCode,
                 funding_source: r.funding_source || 'Institutional Research Grant',
                 budget: Number(r.grant_amount || 0),
                 approved_budget: Number(r.grant_amount || 0),
@@ -87,6 +93,9 @@
                 abstract: r.abstract || '',
                 document_filename: r.document_filename || (r.title ? r.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf' : 'document.pdf'),
                 document_url: r.document_url || '',
+                submitted_by_id: r.submitted_by || (sub && sub.id) || null,
+                submitted_by_username: sub && sub.username ? String(sub.username).toLowerCase() : '',
+                submitted_by_email: sub && sub.email ? String(sub.email).toLowerCase() : '',
                 archived: Boolean(r.archived_at),
                 coordinator_remarks: r.coordinator_remarks || '',
                 director_remarks: r.director_remarks || '',
@@ -95,6 +104,10 @@
         },
 
         mapExtensionToLocal: function (e) {
+            const sub = e.submitter && typeof e.submitter === 'object' ? e.submitter : null;
+            const deptId = e.department_id || (sub && sub.department_id) ? Number(e.department_id || sub.department_id) : null;
+            const deptName = e.college || e.department_name || (deptId && this._deptNameById && this._deptNameById[deptId]) || '';
+            const deptCode = e.department_code || (deptId && this._deptCodeById && this._deptCodeById[deptId]) || '';
             return {
                 id: e.id,
                 title: e.project_title || e.title,
@@ -102,7 +115,9 @@
                 partner: e.community_partner || e.partner || 'Local Community Partner',
                 budget: Number(e.budget || e.approved_budget || 0),
                 approved_budget: Number(e.approved_budget || e.budget || 0),
-                college: e.college || 'College of Nursing and Allied Health Sciences',
+                college: deptName,
+                department_id: deptId,
+                department_code: deptCode,
                 stage: e.workflow_stage || (e.status === 'Approved' ? 'Completed' : 'Proposal'),
                 status: e.status || 'Pending Coordinator Review',
                 progress_status: e.progress_status || (e.status === 'Approved' ? 'Completed' : 'Ongoing'),
@@ -116,6 +131,9 @@
                 executive_remarks: e.executive_remarks || '',
                 document_filename: e.document_filename || (e.project_title ? e.project_title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf' : 'document.pdf'),
                 document_url: e.document_url || '',
+                submitted_by_id: e.submitted_by || (sub && sub.id) || null,
+                submitted_by_username: sub && sub.username ? String(sub.username).toLowerCase() : '',
+                submitted_by_email: sub && sub.email ? String(sub.email).toLowerCase() : '',
                 archived: Boolean(e.archived_at)
             };
         },
@@ -138,12 +156,19 @@
         fetchResearchProjects: async function () {
             if (!client) return null;
             try {
-                const { data, error } = await client
+                await sessionReadyPromise;
+                let res = await client
                     .from('research_projects')
-                    .select('*')
+                    .select('*, submitter:users!submitted_by(id, username, email, fullname, department_id)')
                     .order('id', { ascending: false });
-                if (error) throw error;
-                return data;
+                if (res.error) {
+                    res = await client
+                        .from('research_projects')
+                        .select('*')
+                        .order('id', { ascending: false });
+                }
+                if (res.error) throw res.error;
+                return res.data;
             } catch (err) {
                 console.warn('[OVPRE Supabase] fetchResearchProjects failed:', err.message);
                 return null;
@@ -218,12 +243,19 @@
         fetchExtensionProjects: async function () {
             if (!client) return null;
             try {
-                const { data, error } = await client
+                await sessionReadyPromise;
+                let res = await client
                     .from('extension_projects')
-                    .select('*')
+                    .select('*, submitter:users!submitted_by(id, username, email, fullname, department_id)')
                     .order('id', { ascending: false });
-                if (error) throw error;
-                return data;
+                if (res.error) {
+                    res = await client
+                        .from('extension_projects')
+                        .select('*')
+                        .order('id', { ascending: false });
+                }
+                if (res.error) throw res.error;
+                return res.data;
             } catch (err) {
                 console.warn('[OVPRE Supabase] fetchExtensionProjects failed:', err.message);
                 return null;
@@ -444,20 +476,25 @@
         mapDocumentToLocal: function (d) {
             const deptId = d.department_id ? Number(d.department_id) : null;
             const college = (deptId && this._deptCodeById[deptId]) || 'CCST';
+            const dateStr = d.submission_date ? String(d.submission_date).slice(0, 10) : (d.created_at ? String(d.created_at).slice(0, 10) : '');
             return {
                 id: d.id,
                 title: d.title || '',
                 description: d.description || '',
+                desc: d.description || '',
                 author: d.author || 'Faculty Researcher',
+                uploader: d.author || 'Faculty Researcher',
                 department_id: deptId,
                 college: college,
                 department: (deptId && this._deptNameById[deptId]) || college,
                 filename: d.filename || d.original_filename || 'document.pdf',
                 original_filename: d.original_filename || d.filename || 'document.pdf',
                 uploaded_by: d.uploaded_by || null,
+                submitted_by_id: d.uploaded_by || null,
                 status: d.status || 'Pending',
                 status_remarks: d.status_remarks || '',
-                submission_date: d.submission_date ? String(d.submission_date).slice(0, 10) : (d.created_at ? String(d.created_at).slice(0, 10) : ''),
+                submission_date: dateStr,
+                date: dateStr,
                 created_at: d.created_at ? String(d.created_at).slice(0, 10) : '',
                 archived: Boolean(d.archived_at)
             };
