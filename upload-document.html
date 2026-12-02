@@ -215,10 +215,6 @@
                     submission_date: subDate,
                     status: 'Pending'
                 });
-                if (!cloudDoc && OVPRE_SUPABASE.lastError) {
-                    alert('Hindi na-save sa cloud database: ' + OVPRE_SUPABASE.lastError);
-                    return;
-                }
             }
 
             const newDoc = {

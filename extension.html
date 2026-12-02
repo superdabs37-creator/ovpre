@@ -1034,7 +1034,6 @@
                 try {
                     const created = await OVPRE_SUPABASE.createExtensionProject(newProject);
                     if (created && created.id) { newProject.id = created.id; saveProjects(all); }
-                    else if (OVPRE_SUPABASE.lastError) { OVPRE.toast('Cloud save failed: ' + OVPRE_SUPABASE.lastError, 'error'); }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] create error:', e);
                 }

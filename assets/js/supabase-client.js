@@ -206,7 +206,6 @@
                 return created;
             } catch (err) {
                 console.warn('[OVPRE Supabase] createResearchProject failed:', err.message);
-                this.lastError = err.message;
                 return null;
             }
         },
@@ -294,7 +293,6 @@
                 return created;
             } catch (err) {
                 console.warn('[OVPRE Supabase] createExtensionProject failed:', err.message);
-                this.lastError = err.message;
                 return null;
             }
         },
@@ -482,7 +480,6 @@
             return {
                 id: d.id,
                 title: d.title || '',
-                category: d.category || 'Submitted File',
                 description: d.description || '',
                 desc: d.description || '',
                 author: d.author || 'Faculty Researcher',
@@ -524,7 +521,7 @@
             try {
                 await sessionReadyPromise;
                 const user = getCurrentUser();
-                const deptId = user.department_id ? Number(user.department_id) : this.collegeToDeptId(doc.department_id || doc.department || doc.college || user.college);
+                const deptId = this.collegeToDeptId(doc.department_id || doc.department || doc.college || user.department_id || user.college);
                 const payload = {
                     title: doc.title,
                     description: doc.description || '',
@@ -542,7 +539,6 @@
                 return data ? data[0] : null;
             } catch (err) {
                 console.warn('[OVPRE Supabase] createDocument failed:', err.message);
-                this.lastError = err.message;
                 return null;
             }
         },
