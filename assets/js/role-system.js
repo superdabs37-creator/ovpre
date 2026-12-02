@@ -615,7 +615,7 @@
 
             // 2. Update Academic Records KPI card
             const recCount = document.getElementById('kpiAcademicRecordsCount');
-            if (recCount) recCount.textContent = '16';
+            if (recCount) recCount.textContent = '0';
             const recSub = document.getElementById('kpiAcademicRecordsSub');
             if (recSub) recSub.textContent = 'Research records cataloged';
 
@@ -626,7 +626,7 @@
             }
             const deptBadge = document.getElementById('deptSubmissionsBadge');
             if (deptBadge) {
-                deptBadge.textContent = '16 Research Proposals';
+                deptBadge.textContent = '0 Research Proposals';
             }
 
             // 4. Update Monthly Submission Trends subtitle
@@ -642,7 +642,7 @@
             }
             const statusBadge = document.getElementById('statusTrackedBadge');
             if (statusBadge) {
-                statusBadge.textContent = '16 Tracked Research Submissions';
+                statusBadge.textContent = '0 Tracked Research Submissions';
             }
 
 
@@ -714,7 +714,7 @@
 
             // 2. Update Academic Records KPI card
             const recCount = document.getElementById('kpiAcademicRecordsCount');
-            if (recCount) recCount.textContent = '7';
+            if (recCount) recCount.textContent = '0';
             const recSub = document.getElementById('kpiAcademicRecordsSub');
             if (recSub) recSub.textContent = 'Extension records cataloged';
 
@@ -729,7 +729,7 @@
             }
             const deptBadge = document.getElementById('deptSubmissionsBadge');
             if (deptBadge) {
-                deptBadge.textContent = '7 Extension Proposals';
+                deptBadge.textContent = '0 Extension Proposals';
             }
 
             // 4. Update Monthly Submission Trends subtitle
@@ -745,7 +745,7 @@
             }
             const statusBadge = document.getElementById('statusTrackedBadge');
             if (statusBadge) {
-                statusBadge.textContent = '7 Tracked Extension Submissions';
+                statusBadge.textContent = '0 Tracked Extension Submissions';
             }
 
 

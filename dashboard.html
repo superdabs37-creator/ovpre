@@ -182,7 +182,7 @@
                             <small id="kpiResearchSub" style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Faculty submissions</small>
                             <div style="display: flex; align-items: center; gap: 6px;">
                                 <span id="kpiResearchMyPill" class="kpi-shortcut-pill" style="display: none;" onclick="event.preventDefault(); event.stopPropagation(); window.location.href='research.html?filter=my';" title="Shortcut: Open only your submitted research proposals">
-                                    <i class="ri-user-line"></i> My: <strong id="kpiResearchMyNum" style="margin-left: 2px;">4</strong>
+                                    <i class="ri-user-line"></i> My: <strong id="kpiResearchMyNum" style="margin-left: 2px;">0</strong>
                                 </span>
                                 <span class="kpi-card-action"><i class="ri-arrow-right-up-line"></i></span>
                             </div>
@@ -190,7 +190,7 @@
                     </a>
 
                     <!-- Upcoming Activities Capsule -->
-                    <a href="activities.html" id="kpiUpcomingActivitiesCard" class="panel kpi-solid-card kpi-interactive-card kpi-card-activities" role="button" aria-label="Open Calendar of Activities" title="Click to view scheduled institutional activities (5 upcoming)">
+                    <a href="activities.html" id="kpiUpcomingActivitiesCard" class="panel kpi-solid-card kpi-interactive-card kpi-card-activities" role="button" aria-label="Open Calendar of Activities" title="Click to view scheduled institutional activities">
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                             <span style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: rgba(255, 255, 255, 0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Upcoming Activities</span>
                             <span class="kpi-icon-pill">
@@ -199,7 +199,7 @@
                         </div>
                         <div id="kpiUpcomingActivitiesCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">0</div>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                            <small id="kpiUpcomingActivitiesSub" style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Next: Nov 22, 2026</small>
+                            <small id="kpiUpcomingActivitiesSub" style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">No upcoming events</small>
                             <span class="kpi-card-action"><i class="ri-arrow-right-up-line"></i></span>
                         </div>
                     </a>
@@ -217,7 +217,7 @@
                             <small id="kpiExtensionSub" style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Community outreach</small>
                             <div style="display: flex; align-items: center; gap: 6px;">
                                 <span id="kpiExtensionMyPill" class="kpi-shortcut-pill" style="display: none;" onclick="event.preventDefault(); event.stopPropagation(); window.location.href='extension.html?filter=my';" title="Shortcut: Open only your submitted extension initiatives">
-                                    <i class="ri-user-line"></i> My: <strong id="kpiExtensionMyNum" style="margin-left: 2px;">2</strong>
+                                    <i class="ri-user-line"></i> My: <strong id="kpiExtensionMyNum" style="margin-left: 2px;">0</strong>
                                 </span>
                                 <span class="kpi-card-action"><i class="ri-arrow-right-up-line"></i></span>
                             </div>
@@ -258,7 +258,14 @@
                 <!-- =========================================================
                      HERO CHARTS GRID: SUBMISSIONS BY DEPT & MONTHLY TRENDS SIDE BY SIDE
                 ========================================================= -->
-                <div class="dash-hero-charts-grid">
+                <section id="emptyAnalyticsNotice" class="panel" style="margin-bottom: 24px; padding: 36px 24px; text-align: center; border: 1px dashed #cbd5e1; border-radius: 16px; background: #f8fafc;">
+                    <div style="width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: #ecfdf5; color: #15803d; display: inline-grid; place-items: center; font-size: 1.6rem;">
+                        <i class="ri-bar-chart-box-line"></i>
+                    </div>
+                    <h3 style="margin: 0 0 6px; font-size: 1.1rem; font-weight: 800; color: #0f172a;">No Submission Analytics Yet</h3>
+                    <p style="margin: 0; color: #64748b; font-size: 0.9rem;">Analytics and charts will automatically appear here once you submit a research/extension proposal or upload a document.</p>
+                </section>
+                <div id="heroAnalyticsGrid" class="dash-hero-charts-grid" style="display: none;">
                     <!-- Column 1: Submissions by Academic Department -->
                     <article class="panel chart-panel featured-spotlight-card" style="margin-bottom: 0; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); background: #ffffff; padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; height: 100%;">
                         <div>
@@ -289,7 +296,7 @@
                                         </select>
                                     </div>
                                     <span id="deptSubmissionsBadge" class="badge" style="background: #f1f5f9; color: #334155; font-weight: 700; font-size: 0.82rem; padding: 8px 12px; border-radius: 999px;">
-                                        25 Total Submissions
+                                        0 Total Submissions
                                     </span>
                                 </div>
                             </div>
@@ -351,7 +358,7 @@
                 <!-- =========================================================
                      ROW 2: SUBMISSION STATUS & COMPLETION INTELLIGENCE
                 ========================================================= -->
-                <section id="submissionCompletionAnalyticsSection" class="acad-analytics-section">
+                <section id="submissionCompletionAnalyticsSection" class="acad-analytics-section" style="display: none;">
                     <div class="acad-analytics-header">
                         <div>
                             <div class="acad-overline-pill">
@@ -365,7 +372,7 @@
                         <div class="acad-header-actions">
                             <span id="overallCompletionRatePill" class="acad-meta-pill">
                                 <i class="ri-verified-badge-line" style="color: #15803d; font-size: 0.95rem;"></i>
-                                <span>Approval Rate: <strong id="overallApprovalRateVal">47.8%</strong></span>
+                                <span>Approval Rate: <strong id="overallApprovalRateVal">0%</strong></span>
                             </span>
                             <span class="acad-meta-pill">
                                 <span class="acad-live-dot"></span>
@@ -389,7 +396,7 @@
                                         </div>
                                     </div>
                                     <span id="statusTrackedBadge" class="acad-card-badge badge-emerald">
-                                        23 Tracked Submissions
+                                        0 Tracked Submissions
                                     </span>
                                 </div>
 
@@ -406,11 +413,11 @@
                                             <span class="acad-status-dot" style="background: #15803d;"></span> Approved
                                         </span>
                                         <strong id="statusApprovedCount" class="acad-status-val">
-                                            11 <small>(47.8%)</small>
+                                            0 <small>(0%)</small>
                                         </strong>
                                     </div>
                                     <div class="acad-progress-track">
-                                        <div id="statusApprovedBar" class="acad-progress-fill" style="width: 47.8%; background: #15803d;"></div>
+                                        <div id="statusApprovedBar" class="acad-progress-fill" style="width: 0%; background: #15803d;"></div>
                                     </div>
                                 </div>
                                 <div class="acad-status-item">
@@ -419,11 +426,11 @@
                                             <span class="acad-status-dot" style="background: #0284c7;"></span> Under Review
                                         </span>
                                         <strong id="statusReviewCount" class="acad-status-val">
-                                            5 <small>(21.7%)</small>
+                                            0 <small>(0%)</small>
                                         </strong>
                                     </div>
                                     <div class="acad-progress-track">
-                                        <div id="statusReviewBar" class="acad-progress-fill" style="width: 21.7%; background: #0284c7;"></div>
+                                        <div id="statusReviewBar" class="acad-progress-fill" style="width: 0%; background: #0284c7;"></div>
                                     </div>
                                 </div>
                                 <div class="acad-status-item">
@@ -432,11 +439,11 @@
                                             <span class="acad-status-dot" style="background: #d97706;"></span> Pending
                                         </span>
                                         <strong id="statusPendingCount" class="acad-status-val">
-                                            4 <small>(17.4%)</small>
+                                            0 <small>(0%)</small>
                                         </strong>
                                     </div>
                                     <div class="acad-progress-track">
-                                        <div id="statusPendingBar" class="acad-progress-fill" style="width: 17.4%; background: #f59e0b;"></div>
+                                        <div id="statusPendingBar" class="acad-progress-fill" style="width: 0%; background: #f59e0b;"></div>
                                     </div>
                                 </div>
                                 <div class="acad-status-item">
@@ -445,11 +452,11 @@
                                             <span class="acad-status-dot" style="background: #e11d48;"></span> For Revision
                                         </span>
                                         <strong id="statusRevisionCount" class="acad-status-val">
-                                            3 <small>(13.0%)</small>
+                                            0 <small>(0%)</small>
                                         </strong>
                                     </div>
                                     <div class="acad-progress-track">
-                                        <div id="statusRevisionBar" class="acad-progress-fill" style="width: 13.0%; background: #f43f5e;"></div>
+                                        <div id="statusRevisionBar" class="acad-progress-fill" style="width: 0%; background: #f43f5e;"></div>
                                     </div>
                                 </div>
                             </div>
@@ -670,7 +677,7 @@
                 <!-- =========================================================
                      ROW 3: SUBMISSION PERFORMANCE BY PERSON
                 ========================================================= -->
-                <section class="panel" style="margin-bottom: 24px; border: 1px solid #dbe7df; border-radius: 16px; background: #ffffff; padding: 22px;">
+                <section id="personPerformanceSection" class="panel" style="display: none; margin-bottom: 24px; border: 1px solid #dbe7df; border-radius: 16px; background: #ffffff; padding: 22px;">
                     <div class="panel-heading" style="margin-bottom: 16px;">
                         <div>
                             <h2 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0 0 4px; display: flex; align-items: center; gap: 8px;">
@@ -839,7 +846,7 @@
                 <!-- =========================================================
                      ROW 4: TACTICAL COLLEGES SUBMISSIONS MATRIX
                 ========================================================= -->
-                <section class="panel" style="margin-bottom: 24px; border: 1px solid #dbe7df; border-radius: 16px; background: #ffffff; padding: 22px;">
+                <section id="tacticalMatrixSection" class="panel" style="display: none; margin-bottom: 24px; border: 1px solid #dbe7df; border-radius: 16px; background: #ffffff; padding: 22px;">
                     <div class="panel-heading" style="margin-bottom: 16px;">
                         <div>
                             <h2 id="tacticalMatrixHeading" style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0 0 4px; display: flex; align-items: center; gap: 8px;">
@@ -3057,6 +3064,22 @@
                     if (mappedExt && mappedExt.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_extension_projects',mappedExt);
                     if (mappedDocs && mappedDocs.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',mappedDocs);
                     if (mappedActs && mappedActs.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_activities',mappedActs);
+
+                    // Show analytics sections ONLY when real files/proposals have been inputted or uploaded
+                    const totalLiveRecords = (mappedRes ? mappedRes.filter(r => !r.archived).length : 0)
+                        + (mappedExt ? mappedExt.filter(e => !e.archived).length : 0)
+                        + (mappedDocs ? mappedDocs.filter(d => !d.archived).length : 0);
+                    const hasAnyAnalyticsData = totalLiveRecords > 0;
+                    const emptyNotice = document.getElementById('emptyAnalyticsNotice');
+                    const heroGrid = document.getElementById('heroAnalyticsGrid');
+                    const compSec = document.getElementById('submissionCompletionAnalyticsSection');
+                    const personSec = document.getElementById('personPerformanceSection');
+                    const matrixSec = document.getElementById('tacticalMatrixSection');
+                    if (emptyNotice) emptyNotice.style.display = hasAnyAnalyticsData ? 'none' : '';
+                    if (heroGrid) heroGrid.style.display = hasAnyAnalyticsData ? '' : 'none';
+                    if (compSec) compSec.style.display = hasAnyAnalyticsData ? '' : 'none';
+                    if (personSec) personSec.style.display = hasAnyAnalyticsData ? '' : 'none';
+                    if (matrixSec) matrixSec.style.display = hasAnyAnalyticsData ? '' : 'none';
 
                     // Update KPI Cards only when live Supabase rows are returned (avoids zeroing out on Quick Role Testing / anon RLS)
                     const kpiRec = document.getElementById('kpiAcademicRecordsCount');
