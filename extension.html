@@ -632,6 +632,9 @@
             const myName = (u.fullname || '').trim().toLowerCase();
 
             // 1. Strict account-level ownership check for any submitted extension project
+            if (p.from_supabase && (u.role === 'Faculty Extensionist' || u.role === 'Extensionist')) {
+                if (!/^\d+$/.test(myId) || (!p.submitted_by_username && !p.submitted_by_email && (!p.submitted_by_id || String(p.submitted_by_id) === myId))) return true;
+            }
             if (p.submitted_by_id || p.submitted_by_username || p.submitted_by_email) {
                 if (myId && p.submitted_by_id && String(p.submitted_by_id) === myId) return true;
                 if (myUsername && p.submitted_by_username && String(p.submitted_by_username).toLowerCase() === myUsername) return true;

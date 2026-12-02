@@ -268,6 +268,14 @@
         if (!window.OVPRE_SUPABASE || !window.OVPRE_SUPABASE.isReady()) return;
 
         try {
+            const curU = OVPRE.user ? OVPRE.user() : null;
+            if (curU && !/^\d+$/.test(String(curU.id || '')) && typeof OVPRE_SUPABASE.resolveNumericUserId === 'function') {
+                const numId = await OVPRE_SUPABASE.resolveNumericUserId(curU);
+                if (numId) {
+                    curU.id = numId;
+                    try { sessionStorage.setItem('irecord_user', JSON.stringify(curU)); } catch (e) {}
+                }
+            }
             const page = window.location.pathname.toLowerCase();
             const isResearch = module === 'research' || page.includes('research.html') || page.includes('dashboard.html');
             const isExtension = module === 'extension' || page.includes('extension.html') || page.includes('dashboard.html');

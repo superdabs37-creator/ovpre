@@ -96,6 +96,7 @@
                 submitted_by_id: r.submitted_by || (sub && sub.id) || null,
                 submitted_by_username: sub && sub.username ? String(sub.username).toLowerCase() : '',
                 submitted_by_email: sub && sub.email ? String(sub.email).toLowerCase() : '',
+                from_supabase: true,
                 archived: Boolean(r.archived_at),
                 coordinator_remarks: r.coordinator_remarks || '',
                 director_remarks: r.director_remarks || '',
@@ -134,6 +135,7 @@
                 submitted_by_id: e.submitted_by || (sub && sub.id) || null,
                 submitted_by_username: sub && sub.username ? String(sub.username).toLowerCase() : '',
                 submitted_by_email: sub && sub.email ? String(sub.email).toLowerCase() : '',
+                from_supabase: true,
                 archived: Boolean(e.archived_at)
             };
         },
