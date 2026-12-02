@@ -222,7 +222,7 @@
                 const stored = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['irecord_submitted_files'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['irecord_submitted_files']) : null);
                 if (stored) return JSON.parse(stored);
             } catch(e) {}
-            return defaultFiles;
+            return [];
         }
 
         function saveStoredFiles(files) {
@@ -457,15 +457,16 @@
             document.getElementById('filePreviewModal').style.display = 'none';
         }
 
+        window.renderSubmittedFiles = renderFiles;
         window.addEventListener('DOMContentLoaded', () => {
             renderFiles();
         });
 
     </script>
     <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js"></script>
+    <script src="assets/js/static-bridge.js?v=20261203b"></script>
     <script src="assets/js/role-system.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261112"></script>
+    <script src="assets/js/supabase-client.js?v=20261203b"></script>
 </body>
 </html>

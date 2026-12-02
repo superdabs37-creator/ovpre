@@ -175,6 +175,26 @@
             }
         },
 
+        resolveNumericUserId: async function (user) {
+            if (user && /^\d+$/.test(String(user.id))) return Number(user.id);
+            try {
+                const ident = (user && (user.email || user.username)) || null;
+                if (ident && typeof this.findUserByIdentifier === 'function') {
+                    const prof = await this.findUserByIdentifier(ident);
+                    if (prof && /^\d+$/.test(String(prof.id))) return Number(prof.id);
+                }
+                if (client && client.auth && typeof client.auth.getUser === 'function') {
+                    const res = await client.auth.getUser();
+                    const authEmail = res && res.data && res.data.user ? res.data.user.email : null;
+                    if (authEmail && typeof this.findUserByIdentifier === 'function') {
+                        const prof2 = await this.findUserByIdentifier(authEmail);
+                        if (prof2 && /^\d+$/.test(String(prof2.id))) return Number(prof2.id);
+                    }
+                }
+            } catch (e) {}
+            return null;
+        },
+
         createResearchProject: async function (project) {
             if (!client) return null;
             try {
@@ -188,7 +208,7 @@
                     status: project.status || 'Pending Coordinator Review',
                     workflow_stage: project.stage || 'Proposal',
                     grant_amount: parseFloat(project.budget) || 0,
-                    submitted_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
+                    submitted_by: await this.resolveNumericUserId(user),
                     archived_at: project.archived ? new Date().toISOString() : null
                 };
                 const { data, error } = await client
@@ -205,7 +225,7 @@
                 }
                 return created;
             } catch (err) {
-                console.warn('[OVPRE Supabase] createResearchProject failed:', err.message);
+                console.warn('[OVPRE Supabase] createResearchProject failed:', err.message); this.lastError = err.message;
                 return null;
             }
         },
@@ -275,7 +295,7 @@
                     location: project.location || '',
                     status: project.status || 'Pending Coordinator Review',
                     workflow_stage: project.stage || 'Proposal',
-                    submitted_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
+                    submitted_by: await this.resolveNumericUserId(user),
                     archived_at: project.archived ? new Date().toISOString() : null
                 };
                 const { data, error } = await client
@@ -292,7 +312,7 @@
                 }
                 return created;
             } catch (err) {
-                console.warn('[OVPRE Supabase] createExtensionProject failed:', err.message);
+                console.warn('[OVPRE Supabase] createExtensionProject failed:', err.message); this.lastError = err.message;
                 return null;
             }
         },
@@ -479,7 +499,7 @@
             const dateStr = d.submission_date ? String(d.submission_date).slice(0, 10) : (d.created_at ? String(d.created_at).slice(0, 10) : '');
             return {
                 id: d.id,
-                title: d.title || '',
+                title: d.title || '', category: d.category || 'Submitted File',
                 description: d.description || '',
                 desc: d.description || '',
                 author: d.author || 'Faculty Researcher',
@@ -521,7 +541,7 @@
             try {
                 await sessionReadyPromise;
                 const user = getCurrentUser();
-                const deptId = this.collegeToDeptId(doc.department_id || doc.department || doc.college || user.department_id || user.college);
+                const deptId = user.department_id ? Number(user.department_id) : this.collegeToDeptId(doc.department_id || doc.department || doc.college || user.college);
                 const payload = {
                     title: doc.title,
                     description: doc.description || '',
@@ -529,7 +549,7 @@
                     department_id: deptId || 1,
                     filename: doc.filename || doc.original_filename || 'document.pdf',
                     original_filename: doc.original_filename || doc.filename || 'document.pdf',
-                    uploaded_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
+                    uploaded_by: await this.resolveNumericUserId(user),
                     status: doc.status || 'Pending',
                     submission_date: doc.submission_date || new Date().toISOString().slice(0, 10),
                     status_remarks: doc.status_remarks || ''
@@ -538,7 +558,7 @@
                 if (error) throw error;
                 return data ? data[0] : null;
             } catch (err) {
-                console.warn('[OVPRE Supabase] createDocument failed:', err.message);
+                console.warn('[OVPRE Supabase] createDocument failed:', err.message); this.lastError = err.message;
                 return null;
             }
         },
