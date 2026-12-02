@@ -1034,7 +1034,7 @@
                 try {
                     const created = await OVPRE_SUPABASE.createExtensionProject(newProject);
                     if (created && created.id) { newProject.id = created.id; saveProjects(all); }
-                    else if (OVPRE_SUPABASE.lastError) { all.shift(); saveProjects(all); OVPRE.toast('Cloud save failed: ' + OVPRE_SUPABASE.lastError, 'error'); return; }
+                    else if (OVPRE_SUPABASE.lastError) { OVPRE.toast('Cloud save failed: ' + OVPRE_SUPABASE.lastError, 'error'); }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] create error:', e);
                 }
@@ -1737,9 +1737,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203"></script>
+    <script src="assets/js/supabase-client.js?v=20261112"></script>
     <script src="assets/js/app.js?v=20261111-nofile"></script>
-    <script src="assets/js/static-bridge.js?v=20261203"></script>
+    <script src="assets/js/static-bridge.js?v=20261111-nofile"></script>
     <script src="assets/js/role-system.js?v=20261111-nofile"></script>
 </body>
 </html>

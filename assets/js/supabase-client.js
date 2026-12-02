@@ -175,33 +175,11 @@
             }
         },
 
-        resolveNumericUserId: async function (user) {
-            if (user && /^\d+$/.test(String(user.id))) return Number(user.id);
-            try {
-                const ident = (user && (user.email || user.username)) || null;
-                if (ident && typeof this.findUserByIdentifier === 'function') {
-                    const prof = await this.findUserByIdentifier(ident);
-                    if (prof && /^\d+$/.test(String(prof.id))) return Number(prof.id);
-                }
-                if (client && client.auth && typeof client.auth.getUser === 'function') {
-                    const res = await client.auth.getUser();
-                    const authEmail = res && res.data && res.data.user ? res.data.user.email : null;
-                    if (authEmail && typeof this.findUserByIdentifier === 'function') {
-                        const prof2 = await this.findUserByIdentifier(authEmail);
-                        if (prof2 && /^\d+$/.test(String(prof2.id))) return Number(prof2.id);
-                    }
-                }
-            } catch (e) {}
-            return null;
-        },
-
         createResearchProject: async function (project) {
             if (!client) return null;
-            this.lastError = null;
             try {
                 await sessionReadyPromise;
                 const user = getCurrentUser();
-                const submittedById = await this.resolveNumericUserId(user);
                 const payload = {
                     title: project.title,
                     researchers: project.researchers || project.lead,
@@ -210,7 +188,7 @@
                     status: project.status || 'Pending Coordinator Review',
                     workflow_stage: project.stage || 'Proposal',
                     grant_amount: parseFloat(project.budget) || 0,
-                    submitted_by: submittedById,
+                    submitted_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
                     archived_at: project.archived ? new Date().toISOString() : null
                 };
                 const { data, error } = await client
@@ -287,11 +265,9 @@
 
         createExtensionProject: async function (project) {
             if (!client) return null;
-            this.lastError = null;
             try {
                 await sessionReadyPromise;
                 const user = getCurrentUser();
-                const submittedById = await this.resolveNumericUserId(user);
                 const payload = {
                     project_title: project.title || project.project_title,
                     coordinator: project.coordinator || project.lead,
@@ -300,7 +276,7 @@
                     location: project.location || '',
                     status: project.status || 'Pending Coordinator Review',
                     workflow_stage: project.stage || 'Proposal',
-                    submitted_by: submittedById,
+                    submitted_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
                     archived_at: project.archived ? new Date().toISOString() : null
                 };
                 const { data, error } = await client
@@ -545,11 +521,9 @@
 
         createDocument: async function (doc) {
             if (!client) return null;
-            this.lastError = null;
             try {
                 await sessionReadyPromise;
                 const user = getCurrentUser();
-                const uploadedById = await this.resolveNumericUserId(user);
                 const deptId = user.department_id ? Number(user.department_id) : this.collegeToDeptId(doc.department_id || doc.department || doc.college || user.college);
                 const payload = {
                     title: doc.title,
@@ -558,7 +532,7 @@
                     department_id: deptId || 1,
                     filename: doc.filename || doc.original_filename || 'document.pdf',
                     original_filename: doc.original_filename || doc.filename || 'document.pdf',
-                    uploaded_by: uploadedById,
+                    uploaded_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
                     status: doc.status || 'Pending',
                     submission_date: doc.submission_date || new Date().toISOString().slice(0, 10),
                     status_remarks: doc.status_remarks || ''
