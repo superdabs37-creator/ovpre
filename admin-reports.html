@@ -476,33 +476,74 @@
             }[s]));
         }
 
+        function getReportsRoleScope() {
+            let u = null;
+            try {
+                const raw = sessionStorage.getItem('irecord_user');
+                u = raw ? JSON.parse(raw) : null;
+            } catch (e) {}
+            const role = (u && u.role) ? u.role : '';
+            const isResearchOnly = (role === 'Research Director' || role === 'Research Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher');
+            const isExtensionOnly = (role === 'Extension Director' || role === 'Extension Coordinator' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            return { user: u, role, isResearchOnly, isExtensionOnly };
+        }
+
         // Charts Initialization (no demo data; starts at 0 and stays hidden until real data exists)
         window.addEventListener('DOMContentLoaded', () => {
+            const scope = getReportsRoleScope();
+            const filterTrackEl = document.getElementById('filterTrack');
+            const statExtCard = document.getElementById('statExtension')?.closest('.report-stat-card');
+            const statResCard = document.getElementById('statResearch')?.closest('.report-stat-card');
+
+            if (scope.isResearchOnly) {
+                if (statExtCard) statExtCard.style.display = 'none';
+                if (filterTrackEl) {
+                    const extOpt = filterTrackEl.querySelector('option[value="Extension"]');
+                    if (extOpt) extOpt.remove();
+                    const allOpt = filterTrackEl.querySelector('option[value="All"]');
+                    if (allOpt) allOpt.textContent = 'Research Track Only';
+                    filterTrackEl.value = 'Research';
+                }
+            } else if (scope.isExtensionOnly) {
+                if (statResCard) statResCard.style.display = 'none';
+                if (filterTrackEl) {
+                    const resOpt = filterTrackEl.querySelector('option[value="Research"]');
+                    if (resOpt) resOpt.remove();
+                    const allOpt = filterTrackEl.querySelector('option[value="All"]');
+                    if (allOpt) allOpt.textContent = 'Extension Track Only';
+                    filterTrackEl.value = 'Extension';
+                }
+            }
+
             const initialBuckets = getTrendMonthBuckets(document.getElementById('filterYear')?.value || 'All');
             const ctxTrend = document.getElementById('reportTrendChart');
             if (ctxTrend) {
+                const trendDatasets = [];
+                if (!scope.isExtensionOnly) {
+                    trendDatasets.push({
+                        label: 'Research Proposals',
+                        data: initialBuckets.map(() => 0),
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                        fill: true,
+                        tension: 0.35
+                    });
+                }
+                if (!scope.isResearchOnly) {
+                    trendDatasets.push({
+                        label: 'Extension Projects',
+                        data: initialBuckets.map(() => 0),
+                        borderColor: '#0d9488',
+                        backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                        fill: true,
+                        tension: 0.35
+                    });
+                }
                 reportTrendChartInstance = new Chart(ctxTrend, {
                     type: 'line',
                     data: {
                         labels: initialBuckets.map(b => b.label),
-                        datasets: [
-                            {
-                                label: 'Research Proposals',
-                                data: initialBuckets.map(() => 0),
-                                borderColor: '#0284c7',
-                                backgroundColor: 'rgba(2, 132, 199, 0.1)',
-                                fill: true,
-                                tension: 0.35
-                            },
-                            {
-                                label: 'Extension Projects',
-                                data: initialBuckets.map(() => 0),
-                                borderColor: '#0d9488',
-                                backgroundColor: 'rgba(13, 148, 136, 0.1)',
-                                fill: true,
-                                tension: 0.35
-                            }
-                        ]
+                        datasets: trendDatasets
                     },
                     options: {
                         responsive: true,
@@ -580,8 +621,10 @@
                 const rCounts = buckets.map(b => filteredRecords.filter(x => x.track === 'Research' && String(x.date || '').startsWith(b.ym)).length);
                 const eCounts = buckets.map(b => filteredRecords.filter(x => x.track === 'Extension' && String(x.date || '').startsWith(b.ym)).length);
                 reportTrendChartInstance.data.labels = buckets.map(b => b.label);
-                reportTrendChartInstance.data.datasets[0].data = rCounts;
-                reportTrendChartInstance.data.datasets[1].data = eCounts;
+                reportTrendChartInstance.data.datasets.forEach(ds => {
+                    if (ds.label === 'Research Proposals') ds.data = rCounts;
+                    else if (ds.label === 'Extension Projects') ds.data = eCounts;
+                });
                 reportTrendChartInstance.update();
                 if (hasData) reportTrendChartInstance.resize();
             }
@@ -823,46 +866,57 @@
                     return 'Pending';
                 };
 
+                const scope = getReportsRoleScope();
                 const inferDocTrack = (doc) => {
-                    const text = `${doc.title || ''} ${doc.description || ''} ${doc.original_filename || doc.filename || ''}`.toLowerCase();
-                    if (/extension|community|outreach|barangay/.test(text)) return 'Extension';
+                    const cat = String(doc.category_name || doc.category || '').toLowerCase();
+                    const text = `${doc.title || ''} ${doc.description || ''} ${doc.original_filename || doc.filename || ''} ${doc.author || ''}`.toLowerCase();
+                    if (cat.includes('extension') || /extension|community|outreach|barangay/.test(text)) return 'Extension';
                     return 'Research';
                 };
 
                 const combined = [];
-                resList.forEach(r => combined.push({
-                    code: 'RES-' + String(r.id).padStart(4, '0'),
-                    title: r.title,
-                    track: 'Research',
-                    college: normCol(r.college),
-                    lead: r.researchers || 'Faculty Researcher',
-                    date: r.created_at || new Date().toISOString().slice(0, 10),
-                    status: normStatus(r.status),
-                    grant: Number(r.approved_budget || r.budget || 0),
-                    source: 'research'
-                }));
-                extList.forEach(e => combined.push({
-                    code: 'EXT-' + String(e.id).padStart(4, '0'),
-                    title: e.title,
-                    track: 'Extension',
-                    college: normCol(e.college),
-                    lead: e.coordinator || 'Faculty Extensionist',
-                    date: e.created_at || e.start_date || new Date().toISOString().slice(0, 10),
-                    status: normStatus(e.status),
-                    grant: Number(e.approved_budget || e.budget || 0),
-                    source: 'extension'
-                }));
-                docsList.forEach(d => combined.push({
-                    code: 'DOC-' + String(d.id).padStart(4, '0'),
-                    title: d.title || d.original_filename || 'Uploaded Document',
-                    track: inferDocTrack(d),
-                    college: normCol(d.college || d.department),
-                    lead: d.author || 'Faculty Member',
-                    date: d.submission_date || d.created_at || new Date().toISOString().slice(0, 10),
-                    status: normStatus(d.status),
-                    grant: 0,
-                    source: 'document'
-                }));
+                if (!scope.isExtensionOnly) {
+                    resList.forEach(r => combined.push({
+                        code: 'RES-' + String(r.id).padStart(4, '0'),
+                        title: r.title,
+                        track: 'Research',
+                        college: normCol(r.college),
+                        lead: r.researchers || 'Faculty Researcher',
+                        date: r.created_at || new Date().toISOString().slice(0, 10),
+                        status: normStatus(r.status),
+                        grant: Number(r.approved_budget || r.budget || 0),
+                        source: 'research'
+                    }));
+                }
+                if (!scope.isResearchOnly) {
+                    extList.forEach(e => combined.push({
+                        code: 'EXT-' + String(e.id).padStart(4, '0'),
+                        title: e.title,
+                        track: 'Extension',
+                        college: normCol(e.college),
+                        lead: e.coordinator || 'Faculty Extensionist',
+                        date: e.created_at || e.start_date || new Date().toISOString().slice(0, 10),
+                        status: normStatus(e.status),
+                        grant: Number(e.approved_budget || e.budget || 0),
+                        source: 'extension'
+                    }));
+                }
+                docsList.forEach(d => {
+                    const track = inferDocTrack(d);
+                    if (scope.isResearchOnly && track === 'Extension') return;
+                    if (scope.isExtensionOnly && track === 'Research') return;
+                    combined.push({
+                        code: 'DOC-' + String(d.id).padStart(4, '0'),
+                        title: d.title || d.original_filename || 'Uploaded Document',
+                        track,
+                        college: normCol(d.college || d.department),
+                        lead: d.author || 'Faculty Member',
+                        date: d.submission_date || d.created_at || new Date().toISOString().slice(0, 10),
+                        status: normStatus(d.status),
+                        grant: 0,
+                        source: 'document'
+                    });
+                });
 
                 combined.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
                 allReportRecords = combined;

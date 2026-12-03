@@ -599,7 +599,36 @@
         let currentTab = 'active'; // 'active' or 'archived'
         let selectedDocForManage = null;
 
+        function getRecordsRoleScope() {
+            let u = null;
+            try {
+                const raw = sessionStorage.getItem('irecord_user');
+                u = raw ? JSON.parse(raw) : null;
+            } catch (e) {}
+            const role = (u && u.role) ? u.role : '';
+            const isResearchOnly = (role === 'Research Director' || role === 'Research Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher');
+            const isExtensionOnly = (role === 'Extension Director' || role === 'Extension Coordinator' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            return { user: u, role, isResearchOnly, isExtensionOnly };
+        }
+
+        function isExtensionRecordDoc(d) {
+            if (!d) return false;
+            const cat = String(d.category_name || d.category || '').toLowerCase();
+            const idStr = String(d.id || '').toLowerCase();
+            const author = String(d.author || d.uploader || '').toLowerCase();
+            return cat.includes('extension') || idStr.startsWith('ext-') || author.includes('faculty extensionist');
+        }
+
+        function isResearchRecordDoc(d) {
+            if (!d) return false;
+            const cat = String(d.category_name || d.category || '').toLowerCase();
+            const idStr = String(d.id || '').toLowerCase();
+            const author = String(d.author || d.uploader || '').toLowerCase();
+            return cat.includes('research') || idStr.startsWith('res-') || author.includes('faculty researcher');
+        }
+
         function getDocs() {
+            const scope = getRecordsRoleScope();
             let baseDocs = [];
             try {
                 const mem = window.__OVPRE_MEM_STORE__ || {};
@@ -644,9 +673,18 @@
                         });
                     });
                 };
-                appendApprovedFrom(mem['ovpre_research_projects'], 'Research', 'Research Paper');
-                appendApprovedFrom(mem['ovpre_extension_projects'], 'Extension', 'Extension Project');
+                if (!scope.isExtensionOnly) {
+                    appendApprovedFrom(mem['ovpre_research_projects'], 'Research', 'Research Paper');
+                }
+                if (!scope.isResearchOnly) {
+                    appendApprovedFrom(mem['ovpre_extension_projects'], 'Extension', 'Extension Project');
+                }
             } catch (e) {}
+            if (scope.isResearchOnly) {
+                baseDocs = baseDocs.filter(d => !isExtensionRecordDoc(d));
+            } else if (scope.isExtensionOnly) {
+                baseDocs = baseDocs.filter(d => !isResearchRecordDoc(d));
+            }
             return baseDocs;
         }
 
@@ -1216,23 +1254,52 @@
 
         function applyRoleFolders() {
             try {
-                const u = sessionStorage.getItem('irecord_user');
-                const user = u ? JSON.parse(u) : null;
-                const role = (user && user.role) ? user.role : '';
+                const scope = getRecordsRoleScope();
                 const rf = document.getElementById('researchFolder');
                 const ef = document.getElementById('extensionFolder');
                 const wrap = document.querySelector('.submission-folders');
                 const sfSub = document.getElementById('submissionFoldersSubtitle');
-                if (role === 'Extension Director' || role === 'Extension Coordinator') {
-                    if (rf) rf.style.display = 'none';
+                const extCatCard = document.querySelector('.category-filter-card[data-category-filter="Extension Project"]');
+                const resCatCard = document.querySelector('.category-filter-card[data-category-filter="Research Paper"]');
+                const upCat = document.getElementById('upCategory');
+                const completedTypeFilter = document.getElementById('completedProjectTypeFilter');
+
+                if (scope.isExtensionOnly) {
+                    if (rf) rf.style.setProperty('display', 'none', 'important');
                     if (ef) ef.style.display = '';
                     if (wrap) wrap.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
                     if (sfSub) sfSub.textContent = (currentTab === 'archived') ? 'Archived extension and activity submissions' : 'Extension and activity submissions';
-                } else if (role === 'Research Director' || role === 'Research Coordinator' || role === 'COUNCIL Research') {
-                    if (ef) ef.style.display = 'none';
+                    if (resCatCard) resCatCard.style.display = 'none';
+                    if (extCatCard) extCatCard.style.display = '';
+                    if (upCat) {
+                        const resOpt = upCat.querySelector('option[value="Research Paper"]');
+                        if (resOpt) resOpt.remove();
+                    }
+                    if (completedTypeFilter) {
+                        const resFilterOpt = completedTypeFilter.querySelector('option[value="research"]');
+                        if (resFilterOpt) resFilterOpt.remove();
+                        const allOpt = completedTypeFilter.querySelector('option[value="all"]');
+                        if (allOpt) allOpt.textContent = 'All Extension Projects';
+                        completedTypeFilter.value = 'extension';
+                    }
+                } else if (scope.isResearchOnly) {
+                    if (ef) ef.style.setProperty('display', 'none', 'important');
                     if (rf) rf.style.display = '';
                     if (wrap) wrap.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
                     if (sfSub) sfSub.textContent = (currentTab === 'archived') ? 'Archived research and activity submissions' : 'Research and activity submissions';
+                    if (extCatCard) extCatCard.style.display = 'none';
+                    if (resCatCard) resCatCard.style.display = '';
+                    if (upCat) {
+                        const extOpt = upCat.querySelector('option[value="Extension Project"]');
+                        if (extOpt) extOpt.remove();
+                    }
+                    if (completedTypeFilter) {
+                        const extFilterOpt = completedTypeFilter.querySelector('option[value="extension"]');
+                        if (extFilterOpt) extFilterOpt.remove();
+                        const allOpt = completedTypeFilter.querySelector('option[value="all"]');
+                        if (allOpt) allOpt.textContent = 'All Research Projects';
+                        completedTypeFilter.value = 'research';
+                    }
                 }
             } catch(e) {}
         }
@@ -1259,6 +1326,7 @@
         }
 
         function buildMergedCompletedColleges() {
+            const scope = getRecordsRoleScope();
             const map = new Map();
             completedColleges.forEach(c => {
                 map.set(c.department_name, {
@@ -1267,7 +1335,7 @@
                 });
             });
 
-            try {
+            if (!scope.isExtensionOnly) try {
                 const resStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null');
                 if (Array.isArray(resStored)) {
                     resStored.forEach(r => {
@@ -1295,7 +1363,7 @@
                 }
             } catch (e) {}
 
-            try {
+            if (!scope.isResearchOnly) try {
                 const extStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null');
                 if (Array.isArray(extStored)) {
                     extStored.forEach(ex => {
@@ -1470,7 +1538,10 @@
             const completedTotalBadgeEl = document.getElementById('completedTotalBadge');
             if (!completedCollegesList) return;
 
-            const filterVal = completedProjectFilter ? completedProjectFilter.value : 'all';
+            const scope = getRecordsRoleScope();
+            let filterVal = completedProjectFilter ? completedProjectFilter.value : 'all';
+            if (scope.isResearchOnly) filterVal = 'research';
+            else if (scope.isExtensionOnly) filterVal = 'extension';
             const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
             completedCollegesList.replaceChildren();
 
