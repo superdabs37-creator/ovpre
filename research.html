@@ -213,18 +213,7 @@
                     </div>
 
                     <label class="field" style="grid-column: 1 / -1;"><span>College / Department</span>
-                        <select name="college" id="createCollege" required>
-                            <option value="College of Computer Studies and Technology">College of Computer Studies and Technology</option>
-                            <option value="College of Nursing and Allied Health Sciences">College of Nursing and Allied Health Sciences</option>
-                            <option value="College of Business Administration">College of Business Administration</option>
-                            <option value="College of Engineering">College of Engineering</option>
-                            <option value="College of Arts and Sciences">College of Arts and Sciences</option>
-                            <option value="College of Teacher Education">College of Teacher Education</option>
-                            <option value="College of Tourism and Hospitality Management">College of Tourism and Hospitality Management</option>
-                            <option value="College of Public Administration and Governance">College of Public Administration and Governance</option>
-                            <option value="College of Physical Education">College of Physical Education</option>
-                            <option value="Office of the Vice President for Research and Extension">Office of the Vice President for Research and Extension</option>
-                        </select>
+                        <input type="text" name="college" id="createCollege" readonly required value="College of Computer Studies and Technology" style="background: #f8fafc; color: #334155; cursor: default;">
                     </label>
 
                 </div>
@@ -586,38 +575,12 @@
         ];
 
         function filterCollegeOptionsForUser(u) {
-            const colSelect = document.getElementById('createCollege');
-            if (!colSelect) return;
+            const colEl = document.getElementById('createCollege');
+            if (!colEl) return;
             const userDeptCode = normalizeDepartmentCode((u && (u.department || u.college)) || '');
-            
-            colSelect.innerHTML = '';
-            if (userDeptCode) {
-                // If user belongs to a department (e.g. CCST faculty), show ONLY their department!
-                const matched = ALL_COLLEGES_MAP.filter(c => c.code === userDeptCode);
-                if (matched.length > 0) {
-                    matched.forEach(c => {
-                        const opt = document.createElement('option');
-                        opt.value = c.value;
-                        opt.textContent = c.value;
-                        opt.selected = true;
-                        colSelect.appendChild(opt);
-                    });
-                } else {
-                    const opt = document.createElement('option');
-                    opt.value = u.department || u.college;
-                    opt.textContent = u.department || u.college;
-                    opt.selected = true;
-                    colSelect.appendChild(opt);
-                }
-            } else {
-                // If user has no specific department (e.g. general admin), show all
-                ALL_COLLEGES_MAP.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c.value;
-                    opt.textContent = c.value;
-                    colSelect.appendChild(opt);
-                });
-            }
+            const matched = userDeptCode ? ALL_COLLEGES_MAP.find(c => c.code === userDeptCode) : null;
+            const deptLabel = (matched && matched.value) || (u && (u.department || u.college)) || 'Office of the Vice President for Research and Extension';
+            colEl.value = deptLabel;
         }
 
         function openCreateProposalModal() {
