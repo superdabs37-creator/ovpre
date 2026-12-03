@@ -153,7 +153,7 @@
                                         <th>Assigned To</th>
                                         <th>Status</th>
                                         <th>Date</th>
-                                        <th>Details</th>
+                                        <th>Manage</th>
                                     </tr>
                                 </thead>
                                 <tbody id="researchSubmissionBody"></tbody>
@@ -408,7 +408,7 @@
         <div class="modal-backdrop" data-close-modal></div>
         <article class="modal-card record-manage-modal">
             <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2>Record Details</h2>
+            <h2>Manage Record</h2>
             <p id="manageDocTitle" style="font-weight: 700; color: #0f172a; margin: 0;"></p>
             <small id="manageDocMeta" style="color: #64748b; margin-top: -8px; display: block;"></small>
             <div class="record-modal-actions" style="margin-top: 10px;">
@@ -416,10 +416,36 @@
                 <a class="ghost-btn action-btn" id="manageDownloadBtn" download><i class="ri-download-line"></i><span>Download</span></a>
                 <button class="ghost-btn action-btn" type="button" id="manageTimelineBtn"><i class="ri-time-line"></i><span>Timeline</span></button>
                 <button class="ghost-btn action-btn" type="button" id="manageVersionsBtn"><i class="ri-git-branch-line"></i><span>Versions</span></button>
-                <a class="primary-btn action-btn" id="manageWorkflowLinkBtn" href="research.html" style="display: none;"><i class="ri-arrow-right-up-line"></i><span>Open in Research Management</span></a>
+                <button class="primary-btn action-btn" type="button" id="manageReviewBtn"><i class="ri-checkbox-circle-line"></i><span>Review</span></button>
                 <button class="action-btn btn-archive-natural" type="button" id="manageArchiveBtn"><i class="ri-download-2-line"></i><span>Archive</span></button>
             </div>
         </article>
+    </div>
+
+    <!-- 2. REVIEW RECORD MODAL -->
+    <div class="modal" id="reviewModal" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="modal-backdrop" data-close-modal></div>
+        <form class="modal-card" id="reviewDocForm" onsubmit="handleSaveReview(event)" style="max-width: 580px;">
+            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
+            <h2>Review Record</h2>
+            <input type="hidden" id="revDocId">
+            <p><strong id="revDocTitle"></strong></p>
+            <label class="field"><span>Status</span>
+                <select id="revStatus" required>
+                    <option value="Pending">Pending</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Declined">Declined</option>
+                </select>
+            </label>
+            <label class="field"><span>Approval / Rejection Remarks</span>
+                <textarea id="revRemarks" rows="4" placeholder="Enter remarks, conditions, or directives..."></textarea>
+            </label>
+            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px;">
+                <button type="button" class="modal-cancel-btn" data-close-modal>Cancel</button>
+                <button type="submit" class="primary-btn mini-btn"><i class="ri-save-line"></i> Save Review</button>
+            </div>
+        </form>
     </div>
 
     <!-- 3. REVIEW TIMELINE MODAL -->
@@ -849,7 +875,7 @@
                         <td data-sort-value="${OVPRE.h(doc.uploader)}">${OVPRE.h(doc.uploader || 'Administrator')}</td>
                         <td>
                             <button class="primary-btn action-btn" type="button" onclick="openManageDocModal('${String(doc.id).replace(/'/g, "\\'")}')">
-                                <i class="ri-eye-line"></i><span>Details</span>
+                                <i class="ri-more-2-fill"></i><span>Manage</span>
                             </button>
                         </td>
                     `;
@@ -908,23 +934,10 @@
                 openVersionsModal(doc.id);
             };
 
-            const wfBtn = document.getElementById('manageWorkflowLinkBtn');
-            if (wfBtn) {
-                const mem = window.__OVPRE_MEM_STORE__ || {};
-                const resMatch = Array.isArray(mem['ovpre_research_projects']) ? mem['ovpre_research_projects'].find(p => String('res-' + p.id) === String(doc.id) || (p.document_id && String(p.document_id) === String(doc.id)) || (p.title && doc.title && p.title.trim().toLowerCase() === doc.title.trim().toLowerCase())) : null;
-                const extMatch = !resMatch && Array.isArray(mem['ovpre_extension_projects']) ? mem['ovpre_extension_projects'].find(p => String('ext-' + p.id) === String(doc.id) || (p.document_id && String(p.document_id) === String(doc.id)) || (p.title && doc.title && p.title.trim().toLowerCase() === doc.title.trim().toLowerCase())) : null;
-                if (resMatch) {
-                    wfBtn.href = 'research.html?open_modal=1#proposal-' + encodeURIComponent(resMatch.id);
-                    wfBtn.innerHTML = '<i class="ri-flask-line"></i><span>Open in Research Management</span>';
-                    wfBtn.style.display = 'inline-flex';
-                } else if (extMatch) {
-                    wfBtn.href = 'extension.html?open_modal=1#project-' + encodeURIComponent(extMatch.id);
-                    wfBtn.innerHTML = '<i class="ri-community-line"></i><span>Open in Extension Management</span>';
-                    wfBtn.style.display = 'inline-flex';
-                } else {
-                    wfBtn.style.display = 'none';
-                }
-            }
+            document.getElementById('manageReviewBtn').onclick = () => {
+                OVPRE.closeModal('manageDocModal');
+                openReviewModal(doc.id);
+            };
 
             const archBtn = document.getElementById('manageArchiveBtn');
             if (doc.archived) {
@@ -1070,6 +1083,57 @@
             });
 
             OVPRE.openModal('versionsModal');
+        }
+
+        // --- REVIEW MODAL ---
+        function openReviewModal(docId) {
+            const all = getDocs();
+            const d = all.find(item => String(item.id) === String(docId));
+            if (!d) return;
+            document.getElementById('revDocId').value = d.id;
+            document.getElementById('revDocTitle').textContent = d.title;
+            document.getElementById('revStatus').value = d.status || 'Approved';
+            if (document.getElementById('revAssignee')) {
+                document.getElementById('revAssignee').value = d.assignee || 'Unassigned';
+            }
+            document.getElementById('revRemarks').value = d.status_remarks || '';
+            OVPRE.openModal('reviewModal');
+        }
+
+        function handleSaveReview(event) {
+            event.preventDefault();
+            const id = document.getElementById('revDocId').value;
+            const status = document.getElementById('revStatus').value;
+            const assigneeEl = document.getElementById('revAssignee');
+            const remarks = document.getElementById('revRemarks').value.trim();
+
+            const all = getDocs();
+            const doc = all.find(d => String(d.id) === String(id));
+            if (doc) {
+                doc.status = status;
+                if (assigneeEl) {
+                    doc.assignee = assigneeEl.value;
+                }
+                doc.status_remarks = remarks;
+                doc.timeline = doc.timeline || [];
+                doc.timeline.unshift({
+                    action: status,
+                    remarks: remarks || "Status changed to " + status,
+                    fullname: "Super Administrator",
+                    date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                });
+                saveDocs(all);
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(doc.id))) {
+                    OVPRE_SUPABASE.updateDocument(doc.id, {
+                        status: doc.status,
+                        status_remarks: remarks
+                    });
+                }
+            }
+
+            OVPRE.closeModal('reviewModal');
+            OVPRE.toast('Record review saved successfully!', 'success');
+            renderRecordsTable();
         }
 
         // --- ARCHIVE & RETRIEVE ---
@@ -1648,9 +1712,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203m"></script>
-    <script src="assets/js/app.js?v=20261203m"></script>
-    <script src="assets/js/static-bridge.js?v=20261203m"></script>
+    <script src="assets/js/supabase-client.js?v=20261203l"></script>
+    <script src="assets/js/app.js?v=20261203l"></script>
+    <script src="assets/js/static-bridge.js?v=20261203l"></script>
     <script src="assets/js/role-system.js"></script>
 </body>
 </html>
