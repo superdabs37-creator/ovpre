@@ -1970,6 +1970,131 @@
 
         let activityDonutChartInstance = null;
 
+        function renderOutsideDonutTooltip(context) {
+            const { chart, tooltip } = context;
+            const container = chart && chart.canvas && chart.canvas.parentNode;
+            if (!container) return;
+
+            let tooltipEl = container.querySelector('.ovpre-donut-ext-tooltip');
+            if (!tooltipEl) {
+                tooltipEl = document.createElement('div');
+                tooltipEl.className = 'ovpre-donut-ext-tooltip';
+                tooltipEl.style.cssText = [
+                    'position: absolute',
+                    'pointer-events: none',
+                    'z-index: 30',
+                    'background: rgba(15, 23, 42, 0.95)',
+                    'color: #ffffff',
+                    'border: 1px solid rgba(255, 255, 255, 0.14)',
+                    'border-radius: 9px',
+                    'padding: 9px 12px',
+                    'font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+                    'box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22)',
+                    'white-space: nowrap',
+                    'opacity: 0',
+                    'transition: opacity 0.12s ease, left 0.12s ease, top 0.12s ease'
+                ].join(';');
+                container.appendChild(tooltipEl);
+            }
+
+            if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints || !tooltip.dataPoints.length) {
+                tooltipEl.style.opacity = '0';
+                return;
+            }
+
+            const dp = tooltip.dataPoints[0];
+            const arc = dp.element;
+            const label = dp.label || '';
+            const rawVal = Number(dp.raw) || 0;
+            const dataArr = (dp.dataset && dp.dataset.data) ? dp.dataset.data : [];
+            const total = dataArr.reduce((acc, v) => acc + (Number(v) || 0), 0);
+            const pct = total > 0 ? ((rawVal / total) * 100).toFixed(1) : '0.0';
+            const bgColors = dp.dataset && dp.dataset.backgroundColor;
+            const dotColor = Array.isArray(bgColors) ? (bgColors[dp.dataIndex] || '#15803d') : (bgColors || '#15803d');
+
+            tooltipEl.innerHTML = '';
+            const titleEl = document.createElement('div');
+            titleEl.style.cssText = 'font-size: 12px; font-weight: 700; color: #ffffff; margin-bottom: 4px; line-height: 1.25;';
+            titleEl.textContent = label;
+
+            const bodyRow = document.createElement('div');
+            bodyRow.style.cssText = 'display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 500; color: #e2e8f0; line-height: 1.25;';
+
+            const dot = document.createElement('span');
+            dot.style.cssText = 'width: 9px; height: 9px; border-radius: 50%; background: ' + dotColor + '; border: 1.5px solid #ffffff; flex-shrink: 0;';
+
+            const txt = document.createElement('span');
+            txt.textContent = label + ': ' + rawVal + ' (' + pct + '%)';
+
+            bodyRow.appendChild(dot);
+            bodyRow.appendChild(txt);
+            tooltipEl.appendChild(titleEl);
+            tooltipEl.appendChild(bodyRow);
+
+            const tipW = tooltipEl.offsetWidth || 160;
+            const tipH = tooltipEl.offsetHeight || 50;
+            const cW = container.clientWidth || 360;
+            const cH = container.clientHeight || 205;
+
+            let left = cW / 2 - tipW / 2;
+            let top = 0;
+
+            if (arc && typeof arc.outerRadius === 'number') {
+                const cx = arc.x;
+                const cy = arc.y;
+                const rOut = arc.outerRadius;
+                const rIn = typeof arc.innerRadius === 'number' ? arc.innerRadius : rOut * 0.72;
+                const span = Math.abs((arc.endAngle || 0) - (arc.startAngle || 0));
+                const midAngle = span >= Math.PI * 1.98 ? -Math.PI / 4 : ((arc.startAngle + arc.endAngle) / 2);
+                const dx = Math.cos(midAngle);
+                const dy = Math.sin(midAngle);
+                const gap = 12;
+
+                const anchorX = cx + dx * (rOut + gap);
+                const anchorY = cy + dy * (rOut + gap);
+
+                if (dx > 0.35) {
+                    left = anchorX;
+                } else if (dx < -0.35) {
+                    left = anchorX - tipW;
+                } else {
+                    left = anchorX - tipW / 2;
+                }
+
+                if (dy > 0.35) {
+                    top = anchorY;
+                } else if (dy < -0.35) {
+                    top = anchorY - tipH;
+                } else {
+                    top = anchorY - tipH / 2;
+                }
+
+                const cardEl = container.closest('.acad-analytics-card, .act-analytics-container, .panel');
+                const containerRect = container.getBoundingClientRect();
+                const cardRect = cardEl ? cardEl.getBoundingClientRect() : containerRect;
+                const minLeft = cardRect.left - containerRect.left + 8;
+                const maxLeft = cardRect.right - containerRect.left - tipW - 8;
+
+                if (left < minLeft) left = minLeft;
+                if (left > maxLeft) left = maxLeft;
+
+                const overlapsInnerHoleHoriz = (left < cx + rIn + 4) && ((left + tipW) > cx - rIn - 4);
+                const overlapsInnerHoleVert = (top < cy + rIn + 4) && ((top + tipH) > cy - rIn - 4);
+                if (overlapsInnerHoleHoriz && overlapsInnerHoleVert) {
+                    top = dy >= 0 ? (cy + rOut + 8) : (cy - rOut - tipH - 8);
+                }
+
+                const minTop = -44;
+                const maxTop = cH + 12;
+                if (top < minTop) top = minTop;
+                if (top > maxTop) top = maxTop;
+            }
+
+            tooltipEl.style.left = Math.round(left) + 'px';
+            tooltipEl.style.top = Math.round(top) + 'px';
+            tooltipEl.style.opacity = '1';
+        }
+
         window.renderUpcomingActivitiesModule = renderUpcomingActivitiesModule;
         function renderUpcomingActivitiesModule() {
             const allActivities = loadDashboardActivities();
@@ -2266,14 +2391,8 @@
                                     }
                                 },
                                 tooltip: {
-                                    callbacks: {
-                                        label: function(ctx) {
-                                            const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-                                            const val = ctx.raw || 0;
-                                            const pct = total ? Math.round((val / total) * 100) : 0;
-                                            return ' ' + ctx.label + ': ' + val + ' (' + pct + '%)';
-                                        }
-                                    }
+                                    enabled: false,
+                                    external: renderOutsideDonutTooltip
                                 }
                             }
                         },
@@ -2994,26 +3113,8 @@
                             plugins: {
                                 legend: { display: false },
                                 tooltip: {
-                                    enabled: true,
-                                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                                    titleColor: '#ffffff',
-                                    titleFont: { family: "'Inter', sans-serif", size: 12, weight: '700' },
-                                    bodyColor: '#e2e8f0',
-                                    bodyFont: { family: "'Inter', sans-serif", size: 11.5, weight: '500' },
-                                    padding: 11,
-                                    cornerRadius: 9,
-                                    borderColor: 'rgba(255, 255, 255, 0.12)',
-                                    borderWidth: 1,
-                                    usePointStyle: true,
-                                    callbacks: {
-                                        label: (ctx) => {
-                                            const dataset = ctx.dataset;
-                                            const sum = dataset.data.reduce((a, b) => a + Number(b), 0);
-                                            const val = Number(ctx.raw) || 0;
-                                            const pct = sum > 0 ? ((val / sum) * 100).toFixed(1) : '0.0';
-                                            return `  ${ctx.label}: ${val} (${pct}%)`;
-                                        }
-                                    }
+                                    enabled: false,
+                                    external: renderOutsideDonutTooltip
                                 }
                             }
                         },
