@@ -254,7 +254,7 @@
                         </button>
                     </div>
                     <div class="activity-modal-primary" style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
-                        <button type="button" data-close-modal style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 0.84rem; font-weight: 600; color: #475569; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; transition: all 0.15s;">
+                        <button type="button" id="cancelActivityButton" data-close-modal style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 0.84rem; font-weight: 600; color: #475569; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; transition: all 0.15s;">
                             Cancel
                         </button>
                         <button type="button" id="approveActivityButton" onclick="handleApproveCurrentActivity()" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 0.84rem; font-weight: 600; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; cursor: pointer; transition: all 0.15s;">
@@ -279,6 +279,31 @@
     (function() {
         const STORAGE_KEY = 'ovpre_activities';
         let currentTab = 'scheduled';
+
+        function getActivityUserRole() {
+            try {
+                const u = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
+                const raw = String((u && u.role) || '').trim().toLowerCase();
+                if (!raw || raw.includes('super admin')) return 'Super Admin';
+                if (raw.includes('ovpre admin')) return 'OVPRE Admin';
+                if (raw.includes('research director')) return 'Research Director';
+                if (raw.includes('extension director')) return 'Extension Director';
+                if (raw.includes('research coordinator') || (raw.includes('riuh') && raw.includes('research'))) return 'Research Coordinator';
+                if (raw.includes('extension coordinator') || (raw.includes('riuh') && raw.includes('extension'))) return 'Extension Coordinator';
+                if (raw.includes('council')) return 'COUNCIL Research';
+                if (raw.includes('extensionist') || (raw.includes('faculty') && raw.includes('extension'))) return 'Faculty Extensionist';
+                if (raw.includes('researcher') || (raw.includes('faculty') && raw.includes('research'))) return 'Faculty Researcher';
+                return String((u && u.role) || 'Super Admin');
+            } catch (e) {
+                return 'Super Admin';
+            }
+        }
+        function canApproveActivities() {
+            return ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director'].includes(getActivityUserRole());
+        }
+        function canManageActivities() {
+            return ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director', 'Research Coordinator', 'Extension Coordinator'].includes(getActivityUserRole());
+        }
 
         function getInitialActivities() { return []; }
 
@@ -474,17 +499,52 @@
             }).join('');
         }
 
+        function applyActivityRoleUi() {
+            const allowManage = canManageActivities();
+            const allowApprove = canApproveActivities();
+            document.querySelectorAll('[data-create-activity]').forEach(function(btn) {
+                btn.style.display = allowManage ? '' : 'none';
+            });
+            const archTab = document.getElementById('tabArchivedBtn');
+            if (archTab) archTab.style.display = allowApprove ? '' : 'none';
+            if (!allowApprove && currentTab === 'archived') currentTab = 'scheduled';
+            const headerSpan = document.querySelector('.module-header span');
+            if (headerSpan) {
+                headerSpan.textContent = allowManage
+                    ? 'View activities by month, week, day, or list. Click an event to edit it, or drag it to reschedule.'
+                    : 'View approved institutional research and extension schedules by month, week, day, or list.';
+            }
+            document.querySelectorAll('#activitiesTable .table-checkbox-col').forEach(function(col) {
+                col.style.display = allowApprove ? '' : 'none';
+            });
+            if (window.activityCalendarInstance && typeof window.activityCalendarInstance.setOption === 'function') {
+                window.activityCalendarInstance.setOption('editable', allowManage);
+                window.activityCalendarInstance.setOption('selectable', allowManage);
+            }
+        }
+
         function renderActivitiesTable(activities) {
             const tbody = document.getElementById('activitiesTableBody');
             if (!tbody) return;
 
-            const isArchived = currentTab === 'archived';
+            const allowApprove = canApproveActivities();
+            const allowManage = canManageActivities();
+            applyActivityRoleUi();
+
+            const isArchived = allowApprove && currentTab === 'archived';
             const filtered = activities.filter(function(a) {
-                return isArchived ? !!a.archived_at : !a.archived_at;
+                if (isArchived) return !!a.archived_at;
+                if (a.archived_at) return false;
+                if (!allowApprove && a.approval_status && a.approval_status !== 'Approved') return false;
+                return true;
             });
             filtered.sort(function(a, b) { return b.date.localeCompare(a.date); });
 
-            const activeCount = activities.filter(function(a) { return !a.archived_at; }).length;
+            const activeCount = activities.filter(function(a) {
+                if (a.archived_at) return false;
+                if (!allowApprove && a.approval_status && a.approval_status !== 'Approved') return false;
+                return true;
+            }).length;
             const archivedCount = activities.filter(function(a) { return !!a.archived_at; }).length;
 
             const schedBadge = document.getElementById('scheduledCountBadge');
@@ -533,18 +593,26 @@
 
                 if (isArchived) {
                     actionButtons = '<div class="archive-record-actions">' +
-                        '<button class="ghost-btn action-btn" type="button" data-retrieve-activity="' + activity.id + '" title="Retrieve Activity"><i class="ri-arrow-go-back-line"></i><span>Retrieve</span></button>' +
+                        (allowApprove
+                            ? '<button class="ghost-btn action-btn" type="button" data-retrieve-activity="' + activity.id + '" title="Retrieve Activity"><i class="ri-arrow-go-back-line"></i><span>Retrieve</span></button>'
+                            : '<button class="ghost-btn action-btn" type="button" data-edit-activity="' + activity.id + '" title="View Activity Details"><i class="ri-eye-line"></i><span>Details</span></button>') +
                     '</div>';
                 } else {
                     const isPending = (activity.approval_status === 'Pending');
-                    actionButtons = '<div class="archive-record-actions">' +
-                        '<button class="ghost-btn action-btn" type="button" data-edit-activity="' + activity.id + '" title="Edit Activity"><i class="ri-edit-line"></i><span>Edit</span></button>' +
-                        (isPending ? '<button class="primary-btn action-btn" type="button" data-approve-activity="' + activity.id + '" title="Approve Activity"><i class="ri-check-line"></i><span>Approve</span></button>' : '') +
-                    '</div>';
+                    if (allowManage) {
+                        actionButtons = '<div class="archive-record-actions">' +
+                            '<button class="ghost-btn action-btn" type="button" data-edit-activity="' + activity.id + '" title="Edit Activity"><i class="ri-edit-line"></i><span>Edit</span></button>' +
+                            (allowApprove && isPending ? '<button class="primary-btn action-btn" type="button" data-approve-activity="' + activity.id + '" title="Approve Activity"><i class="ri-check-line"></i><span>Approve</span></button>' : '') +
+                        '</div>';
+                    } else {
+                        actionButtons = '<div class="archive-record-actions">' +
+                            '<button type="button" class="action-btn" data-edit-activity="' + activity.id + '" title="View Activity Details" style="height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-weight: 600; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);"><i class="ri-eye-line"></i><span>Details</span></button>' +
+                        '</div>';
+                    }
                 }
 
                 return '<tr id="activity-' + activity.id + '" data-id="' + activity.id + '">' +
-                    '<td class="table-checkbox-col">' +
+                    '<td class="table-checkbox-col" style="' + (allowApprove ? '' : 'display: none;') + '">' +
                         '<input form="bulk-activitiesTable" type="checkbox" name="ids[]" aria-label="Select activity ' + activity.id + '" value="' + activity.id + '" data-row-select="activitiesTable">' +
                     '</td>' +
                     '<td>' + formatTableDate(activity.date, activity.date_to) + timeFragment + '</td>' +
@@ -602,6 +670,10 @@
 
         window.handleActivityFormSubmit = function(e) {
             e.preventDefault();
+            if (!canManageActivities()) {
+                showNotice('error', 'Read-only access: Only authorized staff and administrators can modify calendar activities.');
+                return;
+            }
             const action = document.getElementById('activityAction').value;
             const idVal = document.getElementById('activityId').value;
             const activities = loadActivities();
@@ -683,6 +755,10 @@
         };
 
         window.handleArchiveCurrentActivity = function() {
+            if (!canApproveActivities()) {
+                showNotice('error', 'Access Denied: Only Admins or Directors can archive activities.');
+                return;
+            }
             if (!confirm('Archive this activity from the calendar?')) return;
             const idVal = document.getElementById('activityId').value;
             const activities = loadActivities();
@@ -700,6 +776,10 @@
         };
 
         window.handleRejectCurrentActivity = function() {
+            if (!canApproveActivities()) {
+                showNotice('error', 'Access Denied: Only Admins or Directors can reject activities.');
+                return;
+            }
             if (!confirm('Reject this activity and remove it from the shared calendar?')) return;
             const idVal = document.getElementById('activityId').value;
             const activities = loadActivities();
@@ -717,6 +797,10 @@
         };
 
         window.handleApproveCurrentActivity = function() {
+            if (!canApproveActivities()) {
+                showNotice('error', 'Access Denied: Only Admins or Directors can approve activities.');
+                return;
+            }
             const idVal = document.getElementById('activityId').value;
             const activities = loadActivities();
             const item = activities.find(function(a) { return String(a.id) === String(idVal); });
@@ -812,12 +896,16 @@
 
                     const approveBtn = e.target.closest('[data-approve-activity]');
                     if (approveBtn) {
+                        if (!canApproveActivities()) return;
                         const id = approveBtn.dataset.approveActivity;
                         const activities = loadActivities();
                         const item = activities.find(function(a) { return String(a.id) === String(id); });
                         if (item) {
                             item.approval_status = 'Approved';
                             saveActivities(activities);
+                            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(item.id))) {
+                                OVPRE_SUPABASE.updateActivity(item.id, { approval_status: 'Approved' });
+                            }
                             renderAll();
                             showNotice('success', 'Activity approved and added to the shared calendar.');
                         }
@@ -856,8 +944,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/supabase-client.js?v=20261203g"></script>
-    <script src="assets/js/app.js?v=20261203f"></script>
+    <script src="assets/js/app.js?v=20261203q"></script>
     <script src="assets/js/static-bridge.js?v=20261203g"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/role-system.js?v=20261203q"></script>
 </body>
 </html>

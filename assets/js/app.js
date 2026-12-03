@@ -1303,13 +1303,40 @@ function activityById(id) {
     return (window.activityEditorEvents || window.activityCalendarEvents || []).find((event) => String(event.id) === String(id));
 }
 
+function getAppActivityRole() {
+    try {
+        const u = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
+        const raw = String((u && u.role) || '').trim().toLowerCase();
+        if (!raw || raw.includes('super admin')) return 'Super Admin';
+        if (raw.includes('ovpre admin')) return 'OVPRE Admin';
+        if (raw.includes('research director')) return 'Research Director';
+        if (raw.includes('extension director')) return 'Extension Director';
+        if (raw.includes('research coordinator') || (raw.includes('riuh') && raw.includes('research'))) return 'Research Coordinator';
+        if (raw.includes('extension coordinator') || (raw.includes('riuh') && raw.includes('extension'))) return 'Extension Coordinator';
+        if (raw.includes('council')) return 'COUNCIL Research';
+        if (raw.includes('extensionist') || (raw.includes('faculty') && raw.includes('extension'))) return 'Faculty Extensionist';
+        if (raw.includes('researcher') || (raw.includes('faculty') && raw.includes('research'))) return 'Faculty Researcher';
+        return String((u && u.role) || 'Super Admin');
+    } catch (e) {
+        return 'Super Admin';
+    }
+}
+function appCanApproveActivities() {
+    return ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director'].includes(getAppActivityRole());
+}
+function appCanManageActivities() {
+    return ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director', 'Research Coordinator', 'Extension Coordinator'].includes(getAppActivityRole());
+}
+
 function openActivityEditor(eventData) {
     if (!activityModal || !activityForm || !eventData) return;
 
+    const allowApprove = appCanApproveActivities();
+    const allowManage = appCanManageActivities();
     const props = eventData.extendedProps || {};
     const approvalStatus = props.approvalStatus || 'Approved';
     document.getElementById('activityModalMode').textContent = props.type || 'Activity';
-    document.getElementById('activityModalTitle').textContent = 'Edit Activity';
+    document.getElementById('activityModalTitle').textContent = allowManage ? 'Edit Activity' : 'Activity Details';
     document.getElementById('activityAction').value = 'update';
     document.getElementById('activityId').value = eventData.id || '';
     document.getElementById('activityTitle').value = eventData.title || '';
@@ -1328,8 +1355,14 @@ function openActivityEditor(eventData) {
     if (endTimeEl) endTimeEl.value = props.endTime || '';
     document.getElementById('activityVenue').value = props.venue || '';
     document.getElementById('activityDescription').value = props.description || '';
+    ['activityTitle', 'activityType', 'activityDateFrom', 'activityDateTo', 'activityStartTime', 'activityEndTime', 'activityVenue', 'activityDescription'].forEach((fid) => {
+        const el = document.getElementById(fid);
+        if (el) el.disabled = !allowManage;
+    });
+    const cancelButton = document.getElementById('cancelActivityButton');
+    if (cancelButton) cancelButton.textContent = allowManage ? 'Cancel' : 'Close';
     document.getElementById('createActivityButton').style.display = 'none';
-    document.getElementById('saveActivityButton').style.display = 'inline-flex';
+    document.getElementById('saveActivityButton').style.display = allowManage ? 'inline-flex' : 'none';
     const approveButton = document.getElementById('approveActivityButton');
     const rejectButton = document.getElementById('rejectActivityButton');
     const archiveButton = document.getElementById('archiveActivityButton');
@@ -1359,7 +1392,7 @@ function openActivityEditor(eventData) {
     }
 
     if (approveButton) {
-        if (approvalStatus === 'Approved') {
+        if (!allowApprove || approvalStatus === 'Approved') {
             approveButton.style.display = 'none';
         } else {
             approveButton.style.display = 'inline-flex';
@@ -1368,10 +1401,10 @@ function openActivityEditor(eventData) {
         }
     }
     if (rejectButton) {
-        rejectButton.style.display = (approvalStatus === 'Rejected') ? 'none' : 'inline-flex';
+        rejectButton.style.display = (!allowApprove || approvalStatus === 'Rejected') ? 'none' : 'inline-flex';
     }
-    if (archiveButton) archiveButton.style.display = 'inline-flex';
-    if (deleteButton) deleteButton.style.display = 'inline-flex';
+    if (archiveButton) archiveButton.style.display = allowApprove ? 'inline-flex' : 'none';
+    if (deleteButton) deleteButton.style.display = allowApprove ? 'inline-flex' : 'none';
 
     activityModal.classList.add('open');
     activityModal.setAttribute('aria-hidden', 'false');
@@ -1380,6 +1413,13 @@ function openActivityEditor(eventData) {
 
 function openActivityCreator(dateStr) {
     if (!activityModal || !activityForm) return;
+    if (!appCanManageActivities()) return;
+    ['activityTitle', 'activityType', 'activityDateFrom', 'activityDateTo', 'activityStartTime', 'activityEndTime', 'activityVenue', 'activityDescription'].forEach((fid) => {
+        const el = document.getElementById(fid);
+        if (el) el.disabled = false;
+    });
+    const cancelButton = document.getElementById('cancelActivityButton');
+    if (cancelButton) cancelButton.textContent = 'Cancel';
 
     document.getElementById('activityModalMode').textContent = 'New Activity';
     document.getElementById('activityModalTitle').textContent = 'Add Activity';
@@ -1435,8 +1475,8 @@ if (activityCalendarEl && window.FullCalendar) {
     const calendar = new FullCalendar.Calendar(activityCalendarEl, {
         initialView: 'dayGridMonth',
         height: 'auto',
-        editable: true,
-        selectable: true,
+        editable: appCanManageActivities(),
+        selectable: appCanManageActivities(),
         dayMaxEvents: true,
         nowIndicator: true,
         events: window.activityCalendarEvents || [],

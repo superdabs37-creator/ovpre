@@ -390,6 +390,8 @@
             adaptSettingsPage(config, user);
         } else if (currentPath === 'admin-documents.html' || currentPath.includes('documents')) {
             adaptDocumentsPage(config, user);
+        } else if (currentPath === 'activities.html') {
+            if (typeof window.renderActivities === 'function') window.renderActivities();
         }
 
         if (document.getElementById('researchFolder') || document.getElementById('extensionFolder')) {
