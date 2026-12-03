@@ -519,20 +519,23 @@
         mapDocumentToLocal: function (d) {
             const deptId = d.department_id ? Number(d.department_id) : null;
             const college = (deptId && this._deptCodeById[deptId]) || 'CCST';
+            const deptFull = (deptId && this._deptNameById[deptId]) || college;
+            const pubUrl = d.filename ? this.getStoragePublicUrl(d.filename) : '';
+            const inferredCat = d.category || (String(d.filename || '').startsWith('research/') ? 'Research Paper' : (String(d.filename || '').startsWith('extension/') ? 'Extension Project' : 'Submitted File'));
             const dateStr = d.submission_date ? String(d.submission_date).slice(0, 10) : (d.created_at ? String(d.created_at).slice(0, 10) : '');
             return {
                 id: d.id,
-                title: d.title || '', category: d.category || 'Submitted File',
+                title: d.title || '', category: inferredCat, category_name: inferredCat,
                 description: d.description || '',
                 desc: d.description || '',
                 author: d.author || 'Faculty Researcher',
-                uploader: d.author || 'Faculty Researcher',
+                uploader: d.author || 'Faculty Researcher', assignee: 'RIUH/COORDINATOR', size: d.size || 'PDF / Document',
                 department_id: deptId,
                 college: college,
-                department: (deptId && this._deptNameById[deptId]) || college,
+                department: deptFull, department_name: deptFull,
                 filename: d.filename || d.original_filename || 'document.pdf',
                 original_filename: d.original_filename || d.filename || 'document.pdf',
-                document_url: d.filename ? this.getStoragePublicUrl(d.filename) : '',
+                document_url: pubUrl, file_url: pubUrl,
                 uploaded_by: d.uploaded_by || null,
                 submitted_by_id: d.uploaded_by || null,
                 status: d.status || 'Pending',
@@ -656,7 +659,7 @@
             try {
                 await sessionReadyPromise;
                 const u = user || getCurrentUser() || {};
-                const uid = u.id || null;
+                const uid = (await this.resolveNumericUserId(u)) || u.id || null;
                 const role = String(u.role || '').toLowerCase();
                 const isAdmin = role.includes('super admin') || role.includes('ovpre admin');
                 const isResearchReviewer = isAdmin || role.includes('research director') || role.includes('research coordinator') || role.includes('council research');
@@ -689,7 +692,7 @@
                 };
                 const isFacultyOutcome = function (st) {
                     const s = String(st || '').toLowerCase();
-                    return s.includes('revision') || s.includes('approved') || s.includes('rejected');
+                    return s.includes('pending') || s.includes('review') || s.includes('revision') || s.includes('approved') || s.includes('rejected') || s.includes('declined');
                 };
 
                 const items = [];

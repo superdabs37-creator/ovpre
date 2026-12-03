@@ -280,8 +280,8 @@
             const hasPage = function (name) {
                 return page === '/' + name || page.endsWith('/' + name) || page.includes(name + '.html');
             };
-            const isResearch = module === 'research' || hasPage('research') || hasPage('dashboard');
-            const isExtension = module === 'extension' || hasPage('extension') || hasPage('dashboard');
+            const isResearch = module === 'research' || hasPage('research') || hasPage('dashboard') || hasPage('admin-documents');
+            const isExtension = module === 'extension' || hasPage('extension') || hasPage('dashboard') || hasPage('admin-documents');
             const isAnnouncements = module === 'announcements' || hasPage('announcements') || hasPage('dashboard');
             const isActivities = module === 'activities' || hasPage('activities') || hasPage('dashboard');
             const isDocuments = module === 'documents' || hasPage('admin-documents') || hasPage('submitted-files') || hasPage('dashboard');
@@ -293,6 +293,7 @@
                     const mapped = projects.map(p => OVPRE_SUPABASE.mapResearchToLocal ? OVPRE_SUPABASE.mapResearchToLocal(p) : p);
                     OVPRE.store.set('ovpre_research_projects', mapped);
                     if (typeof window.renderTable === 'function') window.renderTable();
+                    if (typeof window.renderCompletedColleges === 'function') window.renderCompletedColleges();
                 }
             }
 
@@ -302,6 +303,7 @@
                     const mapped = exts.map(p => OVPRE_SUPABASE.mapExtensionToLocal ? OVPRE_SUPABASE.mapExtensionToLocal(p) : p);
                     OVPRE.store.set('ovpre_extension_projects', mapped);
                     if (typeof window.renderTable === 'function') window.renderTable();
+                    if (typeof window.renderCompletedColleges === 'function') window.renderCompletedColleges();
                 }
             }
 

@@ -1002,6 +1002,7 @@
 
             const currentUser = getCurrentUserObj();
             const submitRole = getCurrentUserRole();
+            if (!docId && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && typeof OVPRE_SUPABASE.createDocument === 'function') { try { const cd2 = await OVPRE_SUPABASE.createDocument({ title, description, author: coordinator, department: college, filename: 'extension/' + docFilename, original_filename: docFilename, status: 'Pending' }); if (cd2 && cd2.id) docId = cd2.id; } catch (e) {} }
             const isCoordSubmit = (submitRole === 'Extension Coordinator');
             const initialStage = isCoordSubmit ? 'Stage 2: Council Review' : 'Stage 1: Coordinator Screening';
             const initialStatus = isCoordSubmit ? 'Pending Council Review' : 'Pending Coordinator Review';
@@ -1741,9 +1742,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203c"></script>
+    <script src="assets/js/supabase-client.js?v=20261203d"></script>
     <script src="assets/js/app.js?v=20261111-nofile"></script>
-    <script src="assets/js/static-bridge.js?v=20261203c"></script>
+    <script src="assets/js/static-bridge.js?v=20261203d"></script>
     <script src="assets/js/role-system.js?v=20261111-nofile"></script>
 </body>
 </html>

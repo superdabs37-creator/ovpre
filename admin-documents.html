@@ -633,7 +633,7 @@
                 const raw = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_admin_documents'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_admin_documents']) : null);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length && parsed[0].category_name) return parsed;
+                    if (Array.isArray(parsed) && parsed.length) return parsed.map(d => ({ ...d, category_name: d.category_name || d.category || 'Submitted File', department_name: d.department_name || d.department || d.college || 'Institutional', original_filename: d.original_filename || d.filename || 'document.pdf', file_url: d.file_url || d.document_url || '' }));
                 }
             } catch (e) {}
             (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',initialDocuments);
@@ -813,7 +813,7 @@
 
             const dl = document.getElementById('manageDownloadBtn');
             dl.setAttribute('download', doc.original_filename);
-            dl.setAttribute('href', 'data:application/pdf;charset=utf-8,' + encodeURIComponent('OVPRE Document: ' + doc.title));
+            dl.setAttribute('href', doc.file_url || doc.document_url || ('data:application/pdf;charset=utf-8,' + encodeURIComponent('OVPRE Document: ' + doc.title)));
 
             document.getElementById('managePreviewBtn').onclick = () => {
                 OVPRE.closeModal('manageDocModal');
@@ -1178,7 +1178,7 @@
                 OVPRE.toast(selected.length + ' item(s) processed.', 'success');
             }
         }
-        window.renderDocuments = renderRecordsTable;
+        window.renderDocuments = function () { renderRecordsTable(); if (typeof renderCompletedColleges === 'function') renderCompletedColleges(); };
 
         function handleRestoreAnnouncement(id) {
             OVPRE.toast('Announcement successfully restored to published announcements!', 'success');
@@ -1608,9 +1608,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203c"></script>
+    <script src="assets/js/supabase-client.js?v=20261203d"></script>
     <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js?v=20261203c"></script>
+    <script src="assets/js/static-bridge.js?v=20261203d"></script>
     <script src="assets/js/role-system.js"></script>
 </body>
 </html>
