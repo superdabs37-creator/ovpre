@@ -119,7 +119,7 @@
                     <div id="mySubmissionsAlertBanner" class="my-submissions-alert-banner" style="display: none; margin-top: 12px; margin-bottom: 0;">
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
                             <i class="ri-user-star-fill" style="color: #2563eb; font-size: 1.15rem;"></i>
-                            <span>Your <strong id="myProposalsBannerCount">3</strong> submissions have been routed to the <strong>CCST Research Coordinator</strong>.</span>
+                            <span>Your <strong id="myProposalsBannerCount">3</strong> submissions have been routed to the <strong>CCST RIUH/COORDINATOR</strong>.</span>
                         </div>
                         <button type="button" class="alert-btn-clear" onclick="setResearchScope('all')">
                             <i class="ri-eye-line"></i><span>View All Proposals</span>
@@ -230,7 +230,7 @@
                 </div>
                 <label class="field"><span>Abstract</span><textarea rows="5" name="abstract" id="createAbstract" required placeholder="State research problem, objectives, methodology, and expected institutional outcomes..."></textarea></label>
                 <label class="field"><span>Research Document (PDF, DOC, DOCX up to 15 MB)</span><input type="file" id="createFile" accept=".pdf,.doc,.docx,.zip"></label>
-                <button class="primary-btn post-btn" type="submit"><i class="ri-send-plane-line"></i> Submit to Research Coordinator</button>
+                <button class="primary-btn post-btn" type="submit"><i class="ri-send-plane-line"></i> Submit to RIUH/COORDINATOR</button>
             </form>
         </article>
     </div>
@@ -761,7 +761,7 @@
                     banner.innerHTML = `
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
                             <i class="ri-user-star-fill" style="color: #2563eb; font-size: 1.15rem;"></i>
-                            <span>Your <strong>${currentTab === 'active' ? myActiveList.length : myArchivedList.length}</strong> ${(currentTab === 'active' ? myActiveList.length : myArchivedList.length) === 1 ? 'submission has' : 'submissions have'} been routed to the <strong>${userDeptCode || 'CCST'} Research Coordinator</strong>.</span>
+                            <span>Your <strong>${currentTab === 'active' ? myActiveList.length : myArchivedList.length}</strong> ${(currentTab === 'active' ? myActiveList.length : myArchivedList.length) === 1 ? 'submission has' : 'submissions have'} been routed to the <strong>${userDeptCode || 'CCST'} RIUH/COORDINATOR</strong>.</span>
                         </div>
                     `;
                 }
@@ -1057,7 +1057,7 @@
                 initResearchersRepeater();
             }
             const routedDept = normalizeDepartmentCode(college || currentUser.department || 'CCST') || 'College';
-            const routedTarget = isCoordSubmit ? (routedDept + ' COUNCIL Research') : (routedDept + ' Research Coordinator');
+            const routedTarget = isCoordSubmit ? (routedDept + ' COUNCIL Research') : (routedDept + ' RIUH/COORDINATOR');
             OVPRE.toast('Research proposal submitted successfully! Routed to ' + routedTarget + '.', 'success');
             renderTable();
         }
@@ -1176,7 +1176,7 @@
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
             if (userRole !== 'Research Coordinator') {
-                OVPRE.toast('Access Denied: Only College Research Coordinators can screen proposals.', 'error');
+                OVPRE.toast('Access Denied: Only College RIUH/COORDINATORs can screen proposals.', 'error');
                 return;
             }
 
@@ -1186,7 +1186,7 @@
 
             if (!isSameDepartment(p, currentUser)) {
                 const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
-                OVPRE.toast('Access Denied: Only the assigned ' + propDept + ' Research Coordinator can screen or approve this proposal.', 'error');
+                OVPRE.toast('Access Denied: Only the assigned ' + propDept + ' RIUH/COORDINATOR can screen or approve this proposal.', 'error');
                 return;
             }
 
@@ -1202,7 +1202,7 @@
                     heading.innerHTML = `<i class="ri-arrow-go-back-line"></i> Return Proposal for Revision (${coordDept || 'College'} Coordinator)`;
                 } else {
                     heading.style.color = '#15803d';
-                    heading.innerHTML = `<i class="ri-check-double-line"></i> ${coordDept || 'College'} Research Coordinator Screening`;
+                    heading.innerHTML = `<i class="ri-check-double-line"></i> ${coordDept || 'College'} RIUH/COORDINATOR Screening`;
                 }
             }
             OVPRE.openModal('coordModal');
@@ -1213,7 +1213,7 @@
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
             if (userRole !== 'Research Coordinator') {
-                OVPRE.toast('Access Denied: Only College Research Coordinators can screen proposals.', 'error');
+                OVPRE.toast('Access Denied: Only College RIUH/COORDINATORs can screen proposals.', 'error');
                 return;
             }
 
@@ -1228,7 +1228,7 @@
 
             if (!isSameDepartment(p, currentUser)) {
                 const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
-                OVPRE.toast('Access Denied: Only the assigned ' + propDept + ' Research Coordinator can screen or approve this proposal.', 'error');
+                OVPRE.toast('Access Denied: Only the assigned ' + propDept + ' RIUH/COORDINATOR can screen or approve this proposal.', 'error');
                 return;
             }
 

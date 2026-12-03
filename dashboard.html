@@ -1054,7 +1054,7 @@
                 }
                 if (resTitle) resTitle.textContent = 'My Research Proposals';
                 if (resCount) resCount.innerHTML = `${myRes.length} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">submitted</span>`;
-                if (resSub) resSub.textContent = `Routed to ${userDeptCode || 'College'} Research Coordinator`;
+                if (resSub) resSub.textContent = `Routed to ${userDeptCode || 'College'} RIUH/COORDINATOR`;
                 if (resMyPill) resMyPill.style.display = 'none';
             } else if (isResearchCoordinator && userDeptCode) {
                 const { deptRes } = getDashboardDeptSubmissions(userDeptCode);
