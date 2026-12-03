@@ -1140,11 +1140,13 @@
                     seenKeys.add(key);
                     events.push({
                         id: evt.id || key,
+                        userId: (evt.userId !== undefined && evt.userId !== null) ? evt.userId : null,
                         userName: evt.userName || 'System User',
                         userRole: evt.userRole || 'Institutional Account',
                         action: evt.action || 'System action recorded',
                         category: evt.category || 'Admin',
                         ipAddress: evt.ipAddress || 'Web Portal',
+                        link: evt.link || '',
                         timestamp: evt.timestamp || new Date().toISOString()
                     });
                 };
@@ -1163,6 +1165,7 @@
                         const uObj = (log.user && typeof log.user === 'object') ? log.user : (log.user_id ? userMap[String(log.user_id)] : null);
                         pushEvent({
                             id: 'audit-' + log.id,
+                            userId: (log.user_id !== undefined && log.user_id !== null) ? log.user_id : (uObj && uObj.id ? uObj.id : null),
                             userName: (uObj && (uObj.fullname || uObj.username)) || (log.user_id ? 'User #' + log.user_id : 'System Administrator'),
                             userRole: (uObj && uObj.role) || 'Audit Trail',
                             action: log.action,
@@ -1178,6 +1181,7 @@
                         const uObj = lh.user_id ? userMap[String(lh.user_id)] : null;
                         pushEvent({
                             id: 'login-' + lh.id,
+                            userId: lh.user_id || (uObj && uObj.id) || null,
                             userName: (uObj && (uObj.fullname || uObj.username)) || lh.username || 'Portal User',
                             userRole: (uObj && uObj.role) || 'Session Auth',
                             action: 'Session login (' + (lh.status || 'Success') + ')',
@@ -1195,10 +1199,12 @@
                         const isRes = String(rv.entity_type || '').toLowerCase().includes('research');
                         pushEvent({
                             id: 'rev-' + rv.id,
+                            userId: rv.user_id || (uObj && uObj.id) || null,
                             userName: (uObj && (uObj.fullname || uObj.username)) || 'Reviewer',
                             userRole: (uObj && uObj.role) || 'Evaluation Committee',
                             action: (rv.action || 'Reviewed') + (rv.remarks ? ' - ' + String(rv.remarks).slice(0, 80) : ''),
                             category: isExt ? 'Extension' : (isRes ? 'Research' : 'Admin'),
+                            link: isExt ? 'extension.html' : (isRes ? 'research.html' : ''),
                             ipAddress: 'Web Portal',
                             timestamp: rv.created_at
                         });
@@ -1211,10 +1217,12 @@
                         const deptCode = (sub && sub.department_id && this._deptCodeById && this._deptCodeById[sub.department_id]) || '';
                         pushEvent({
                             id: 'res-sub-' + r.id,
+                            userId: r.submitted_by || (sub && sub.id) || null,
                             userName: (sub && sub.fullname) || r.researchers || 'Faculty Researcher',
                             userRole: 'Faculty Researcher' + (deptCode ? ' (' + deptCode + ')' : ''),
                             action: 'Submitted Research Proposal: ' + (r.title || 'Untitled Research'),
                             category: 'Research',
+                            link: 'research.html#proposal-' + r.id,
                             ipAddress: 'Cloud Sync',
                             timestamp: r.created_at
                         });
@@ -1225,6 +1233,7 @@
                                 userRole: 'Research Coordinator',
                                 action: 'Screened / Endorsed Research: ' + (r.title || ''),
                                 category: 'Research',
+                                link: 'research.html#proposal-' + r.id,
                                 ipAddress: 'Cloud Sync',
                                 timestamp: r.coordinator_reviewed_at
                             });
@@ -1236,6 +1245,7 @@
                                 userRole: 'COUNCIL Research',
                                 action: 'COUNCIL Research Endorsed: ' + (r.title || ''),
                                 category: 'Research',
+                                link: 'research.html#proposal-' + r.id,
                                 ipAddress: 'Cloud Sync',
                                 timestamp: r.council_reviewed_at
                             });
@@ -1247,6 +1257,7 @@
                                 userRole: 'Research Director',
                                 action: 'Director Evaluation (' + (r.status || 'Reviewed') + '): ' + (r.title || ''),
                                 category: 'Research',
+                                link: 'research.html#proposal-' + r.id,
                                 ipAddress: 'Cloud Sync',
                                 timestamp: r.director_reviewed_at
                             });
@@ -1258,6 +1269,7 @@
                                 userRole: 'Executive Approval',
                                 action: 'Executive Final Approval: ' + (r.title || ''),
                                 category: 'Research',
+                                link: 'research.html#proposal-' + r.id,
                                 ipAddress: 'Cloud Sync',
                                 timestamp: r.executive_approved_at
                             });
@@ -1272,10 +1284,12 @@
                         const title = e.project_title || e.title || 'Untitled Extension Project';
                         pushEvent({
                             id: 'ext-sub-' + e.id,
+                            userId: e.submitted_by || (sub && sub.id) || null,
                             userName: (sub && sub.fullname) || e.coordinator || 'Faculty Extensionist',
                             userRole: 'Faculty Extensionist' + (deptCode ? ' (' + deptCode + ')' : ''),
                             action: 'Submitted Extension Project: ' + title,
                             category: 'Extension',
+                            link: 'extension.html#project-' + e.id,
                             ipAddress: 'Cloud Sync',
                             timestamp: e.created_at
                         });
@@ -1286,6 +1300,7 @@
                                 userRole: 'Extension Coordinator',
                                 action: 'Screened / Endorsed Extension: ' + title,
                                 category: 'Extension',
+                                link: 'extension.html#project-' + e.id,
                                 ipAddress: 'Cloud Sync',
                                 timestamp: e.coordinator_reviewed_at
                             });
@@ -1297,6 +1312,7 @@
                                 userRole: 'Extension Director',
                                 action: 'Director Evaluation (' + (e.status || 'Reviewed') + '): ' + title,
                                 category: 'Extension',
+                                link: 'extension.html#project-' + e.id,
                                 ipAddress: 'Cloud Sync',
                                 timestamp: e.director_reviewed_at
                             });
@@ -1308,6 +1324,7 @@
                                 userRole: 'Executive Approval',
                                 action: 'Executive Final Approval: ' + title,
                                 category: 'Extension',
+                                link: 'extension.html#project-' + e.id,
                                 ipAddress: 'Cloud Sync',
                                 timestamp: e.executive_approved_at
                             });
@@ -1322,10 +1339,12 @@
                         const docCat = catId === 1 ? 'Research' : (catId === 3 ? 'Extension' : 'Admin');
                         pushEvent({
                             id: 'doc-' + d.id,
+                            userId: d.uploaded_by || (uObj && uObj.id) || null,
                             userName: (uObj && uObj.fullname) || d.author || 'Repository User',
                             userRole: (uObj && uObj.role) || 'Document Uploader',
                             action: 'Filed Document Record (' + (d.status || 'Pending') + '): ' + (d.title || d.original_filename || 'Record'),
                             category: docCat,
+                            link: 'admin-documents.html',
                             ipAddress: 'Cloud Sync',
                             timestamp: d.updated_at || d.created_at || d.submission_date
                         });
@@ -1337,10 +1356,12 @@
                         const uObj = a.posted_by ? userMap[String(a.posted_by)] : null;
                         pushEvent({
                             id: 'ann-' + a.id,
+                            userId: a.posted_by || (uObj && uObj.id) || null,
                             userName: (uObj && uObj.fullname) || 'OVPRE Administration',
                             userRole: (uObj && uObj.role) || 'Announcements',
                             action: 'Published Announcement: ' + (a.title || 'Notice'),
                             category: 'Admin',
+                            link: 'announcements.html',
                             ipAddress: 'Cloud Sync',
                             timestamp: a.updated_at || a.created_at
                         });
@@ -1352,10 +1373,12 @@
                         const uObj = act.created_by ? userMap[String(act.created_by)] : null;
                         pushEvent({
                             id: 'act-' + act.id,
+                            userId: act.created_by || (uObj && uObj.id) || null,
                             userName: (uObj && uObj.fullname) || 'Calendar Coordinator',
                             userRole: (uObj && uObj.role) || 'Calendar of Activities',
                             action: 'Activity (' + (act.approval_status || 'Approved') + '): ' + (act.title || 'Event'),
                             category: 'Admin',
+                            link: 'activities.html',
                             ipAddress: 'Cloud Sync',
                             timestamp: act.updated_at || act.created_at || act.date
                         });
@@ -1371,6 +1394,52 @@
                 return events.slice(0, limit || 150);
             } catch (err) {
                 console.warn('[OVPRE Supabase] fetchSystemActivityEvents failed:', err.message);
+                return [];
+            }
+        },
+
+        fetchMyRecentActivity: async function (userObj, limit) {
+            if (!client) return [];
+            try {
+                const u = userObj || getCurrentUser();
+                const numId = await this.resolveNumericUserId(u);
+                const myName = String((u && u.fullname) || '').trim().toLowerCase();
+                const myUsername = String((u && u.username) || '').trim().toLowerCase();
+                const myRole = String((u && u.role) || '').trim();
+                const isResearchOnly = (myRole === 'Research Director' || myRole === 'Research Coordinator' || myRole === 'COUNCIL Research' || myRole === 'Faculty Researcher' || myRole === 'Researcher');
+                const isExtensionOnly = (myRole === 'Extension Director' || myRole === 'Extension Coordinator' || myRole === 'Faculty Extensionist' || myRole === 'Extensionist');
+                const isFaculty = (myRole === 'Faculty Researcher' || myRole === 'Researcher' || myRole === 'Faculty Extensionist' || myRole === 'Extensionist');
+                const genericLabels = new Set([
+                    'system user', 'system administrator', 'super administrator', 'portal user',
+                    'reviewer', 'faculty researcher', 'faculty extensionist', 'research director',
+                    'extension director', 'council research', 'repository user', 'ovpre administration',
+                    'calendar coordinator', 'research coordinator', 'extension coordinator'
+                ]);
+
+                const allEvents = await this.fetchSystemActivityEvents(220);
+                const mine = (allEvents || []).filter(evt => {
+                    if (!evt) return false;
+                    if (isResearchOnly && evt.category === 'Extension') return false;
+                    if (isExtensionOnly && evt.category === 'Research') return false;
+
+                    if (numId != null && evt.userId != null && String(evt.userId) === String(numId)) {
+                        return true;
+                    }
+                    const evtName = String(evt.userName || '').trim().toLowerCase();
+                    if (!evtName || genericLabels.has(evtName)) return false;
+                    if (myName && (evtName === myName || evtName.startsWith(myName + ' ('))) return true;
+                    if (myUsername && myUsername.length >= 3 && (evtName === myUsername || evtName.startsWith(myUsername + ' ('))) return true;
+                    return false;
+                }).map(evt => {
+                    if (isFaculty && evt.link && evt.link.includes('admin-documents.html')) {
+                        return Object.assign({}, evt, { link: '' });
+                    }
+                    return evt;
+                });
+
+                return mine.slice(0, limit || 40);
+            } catch (err) {
+                console.warn('[OVPRE Supabase] fetchMyRecentActivity failed:', err.message);
                 return [];
             }
         },
