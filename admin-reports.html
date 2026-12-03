@@ -312,13 +312,27 @@
                     </div>
                 </section>
 
-                <!-- Interactive Charts Row -->
-                <section class="no-print" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 22px;">
+                <!-- Empty State (shown when no records/files are uploaded yet) -->
+                <section id="analyticsEmptyState" class="no-print" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 36px 24px; margin-bottom: 22px; background: #ffffff; border-radius: 16px; border: 1.5px dashed #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.03);">
+                    <div style="width: 52px; height: 52px; border-radius: 14px; background: #f0fdf4; color: #15803d; display: inline-grid; place-items: center; font-size: 1.5rem; margin-bottom: 12px;">
+                        <i class="ri-bar-chart-2-line"></i>
+                    </div>
+                    <strong style="color: #0f172a; font-size: 1rem; margin-bottom: 4px;">No Analytics Data Yet</strong>
+                    <p style="margin: 0 0 14px; font-size: 0.86rem; color: #64748b; max-width: 460px;">
+                        Charts and analytics will automatically appear here in real time once you upload files or submit Research &amp; Extension records.
+                    </p>
+                    <a href="upload-document.html" style="padding: 8px 16px; border-radius: 8px; background: #15803d; color: #ffffff; text-decoration: none; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="ri-upload-cloud-line"></i> Upload Document
+                    </a>
+                </section>
+
+                <!-- Interactive Charts Row (hidden until real data exists) -->
+                <section id="analyticsChartsSection" class="no-print" style="display: none; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 22px;">
                     <!-- Line Chart -->
                     <div style="background: #ffffff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(0,0,0,0.04);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                             <strong style="color: #0f172a; font-size: 0.95rem;">Monthly Output Trajectory</strong>
-                            <span style="font-size: 0.75rem; font-weight: 700; color: #15803d; background: #dcfce7; padding: 3px 8px; border-radius: 999px;">FY 2026</span>
+                            <span id="trendYearBadge" style="font-size: 0.75rem; font-weight: 700; color: #15803d; background: #dcfce7; padding: 3px 8px; border-radius: 999px;">FY 2026</span>
                         </div>
                         <div style="position: relative; height: 230px;">
                             <canvas id="reportTrendChart"></canvas>
@@ -329,7 +343,7 @@
                     <div style="background: #ffffff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(0,0,0,0.04);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                             <strong style="color: #0f172a; font-size: 0.95rem;">Status &amp; Approval Pipeline</strong>
-                            <span style="font-size: 0.75rem; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 3px 8px; border-radius: 999px;">Distribution</span>
+                            <span id="realtimeSyncBadge" style="font-size: 0.75rem; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 3px 8px; border-radius: 999px;">Live Distribution</span>
                         </div>
                         <div style="position: relative; height: 230px;">
                             <canvas id="reportStatusChart"></canvas>
@@ -431,19 +445,50 @@
     <script>
         let reportTrendChartInstance = null;
         let reportStatusChartInstance = null;
+        let allReportRecords = [];
+        let realtimeChannel = null;
+        let realtimeDebounceTimer = null;
 
-        // Charts Initialization
+        function getTrendMonthBuckets(yearVal) {
+            const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const anchorYear = (yearVal && yearVal !== 'All' && Number(yearVal) !== currentYear)
+                ? Number(yearVal)
+                : currentYear;
+            const anchorMonth = (anchorYear === currentYear) ? now.getMonth() : 11;
+
+            const buckets = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(anchorYear, anchorMonth - i, 1);
+                buckets.push({
+                    ym: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+                    label: mNames[d.getMonth()]
+                });
+            }
+            return buckets;
+        }
+
+        function escapeHtml(str) {
+            if (window.OVPRE && typeof OVPRE.h === 'function') return OVPRE.h(str);
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        // Charts Initialization (no demo data; starts at 0 and stays hidden until real data exists)
         window.addEventListener('DOMContentLoaded', () => {
+            const initialBuckets = getTrendMonthBuckets(document.getElementById('filterYear')?.value || 'All');
             const ctxTrend = document.getElementById('reportTrendChart');
             if (ctxTrend) {
                 reportTrendChartInstance = new Chart(ctxTrend, {
                     type: 'line',
                     data: {
-                        labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+                        labels: initialBuckets.map(b => b.label),
                         datasets: [
                             {
                                 label: 'Research Proposals',
-                                data: [2, 3, 2, 4, 3, 5],
+                                data: initialBuckets.map(() => 0),
                                 borderColor: '#0284c7',
                                 backgroundColor: 'rgba(2, 132, 199, 0.1)',
                                 fill: true,
@@ -451,7 +496,7 @@
                             },
                             {
                                 label: 'Extension Projects',
-                                data: [1, 1, 2, 1, 2, 2],
+                                data: initialBuckets.map(() => 0),
                                 borderColor: '#0d9488',
                                 backgroundColor: 'rgba(13, 148, 136, 0.1)',
                                 fill: true,
@@ -475,7 +520,7 @@
                     data: {
                         labels: ['Approved / Completed', 'Under Review', 'Pending Screening'],
                         datasets: [{
-                            data: [5, 1, 1],
+                            data: [0, 0, 0],
                             backgroundColor: ['#15803d', '#0284c7', '#f59e0b'],
                             borderWidth: 2,
                             borderColor: '#ffffff'
@@ -491,24 +536,82 @@
             }
         });
 
+        function updateAnalyticsFromFiltered(filteredRecords, yearVal) {
+            const hasData = filteredRecords.length > 0;
+            const chartsSection = document.getElementById('analyticsChartsSection');
+            const emptyState = document.getElementById('analyticsEmptyState');
+
+            if (chartsSection) chartsSection.style.display = hasData ? 'grid' : 'none';
+            if (emptyState) emptyState.style.display = hasData ? 'none' : 'flex';
+
+            const resCount = filteredRecords.filter(x => x.track === 'Research').length;
+            const extCount = filteredRecords.filter(x => x.track === 'Extension').length;
+            const totalGrants = filteredRecords.reduce((sum, x) => sum + (Number(x.grant) || 0), 0);
+            const accCount = filteredRecords.filter(x => x.source === 'document' || x.status === 'Approved').length;
+
+            const elRes = document.getElementById('statResearch');
+            const elExt = document.getElementById('statExtension');
+            const elGrants = document.getElementById('statGrants');
+            const elAcc = document.getElementById('statAccomplishments');
+            if (elRes) elRes.textContent = resCount;
+            if (elExt) elExt.textContent = extCount;
+            if (elAcc) elAcc.textContent = accCount;
+            if (elGrants) {
+                const fmtTotal = '₱' + Math.round(totalGrants).toLocaleString('en-US');
+                elGrants.innerHTML = `<span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val">${fmtTotal}</span><span class="currency-mask">₱••••••</span></span>`;
+            }
+
+            const yearBadge = document.getElementById('trendYearBadge');
+            if (yearBadge) {
+                yearBadge.textContent = (!yearVal || yearVal === 'All') ? 'All Years' : ('FY ' + yearVal);
+            }
+
+            if (reportStatusChartInstance) {
+                const appCount = filteredRecords.filter(x => x.status === 'Approved').length;
+                const revCount = filteredRecords.filter(x => x.status === 'Under Review').length;
+                const penCount = filteredRecords.filter(x => x.status === 'Pending').length;
+                reportStatusChartInstance.data.datasets[0].data = [appCount, revCount, penCount];
+                reportStatusChartInstance.update();
+                if (hasData) reportStatusChartInstance.resize();
+            }
+
+            if (reportTrendChartInstance) {
+                const buckets = getTrendMonthBuckets(yearVal);
+                const rCounts = buckets.map(b => filteredRecords.filter(x => x.track === 'Research' && String(x.date || '').startsWith(b.ym)).length);
+                const eCounts = buckets.map(b => filteredRecords.filter(x => x.track === 'Extension' && String(x.date || '').startsWith(b.ym)).length);
+                reportTrendChartInstance.data.labels = buckets.map(b => b.label);
+                reportTrendChartInstance.data.datasets[0].data = rCounts;
+                reportTrendChartInstance.data.datasets[1].data = eCounts;
+                reportTrendChartInstance.update();
+                if (hasData) reportTrendChartInstance.resize();
+            }
+        }
+
         // Filter Functionality
         function applyFilters() {
+            const yrEl = document.getElementById('filterYear');
+            const yearVal = yrEl ? yrEl.value : 'All';
             const college = document.getElementById('filterCollege').value;
             const track = document.getElementById('filterTrack').value;
             const status = document.getElementById('filterStatus').value;
-            const rows = document.querySelectorAll('#reportBody tr');
+            const searchEl = document.getElementById('reportSearch');
+            const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+            const rows = document.querySelectorAll('#reportBody tr[data-track]');
             let count = 0;
 
             rows.forEach(r => {
+                const rYear = r.getAttribute('data-year') || '';
                 const rCollege = r.getAttribute('data-college');
                 const rTrack = r.getAttribute('data-track');
                 const rStatus = r.getAttribute('data-status');
 
+                const matchYear = (yearVal === 'All' || rYear === yearVal);
                 const matchCollege = (college === 'All' || rCollege === college);
                 const matchTrack = (track === 'All' || rTrack === track);
                 const matchStatus = (status === 'All' || rStatus === status);
+                const matchSearch = (!query || r.textContent.toLowerCase().includes(query));
 
-                if (matchCollege && matchTrack && matchStatus) {
+                if (matchYear && matchCollege && matchTrack && matchStatus && matchSearch) {
                     r.style.display = '';
                     count++;
                 } else {
@@ -517,22 +620,24 @@
             });
 
             document.getElementById('reportRowCount').textContent = `Showing ${count} Reports`;
+
+            const filteredRecords = allReportRecords.filter(item => {
+                const itemYear = String(item.date || '').slice(0, 4);
+                const matchYear = (yearVal === 'All' || itemYear === yearVal);
+                const matchCollege = (college === 'All' || item.college === college);
+                const matchTrack = (track === 'All' || item.track === track);
+                const matchStatus = (status === 'All' || item.status === status);
+                const searchBlob = `${item.title} ${item.code} ${item.track} ${item.college} ${item.lead} ${item.status}`.toLowerCase();
+                const matchSearch = (!query || searchBlob.includes(query));
+                return matchYear && matchCollege && matchTrack && matchStatus && matchSearch;
+            });
+
+            updateAnalyticsFromFiltered(filteredRecords, yearVal);
+            updatePrintSummaryMeta();
         }
 
         function filterReportTable() {
-            const q = document.getElementById('reportSearch').value.toLowerCase();
-            const rows = document.querySelectorAll('#reportBody tr');
-            let count = 0;
-            rows.forEach(r => {
-                const text = r.textContent.toLowerCase();
-                if (text.includes(q)) {
-                    r.style.display = '';
-                    count++;
-                } else {
-                    r.style.display = 'none';
-                }
-            });
-            document.getElementById('reportRowCount').textContent = `Showing ${count} Reports`;
+            applyFilters();
         }
 
         function exportToCSV() {
@@ -675,7 +780,11 @@
         }
 
         async function loadReportsFromSupabase() {
-            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) return;
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) {
+                allReportRecords = [];
+                applyFilters();
+                return;
+            }
             try {
                 const [rawRes, rawExt, rawDocs] = await Promise.all([
                     OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : Promise.resolve(null),
@@ -686,8 +795,6 @@
                 const resList = Array.isArray(rawRes) ? rawRes.map(r => OVPRE_SUPABASE.mapResearchToLocal(r)).filter(r => !r.archived) : [];
                 const extList = Array.isArray(rawExt) ? rawExt.map(e => OVPRE_SUPABASE.mapExtensionToLocal(e)).filter(e => !e.archived) : [];
                 const docsList = Array.isArray(rawDocs) ? rawDocs.map(d => OVPRE_SUPABASE.mapDocumentToLocal(d)).filter(d => !d.archived) : [];
-
-                if (!resList.length && !extList.length) return;
 
                 const normCol = (val) => {
                     const s = String(val || '').toUpperCase();
@@ -711,6 +818,12 @@
                     return 'Pending';
                 };
 
+                const inferDocTrack = (doc) => {
+                    const text = `${doc.title || ''} ${doc.description || ''} ${doc.original_filename || doc.filename || ''}`.toLowerCase();
+                    if (/extension|community|outreach|barangay/.test(text)) return 'Extension';
+                    return 'Research';
+                };
+
                 const combined = [];
                 resList.forEach(r => combined.push({
                     code: 'RES-' + String(r.id).padStart(4, '0'),
@@ -718,9 +831,10 @@
                     track: 'Research',
                     college: normCol(r.college),
                     lead: r.researchers || 'Faculty Researcher',
-                    date: r.created_at || '2026-01-01',
+                    date: r.created_at || new Date().toISOString().slice(0, 10),
                     status: normStatus(r.status),
-                    grant: Number(r.approved_budget || r.budget || 0)
+                    grant: Number(r.approved_budget || r.budget || 0),
+                    source: 'research'
                 }));
                 extList.forEach(e => combined.push({
                     code: 'EXT-' + String(e.id).padStart(4, '0'),
@@ -728,88 +842,118 @@
                     track: 'Extension',
                     college: normCol(e.college),
                     lead: e.coordinator || 'Faculty Extensionist',
-                    date: e.created_at || e.start_date || '2026-01-01',
+                    date: e.created_at || e.start_date || new Date().toISOString().slice(0, 10),
                     status: normStatus(e.status),
-                    grant: Number(e.approved_budget || e.budget || 0)
+                    grant: Number(e.approved_budget || e.budget || 0),
+                    source: 'extension'
+                }));
+                docsList.forEach(d => combined.push({
+                    code: 'DOC-' + String(d.id).padStart(4, '0'),
+                    title: d.title || d.original_filename || 'Uploaded Document',
+                    track: inferDocTrack(d),
+                    college: normCol(d.college || d.department),
+                    lead: d.author || 'Faculty Member',
+                    date: d.submission_date || d.created_at || new Date().toISOString().slice(0, 10),
+                    status: normStatus(d.status),
+                    grant: 0,
+                    source: 'document'
                 }));
 
+                combined.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+                allReportRecords = combined;
+
                 const tbody = document.getElementById('reportBody');
-                if (tbody && combined.length) {
-                    tbody.innerHTML = combined.map(item => {
-                        const trackStyle = item.track === 'Extension'
-                            ? 'background: #ccfbf1; color: #0f766e;'
-                            : 'background: #e0f2fe; color: #0284c7;';
-                        const stStyle = item.status === 'Approved'
-                            ? 'background: #dcfce7; color: #15803d;'
-                            : (item.status === 'Under Review' ? 'background: #e0f2fe; color: #0369a1;' : 'background: #fef3c7; color: #b45309;');
-                        const fmtDate = new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
-                        const fmtGrant = '₱' + item.grant.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                        return `
-                            <tr data-track="${item.track}" data-college="${item.college}" data-status="${item.status}">
-                                <td style="padding: 14px 12px;"><strong>${OVPRE.h(item.title)}</strong><br><small style="color:#64748b;">${item.code}</small></td>
-                                <td><span style="${trackStyle} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${item.track}</span></td>
-                                <td>${item.college}</td>
-                                <td>${OVPRE.h(item.lead)}</td>
-                                <td>${fmtDate}</td>
-                                <td><span style="${stStyle} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${item.status}</span></td>
-                                <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>${fmtGrant}</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                            </tr>
-                        `;
-                    }).join('');
-                }
-
-                // Update KPI stat cards
-                const totalGrants = combined.reduce((sum, x) => sum + x.grant, 0);
-                const elRes = document.getElementById('statResearch');
-                const elExt = document.getElementById('statExtension');
-                const elGrants = document.getElementById('statGrants');
-                const elAcc = document.getElementById('statAccomplishments');
-                if (elRes) elRes.textContent = resList.length;
-                if (elExt) elExt.textContent = extList.length;
-                if (elAcc) elAcc.textContent = docsList.length || combined.filter(x => x.status === 'Approved').length;
-                if (elGrants) {
-                    const fmtTotal = '₱' + Math.round(totalGrants).toLocaleString('en-US');
-                    elGrants.innerHTML = `<span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val">${fmtTotal}</span><span class="currency-mask">₱••••••</span></span>`;
-                }
-
-                // Update Status Donut chart
-                if (reportStatusChartInstance) {
-                    const appCount = combined.filter(x => x.status === 'Approved').length;
-                    const revCount = combined.filter(x => x.status === 'Under Review').length;
-                    const penCount = combined.filter(x => x.status === 'Pending').length;
-                    reportStatusChartInstance.data.datasets[0].data = [appCount, revCount, penCount];
-                    reportStatusChartInstance.update();
-                }
-
-                // Update Trend chart for last 6 months
-                if (reportTrendChartInstance) {
-                    const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                    const now = new Date();
-                    const labels = [], rCounts = [], eCounts = [];
-                    for (let i = 5; i >= 0; i--) {
-                        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-                        const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-                        labels.push(mNames[d.getMonth()]);
-                        rCounts.push(resList.filter(r => String(r.created_at || '').startsWith(ym)).length);
-                        eCounts.push(extList.filter(e => String(e.created_at || e.start_date || '').startsWith(ym)).length);
+                if (tbody) {
+                    if (!combined.length) {
+                        tbody.innerHTML = '<tr><td colspan="7" style="padding: 28px 16px; text-align: center; color: #64748b; font-size: 0.9rem;">No records found yet. Upload a document or submit a proposal to see real-time analytics.</td></tr>';
+                    } else {
+                        tbody.innerHTML = combined.map(item => {
+                            const trackStyle = item.track === 'Extension'
+                                ? 'background: #ccfbf1; color: #0f766e;'
+                                : 'background: #e0f2fe; color: #0284c7;';
+                            const stStyle = item.status === 'Approved'
+                                ? 'background: #dcfce7; color: #15803d;'
+                                : (item.status === 'Under Review' ? 'background: #e0f2fe; color: #0369a1;' : 'background: #fef3c7; color: #b45309;');
+                            const parsedDate = new Date(item.date);
+                            const fmtDate = isNaN(parsedDate.getTime())
+                                ? escapeHtml(item.date)
+                                : parsedDate.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                            const itemYear = String(item.date || '').slice(0, 4);
+                            const fmtGrant = '₱' + item.grant.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            return `
+                                <tr data-year="${itemYear}" data-track="${item.track}" data-college="${item.college}" data-status="${item.status}">
+                                    <td style="padding: 14px 12px;"><strong>${escapeHtml(item.title)}</strong><br><small style="color:#64748b;">${item.code}</small></td>
+                                    <td><span style="${trackStyle} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${item.track}</span></td>
+                                    <td>${item.college}</td>
+                                    <td>${escapeHtml(item.lead)}</td>
+                                    <td>${fmtDate}</td>
+                                    <td><span style="${stStyle} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${item.status}</span></td>
+                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>${fmtGrant}</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
+                                </tr>
+                            `;
+                        }).join('');
                     }
-                    reportTrendChartInstance.data.labels = labels;
-                    reportTrendChartInstance.data.datasets[0].data = rCounts;
-                    reportTrendChartInstance.data.datasets[1].data = eCounts;
-                    reportTrendChartInstance.update();
                 }
 
                 applyFilters();
-                updatePrintSummaryMeta();
+
+                const syncBadge = document.getElementById('realtimeSyncBadge');
+                if (syncBadge) {
+                    syncBadge.textContent = 'Live Sync';
+                    syncBadge.style.color = '#15803d';
+                    syncBadge.style.background = '#dcfce7';
+                }
             } catch (err) {
                 console.warn('[OVPRE Reports] Supabase sync notice:', err && err.message);
             }
         }
 
+        function scheduleRealtimeRefresh() {
+            if (realtimeDebounceTimer) clearTimeout(realtimeDebounceTimer);
+            realtimeDebounceTimer = setTimeout(() => {
+                loadReportsFromSupabase();
+            }, 300);
+        }
+
+        function setupRealtimeReportSync() {
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady() || !OVPRE_SUPABASE.client) return;
+            try {
+                if (realtimeChannel && typeof OVPRE_SUPABASE.client.removeChannel === 'function') {
+                    OVPRE_SUPABASE.client.removeChannel(realtimeChannel);
+                }
+                realtimeChannel = OVPRE_SUPABASE.client
+                    .channel('ovpre-admin-reports-live')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'research_projects' }, scheduleRealtimeRefresh)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'extension_projects' }, scheduleRealtimeRefresh)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'documents' }, scheduleRealtimeRefresh)
+                    .subscribe((status) => {
+                        const syncBadge = document.getElementById('realtimeSyncBadge');
+                        if (syncBadge && status === 'SUBSCRIBED') {
+                            syncBadge.textContent = 'Live Realtime';
+                            syncBadge.style.color = '#15803d';
+                            syncBadge.style.background = '#dcfce7';
+                        }
+                    });
+            } catch (err) {
+                console.warn('[OVPRE Reports] Realtime subscription notice:', err && err.message);
+            }
+        }
+
         window.addEventListener('beforeprint', updatePrintSummaryMeta);
+        window.addEventListener('focus', () => loadReportsFromSupabase());
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') loadReportsFromSupabase();
+        });
         document.addEventListener('DOMContentLoaded', () => {
             updatePrintSummaryMeta();
             loadReportsFromSupabase();
+            setupRealtimeReportSync();
+            // Fallback polling every 15s in case Supabase Realtime replication is disabled on a table
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    loadReportsFromSupabase();
+                }
+            }, 15000);
         });
 
     </script>
