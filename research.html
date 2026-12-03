@@ -1003,12 +1003,22 @@
 
             if (file && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
-                    const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'research'); if (uploadRes && uploadRes.path && typeof OVPRE_SUPABASE.createDocument === 'function') { const cd = await OVPRE_SUPABASE.createDocument({ title, description: abstract, author: researchers, department: college, filename: uploadRes.path, original_filename: file.name, status: 'Pending' }); if (cd && cd.id) docId = cd.id; }
-                    if (uploadRes && uploadRes.url) {
+                    const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'research');
+                    if (!uploadRes || !uploadRes.path) {
+                        OVPRE.toast('File upload failed: ' + (OVPRE_SUPABASE.lastError || 'Check storage permissions and try again.'), 'error');
+                        return;
+                    }
+                    if (typeof OVPRE_SUPABASE.createDocument === 'function') {
+                        const cd = await OVPRE_SUPABASE.createDocument({ title, category_id: 1, description: abstract, author: researchers, department: college, filename: uploadRes.path, original_filename: file.name, status: 'Pending' });
+                        if (cd && cd.id) docId = cd.id;
+                    }
+                    if (uploadRes.url) {
                         docUrl = uploadRes.url;
                     }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] File upload error:', e);
+                    OVPRE.toast('File upload error: ' + (e.message || 'Unable to upload file.'), 'error');
+                    return;
                 }
             }
 
@@ -1017,7 +1027,7 @@
 
             const currentUser = getCurrentUserObj();
             const submitRole = getCurrentUserRole();
-            if (!docId && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && typeof OVPRE_SUPABASE.createDocument === 'function') { try { const cd2 = await OVPRE_SUPABASE.createDocument({ title, description: abstract, author: researchers, department: college, filename: 'research/' + docFilename, original_filename: docFilename, status: 'Pending' }); if (cd2 && cd2.id) docId = cd2.id; } catch (e) {} }
+            if (!file && !docId && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && typeof OVPRE_SUPABASE.createDocument === 'function') { try { const cd2 = await OVPRE_SUPABASE.createDocument({ title, category_id: 1, description: abstract, author: researchers, department: college, filename: 'summary/' + docFilename, original_filename: docFilename, status: 'Pending' }); if (cd2 && cd2.id) docId = cd2.id; } catch (e) {} }
             const isCoordSubmit = (submitRole === 'Research Coordinator');
             const initialStage = isCoordSubmit ? 'Stage 2: Council Review' : 'Stage 1: Coordinator Screening';
             const initialStatus = isCoordSubmit ? 'Pending Council Review' : 'Pending Coordinator Review';
@@ -1128,12 +1138,22 @@
                 docFilename = file.name;
                 if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                     try {
-                        const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'research'); if (uploadRes && uploadRes.path && typeof OVPRE_SUPABASE.createDocument === 'function') { const cd = await OVPRE_SUPABASE.createDocument({ title, description: abstract, author: researchers, department: college, filename: uploadRes.path, original_filename: file.name, status: 'Pending' }); if (cd && cd.id) docId = cd.id; }
-                        if (uploadRes && uploadRes.url) {
+                        const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'research');
+                        if (!uploadRes || !uploadRes.path) {
+                            OVPRE.toast('File upload failed: ' + (OVPRE_SUPABASE.lastError || 'Check storage permissions and try again.'), 'error');
+                            return;
+                        }
+                        if (typeof OVPRE_SUPABASE.createDocument === 'function') {
+                            const cd = await OVPRE_SUPABASE.createDocument({ title, category_id: 1, description: abstract, author: researchers, department: college, filename: uploadRes.path, original_filename: file.name, status: 'Pending' });
+                            if (cd && cd.id) docId = cd.id;
+                        }
+                        if (uploadRes.url) {
                             docUrl = uploadRes.url;
                         }
                     } catch (e) {
                         console.warn('[OVPRE Supabase] File upload error:', e);
+                        OVPRE.toast('File upload error: ' + (e.message || 'Unable to upload file.'), 'error');
+                        return;
                     }
                 }
             }
@@ -1146,6 +1166,7 @@
             p.approved_budget = budget;
             p.abstract = abstract;
             p.document_filename = docFilename;
+            p.document_id = docId;
             p.document_url = docUrl;
             const resubmitRole = getCurrentUserRole();
             const isCoordResubmit = (resubmitRole === 'Research Coordinator');
@@ -1164,6 +1185,7 @@
                         researchers,
                         abstract,
                         funding_source: funding,
+                        document_id: docId || null,
                         status: nextStatus,
                         workflow_stage: nextStage,
                         status_remarks: 'Revised and resubmitted by proponent'
@@ -1542,7 +1564,7 @@
                             description: p.abstract || '',
                             author: p.researchers || 'Faculty Member',
                             department: p.college || '',
-                            filename: p.document_url || ('research/' + docNameSafe),
+                            filename: (p.document_url && !/^https?:/i.test(p.document_url) ? p.document_url : ('summary/' + docNameSafe)),
                             original_filename: docNameSafe,
                             status: 'Approved',
                             status_remarks: remarks
@@ -1625,8 +1647,24 @@
             const dl = document.getElementById('detailDownloadBtn');
             if (dl) {
                 const fname = p.document_filename || (p.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
+                const meta = { title: p.title, author: p.researchers || 'Faculty Researcher', department: p.college || '', category: 'Research Proposal', filename: fname, description: p.abstract || '' };
+                const safeDirect = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.getStoragePublicUrl === 'function')
+                    ? (OVPRE_SUPABASE.getStoragePublicUrl(p.document_url || fname) || '')
+                    : (p.document_url || '');
                 dl.setAttribute('download', fname);
-                dl.setAttribute('href', p.document_url || ('uploads/records/' + fname));
+                dl.setAttribute('href', safeDirect || '#');
+                dl.onclick = async function (ev) {
+                    ev.preventDefault();
+                    const res = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                        ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(p.document_url || ('uploads/records/' + fname), meta)
+                        : { url: p.document_url || ('uploads/records/' + fname) };
+                    const a = document.createElement('a');
+                    a.href = res.url;
+                    a.download = fname;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                };
             }
 
             const archBtn = document.getElementById('detailArchiveBtn');
@@ -1710,9 +1748,13 @@
         }
 
         // --- PREVIEW MODAL ---
-        function openDocPreview(title, filename, pdfUrl) {
-            const url = pdfUrl || ('uploads/records/' + filename);
-            const lowerTarget = String(filename || url || '').toLowerCase().split('?')[0];
+        async function openDocPreview(title, filename, pdfUrl, meta) {
+            const rawUrl = pdfUrl || ('uploads/records/' + filename);
+            const resolved = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(rawUrl, Object.assign({ title, filename, category: 'Research Proposal' }, meta || {}))
+                : { url: rawUrl, isFallback: false };
+            const url = resolved.url;
+            const lowerTarget = resolved.isFallback ? 'summary.pdf' : String(filename || url || '').toLowerCase().split('?')[0];
             const isOfficeDoc = /\.(docx?|xlsx?|pptx?)$/.test(lowerTarget);
             const isPdf = /\.pdf$/.test(lowerTarget);
             document.getElementById('previewModalTitle').innerHTML = isOfficeDoc ? '<i class="ri-file-word-2-line" style="color: #2563eb;"></i> <span>' + OVPRE.h(title) + '</span>' : '<i class="ri-file-pdf-2-line" style="color: #dc2626;"></i> <span>' + OVPRE.h(title) + '</span>';
@@ -1793,7 +1835,7 @@
             OVPRE.closeModal('detailsModal');
             const fname = p.document_filename || (p.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
             const url = p.document_url || ('uploads/records/' + fname);
-            openDocPreview(p.title, fname, url);
+            openDocPreview(p.title, fname, url, { author: p.researchers || 'Faculty Researcher', department: p.college || '', description: p.abstract || '' });
         }
 
         // --- INITIALIZATION ---
@@ -1816,7 +1858,7 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203o"></script>
+    <script src="assets/js/supabase-client.js?v=20261203p"></script>
     <script src="assets/js/app.js?v=20261203o"></script>
     <script src="assets/js/static-bridge.js?v=20261203o"></script>
     <script src="assets/js/role-system.js?v=20261111-nofile"></script>

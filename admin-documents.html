@@ -904,15 +904,20 @@
         }
 
         // --- PREVIEW MODAL ---
-        function openDocPreview(docId) {
+        async function openDocPreview(docId) {
             const all = getDocs();
             const d = all.find(item => String(item.id) === String(docId));
             if (!d) return;
             document.getElementById('prevDocTitle').innerHTML = '<i class="ri-file-pdf-2-line" style="color: #dc2626;"></i> <span>' + OVPRE.h(d.title) + '</span>';
-            const pdfUrl = d.file_url || ('uploads/records/' + d.original_filename);
+            const rawUrl = d.file_url || ('uploads/records/' + d.original_filename);
+            const meta = { title: d.title, author: d.author || 'Faculty Member', department: d.department_name || d.college || '', category: d.category_name || 'Official Record', filename: d.original_filename || 'document.pdf', description: d.description || '' };
+            const resolved = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(rawUrl, meta)
+                : { url: rawUrl, isFallback: false };
+            const pdfUrl = resolved.url;
             const iframe = document.getElementById('previewIframe');
-            const lowerTarget = String(d.original_filename || pdfUrl || '').toLowerCase().split('?')[0];
-            const isOfficeDoc = /\.(docx?|xlsx?|pptx?)$/.test(lowerTarget);
+            const lowerTarget = resolved.isFallback ? 'summary.pdf' : String(d.original_filename || pdfUrl || '').toLowerCase().split('?')[0];
+            const isOfficeDoc = !resolved.isFallback && /\.(docx?|xlsx?|pptx?)$/.test(lowerTarget);
             if (iframe) {
                 iframe.removeAttribute('srcdoc');
                 if (isOfficeDoc) {
@@ -1091,23 +1096,40 @@
         }
 
         // --- UPLOAD RECORD ---
-        function handleUploadDoc(event) {
+        async function handleUploadDoc(event) {
             event.preventDefault();
             const title = document.getElementById('upTitle').value.trim();
             const category_name = document.getElementById('upCategory').value;
             const author = document.getElementById('upAuthor').value.trim();
             const department_name = document.getElementById('upCollege').value;
+            const fileInput = document.getElementById('upFile');
+            const fileObj = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0] : null;
 
             const all = getDocs();
             const newId = (all.reduce((max, d) => Math.max(max, Number(d.id) || 0), 0)) + 1;
-            const original_filename = title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Record.pdf';
+            const original_filename = fileObj ? fileObj.name : (title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Record.pdf');
+            let storageFilename = 'summary/' + original_filename;
+            let fileUrl = '';
+
+            if (fileObj && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const uploadRes = await OVPRE_SUPABASE.uploadDocument(fileObj, 'records');
+                if (!uploadRes || !uploadRes.path) {
+                    OVPRE.toast('File upload failed: ' + (OVPRE_SUPABASE.lastError || 'Check storage permissions and try again.'), 'error');
+                    return;
+                }
+                storageFilename = uploadRes.path;
+                fileUrl = uploadRes.url || '';
+            }
 
             const newDoc = {
                 id: newId,
                 title,
                 category_name,
                 original_filename,
-                size: '2.5 MB',
+                filename: storageFilename,
+                file_url: fileUrl,
+                document_url: fileUrl,
+                size: fileObj ? Math.max(1, Math.round(fileObj.size / 1024)) + ' KB' : 'Repository Summary',
                 author,
                 department_name,
                 submission_date: new Date().toISOString().slice(0, 10),
@@ -1127,22 +1149,23 @@
             all.unshift(newDoc);
             saveDocs(all);
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                OVPRE_SUPABASE.createDocument({
+                const created = await OVPRE_SUPABASE.createDocument({
                     title,
                     author,
                     department: department_name,
                     original_filename,
-                    filename: original_filename,
+                    filename: storageFilename,
                     submission_date: newDoc.submission_date,
                     status: 'Under Review',
                     status_remarks: newDoc.status_remarks
-                }).then(created => {
-                    if (created && created.id) {
-                        newDoc.id = created.id;
-                        saveDocs(all);
-                        renderRecordsTable();
-                    }
                 });
+                if (created && created.id) {
+                    newDoc.id = created.id;
+                    saveDocs(all);
+                    renderRecordsTable();
+                } else if (OVPRE_SUPABASE.lastError) {
+                    OVPRE.toast('Cloud database save error: ' + OVPRE_SUPABASE.lastError, 'error');
+                }
             }
 
             OVPRE.closeModal('uploadModal');
@@ -1347,41 +1370,39 @@
             return new Blob([out], { type: 'application/pdf' });
         }
 
-        function downloadAcademicFile(fileUrl, fileName, title, author, dept, desc) {
-            const isRealPdfUrl = fileUrl && fileUrl !== '#' && !fileUrl.includes('.html') && (fileUrl.includes('.pdf') || fileUrl.includes('download-document.php'));
-            if (isRealPdfUrl) {
-                let dlUrl = fileUrl;
-                if (dlUrl.includes('download-document.php') && !dlUrl.includes('download=1')) {
-                    dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'download=1';
-                }
-                const a = document.createElement('a');
-                a.href = dlUrl;
-                a.download = fileName || 'Academic-Document.pdf';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                return;
+        async function downloadAcademicFile(fileUrl, fileName, title, author, dept, desc) {
+            const meta = { title, author, department: dept, filename: fileName, description: desc };
+            const resolved = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(fileUrl, meta)
+                : { url: '', isFallback: true };
+            let dlUrl = resolved.url;
+            if (!dlUrl) {
+                dlUrl = URL.createObjectURL(createDocumentPdfBlob(title, author, dept, desc));
+            } else if (dlUrl.includes('download-document.php') && !dlUrl.includes('download=1')) {
+                dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'download=1';
             }
-            const blob = createDocumentPdfBlob(title, author, dept, desc);
-            const blobUrl = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = blobUrl;
+            a.href = dlUrl;
             a.download = fileName || 'Academic-Document.pdf';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
         }
 
         function viewAcademicFile(fileUrl, title, author, dept, desc) {
-            const isRealPdfUrl = fileUrl && fileUrl !== '#' && !fileUrl.includes('.html') && (fileUrl.includes('.pdf') || fileUrl.includes('download-document.php'));
-            if (isRealPdfUrl) {
-                window.open(fileUrl, '_blank', 'noopener');
+            const meta = { title, author, department: dept, filename: title ? title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32) + '.pdf' : 'Academic-Document.pdf', description: desc };
+            const fallbackBlobUrl = () => URL.createObjectURL(createDocumentPdfBlob(title, author, dept, desc));
+            if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function') {
+                const win = window.open('about:blank', '_blank');
+                OVPRE_SUPABASE.resolveViewableDocumentUrl(fileUrl, meta).then(res => {
+                    const target = (res && res.url) ? res.url : fallbackBlobUrl();
+                    if (win && !win.closed) win.location.replace(target);
+                }).catch(() => {
+                    if (win && !win.closed) win.location.replace(fallbackBlobUrl());
+                });
                 return;
             }
-            const blob = createDocumentPdfBlob(title, author, dept, desc);
-            const blobUrl = URL.createObjectURL(blob);
-            window.open(blobUrl, '_blank', 'noopener');
+            window.open(fallbackBlobUrl(), '_blank', 'noopener');
         }
 
         function openQuickPreview(sub, personName, deptName) {
@@ -1608,7 +1629,7 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203n"></script>
+    <script src="assets/js/supabase-client.js?v=20261203p"></script>
     <script src="assets/js/app.js?v=20261203n"></script>
     <script src="assets/js/static-bridge.js?v=20261203n"></script>
     <script src="assets/js/role-system.js"></script>

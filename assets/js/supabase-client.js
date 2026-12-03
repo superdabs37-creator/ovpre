@@ -70,17 +70,226 @@
             return client !== null;
         },
 
+        // --- LOCAL REPOSITORY PDF RESOLUTION & SAFE STORAGE FALLBACK ---
+        _localRecordFiles: new Set([
+            'AI_Crop_Disease_Final_Paper.pdf', 'AI_Driven_Early_Crop_Dis_Doc.pdf', 'AI_Early_Blight_Detection_Study.pdf',
+            'AREC_Minutes_14th_Session.pdf', 'Barangay_San_Gabriel_Com_Doc.pdf', 'Campus_Safety_Protocol_2021.pdf',
+            'Clinical_Efficacy_of_Tel_Doc.pdf', 'Community_IoT_Flood_Earl_Doc.pdf', 'Digital_Financial_Litera_Doc.pdf',
+            'Digital_Literacy_Impact_Study.pdf', 'Extension_Partnership_Manual_v2.pdf', 'Heritage_Docent_Manual.pdf',
+            'Heritage_Tour_Guiding____Doc.pdf', 'Immunization_Hesitancy_Study.pdf', 'IoT_Flood_Sensor_Blueprints.pdf',
+            'IoT_Flood_Sensor_Proposal.pdf', 'MSME_Ecommerce_Resiliency.pdf', 'Macro_Financial_Contagio_Doc.pdf',
+            'Maternal_Nutrition_Recipes.pdf', 'MicroEnterprise_Ecommerce_Study.pdf', 'Micro_Enterprise_E_Comme_Doc.pdf',
+            'Minutes_OVPRE_Council_Jan2026.pdf', 'Modern_Organic_Backyard__Doc.pdf', 'OVPRE_Form_1A_Proposal.docx',
+            'OVPRE_Form_1A_Proposal.pdf', 'OVPRE_Research_Agenda_2024_2028.pdf', 'OVPRE_Research_Agenda_2026.pdf',
+            'Oplan_Kalusugan_Activity_Summary.pdf', 'Organic_Tilapia_Aquaculture_Guide.docx', 'Organic_Tilapia_Aquaculture_Guide.pdf',
+            'Pediatric_Immunization_H_Doc.pdf', 'Pediatric_Immunization_Proposal.pdf', 'Pediatric_Immunization_Study.pdf',
+            'Phytoremediation_Capacit_Doc.pdf', 'Rainwater_Harvesting_Schematic.pdf', 'Rainwater_Potability_Station.pdf',
+            'Rice_Husk_BioBricks.pdf', 'Rural_Bank_Contagion_Model.pdf', 'STEM_Robotics___Coding_B_Doc.pdf',
+            'STEM_Youth_Bootcamp_Plan.pdf', 'San_Gabriel_Health_Extension.pdf', 'San_Pablo_Folk_Legends.pdf',
+            'Screen_Fatigue_Educators.pdf', 'Smart_Urban_Backyard_Hyd_Doc.pdf', 'Solar_Powered_Automated__Doc.pdf',
+            'Solar_Rainwater_Harvesting_Proposal.pdf', 'Stroke_TeleRehab_Protocol.pdf', 'Tilapia_Aquaculture_Extension.docx',
+            'Tilapia_Aquaculture_Extension.pdf', 'Tour_Guide_Handbook_2025.pdf', 'Urban_Hydroponics_Manual.pdf',
+            'Vendor_Cloud_Bookkeeping_Module.pdf', 'Vendor_Financial_Literacy_MOA.pdf', 'Vetiver_Phytoremediation_Report.pdf',
+            'Water_Filtration_Terminal_Report.pdf', 'sample-1-a-benchmark-on-lightweight-cryptographi.pdf',
+            'sample-1-a-benchmark-on-lightweight-cryptographic.pdf', 'sample-1-ai-driven-crop-disease-detection-for-cal.pdf',
+            'sample-1-ai-driven-crop-disease-detection.pdf', 'sample-1-digital-literacy-and-cybersecurity-bootc.pdf',
+            'sample-2-community-water-filtration-system-instal.pdf', 'sample-2-solar-powered-automated-rainwater-harves.pdf',
+            'sample-2-thermal-performance-evaluation-of-bio-co.pdf', 'sample-3-oplan-kalusugan-barangay-maternal-and-n.pdf',
+            'sample-3-oplan-kalusugan-barangay-maternal-and-ne.pdf', 'sample-3-pediatric-immunization-hesitancy-dynamic.pdf',
+            'sample-3-terminal-accomplishment-report-oplan-ka.pdf', 'sample-3-terminal-accomplishment-report-oplan-kal.pdf',
+            'sample-4-limnological-assessment-and-biodiversity.pdf', 'sample-4-preservation-of-san-pablo-indigenous-fol.pdf',
+            'sample-5-micro-enterprise-e-commerce-adoption-and.pdf', 'sample-5-msme-financial-management-and-digital-bo.pdf',
+            'sample-6-community-grassroots-sports-clinic-and-y.pdf', 'sample-6-high-intensity-tactical-conditioning-pro.pdf',
+            'sample-7-adaptive-blended-learning-efficacy-in-se.pdf', 'sample-7-pedagogical-framework-for-multilingual-m.pdf',
+            'sample-8-agri-tourism-destination-competitiveness.pdf', 'sample-8-barangay-homestay-hospitality-and-sanita.pdf',
+            'sample-9-internal-audit-compliance-and-public-pro.pdf', 'sample-9-tax-literacy-barangay-financial-bookkee.pdf',
+            'sample-9-terminal-accomplishment-report-tax-lite.pdf', 'sample-9-terminal-accomplishment-report-tax-liter.pdf'
+        ]),
+        _seededDemoAliasMap: {
+            'ccst_research_proposal_stage1.pdf': 'sample-1-ai-driven-crop-disease-detection.pdf',
+            'coe_research_proposal_stage1.pdf': 'sample-2-solar-powered-automated-rainwater-harves.pdf',
+            'conahs_research_proposal_stage1.pdf': 'sample-3-pediatric-immunization-hesitancy-dynamic.pdf',
+            'cas_research_proposal_stage1.pdf': 'sample-4-preservation-of-san-pablo-indigenous-fol.pdf',
+            'cba_research_proposal_stage1.pdf': 'sample-5-micro-enterprise-e-commerce-adoption-and.pdf',
+            'chk_research_proposal_stage1.pdf': 'sample-6-high-intensity-tactical-conditioning-pro.pdf',
+            'cte_research_proposal_stage1.pdf': 'sample-7-adaptive-blended-learning-efficacy-in-se.pdf',
+            'cthm_research_proposal_stage1.pdf': 'sample-8-agri-tourism-destination-competitiveness.pdf',
+            'coa_research_proposal_stage1.pdf': 'sample-9-internal-audit-compliance-and-public-pro.pdf',
+            'ccst_coordinator_proposal_stage2.pdf': 'sample-1-a-benchmark-on-lightweight-cryptographic.pdf',
+            'coe_coordinator_proposal_stage2.pdf': 'sample-2-thermal-performance-evaluation-of-bio-co.pdf',
+            'conahs_coordinator_proposal_stage2.pdf': 'Pediatric_Immunization_Proposal.pdf',
+            'cas_coordinator_proposal_stage2.pdf': 'sample-4-limnological-assessment-and-biodiversity.pdf',
+            'cba_coordinator_proposal_stage2.pdf': 'MSME_Ecommerce_Resiliency.pdf',
+            'chk_coordinator_proposal_stage2.pdf': 'Campus_Safety_Protocol_2021.pdf',
+            'cte_coordinator_proposal_stage2.pdf': 'sample-7-pedagogical-framework-for-multilingual-m.pdf',
+            'cthm_coordinator_proposal_stage2.pdf': 'Heritage_Docent_Manual.pdf',
+            'coa_coordinator_proposal_stage2.pdf': 'Vendor_Financial_Literacy_MOA.pdf',
+            'ccst_council_endorsed_stage3.pdf': 'AI_Crop_Disease_Final_Paper.pdf',
+            'coe_council_endorsed_stage3.pdf': 'IoT_Flood_Sensor_Proposal.pdf',
+            'conahs_council_endorsed_stage3.pdf': 'Stroke_TeleRehab_Protocol.pdf',
+            'cas_council_endorsed_stage3.pdf': 'Vetiver_Phytoremediation_Report.pdf',
+            'cba_council_endorsed_stage3.pdf': 'Rural_Bank_Contagion_Model.pdf',
+            'chk_council_endorsed_stage3.pdf': 'OVPRE_Form_1A_Proposal.pdf',
+            'cte_council_endorsed_stage3.pdf': 'Screen_Fatigue_Educators.pdf',
+            'cthm_council_endorsed_stage3.pdf': 'Tour_Guide_Handbook_2025.pdf',
+            'coa_council_endorsed_stage3.pdf': 'Vendor_Cloud_Bookkeeping_Module.pdf',
+            'ccst_extension_proposal.pdf': 'sample-1-digital-literacy-and-cybersecurity-bootc.pdf',
+            'coe_extension_proposal.pdf': 'sample-2-community-water-filtration-system-instal.pdf',
+            'conahs_extension_proposal.pdf': 'sample-3-oplan-kalusugan-barangay-maternal-and-ne.pdf',
+            'cas_extension_proposal.pdf': 'San_Pablo_Folk_Legends.pdf',
+            'cba_extension_proposal.pdf': 'sample-5-msme-financial-management-and-digital-bo.pdf',
+            'chk_extension_proposal.pdf': 'sample-6-community-grassroots-sports-clinic-and-y.pdf',
+            'cte_extension_proposal.pdf': 'STEM_Youth_Bootcamp_Plan.pdf',
+            'cthm_extension_proposal.pdf': 'sample-8-barangay-homestay-hospitality-and-sanita.pdf',
+            'coa_extension_proposal.pdf': 'sample-9-tax-literacy-barangay-financial-bookkee.pdf'
+        },
+        _urlAvailabilityCache: new Map(),
+
+        resolveLocalRecordPath: function (rawPath) {
+            if (!rawPath) return '';
+            let clean = String(rawPath).trim();
+            const bucketMarker = '/storage/v1/object/public/' + SUPABASE_CONFIG.storageBucket + '/';
+            const markerIdx = clean.indexOf(bucketMarker);
+            if (markerIdx !== -1) {
+                clean = decodeURIComponent(clean.slice(markerIdx + bucketMarker.length).split('?')[0]);
+            }
+            if (/^(\/)?uploads\//i.test(clean)) {
+                const rel = clean.replace(/^\//, '');
+                if (rel.startsWith('uploads/records/')) {
+                    const base = rel.slice('uploads/records/'.length).split('?')[0];
+                    if (this._seededDemoAliasMap[base]) return 'uploads/records/' + this._seededDemoAliasMap[base];
+                }
+                return rel;
+            }
+            const baseName = clean.split('/').pop().split('?')[0];
+            if (this._localRecordFiles.has(baseName)) return 'uploads/records/' + baseName;
+            if (this._seededDemoAliasMap[baseName]) return 'uploads/records/' + this._seededDemoAliasMap[baseName];
+            return '';
+        },
+
         // --- MAP SUPABASE SCHEMAS TO LOCAL RECORD SCHEMAS ---
         getStoragePublicUrl: function (storagePath) {
             if (!storagePath) return '';
             const cleanPath = String(storagePath).trim();
+            const localPath = this.resolveLocalRecordPath(cleanPath);
+            if (localPath) return localPath;
             if (/^https?:\/\//i.test(cleanPath)) return cleanPath;
-            if (/^(\/)?uploads\//i.test(cleanPath)) return cleanPath.replace(/^\//, '');
+            if (/^summary\//i.test(cleanPath)) return '';
+            // Do not generate guaranteed-404 Supabase URLs for synthetic placeholder paths without timestamp upload prefix
+            const baseName = cleanPath.split('/').pop();
+            if (!/^\d{10,15}_/.test(baseName)) return '';
             if (!client) return '';
             try {
                 const { data } = client.storage.from(SUPABASE_CONFIG.storageBucket).getPublicUrl(cleanPath);
                 return (data && data.publicUrl) ? data.publicUrl : '';
             } catch (e) { return ''; }
+        },
+
+        createSummaryPdfBlob: function (meta) {
+            const m = meta || {};
+            const cleanTxt = (v) => String(v || '').replace(/[^\x20-\x7E]/g, ' ').replace(/[()\\]/g, '').trim();
+            const safeTitle = cleanTxt(m.title || 'OVPRE Official Academic Record');
+            const safeAuthor = cleanTxt(m.author || 'Faculty Proponent');
+            const safeDept = cleanTxt(m.department || m.college || 'Academic Department');
+            const safeCategory = cleanTxt(m.category || 'Official Document');
+            const safeFilename = cleanTxt(m.filename || 'document.pdf');
+            const safeDesc = cleanTxt(m.description || 'Registered digital record in the OVPRE I-Record Institutional Repository.').slice(0, 360);
+
+            const wrapLines = (str, width) => {
+                const words = str.split(/\s+/).filter(Boolean);
+                const lines = [];
+                let cur = '';
+                words.forEach(w => {
+                    if ((cur + ' ' + w).trim().length > width) {
+                        if (cur) lines.push(cur);
+                        cur = w;
+                    } else {
+                        cur = (cur + ' ' + w).trim();
+                    }
+                });
+                if (cur) lines.push(cur);
+                return lines;
+            };
+
+            const titleLines = wrapLines(safeTitle, 52).slice(0, 2);
+            const descLines = wrapLines(safeDesc, 74).slice(0, 6);
+            const ops = [
+                'BT',
+                '/F1 15 Tf',
+                '50 735 Td',
+                `(${titleLines[0] || 'OVPRE Record'}) Tj`
+            ];
+            if (titleLines[1]) ops.push('0 -20 Td', `(${titleLines[1]}) Tj`);
+            ops.push(
+                '/F1 10 Tf',
+                '0 -26 Td',
+                `(Author / Lead: ${safeAuthor}) Tj`,
+                '0 -16 Td',
+                `(College / Unit: ${safeDept}) Tj`,
+                '0 -16 Td',
+                `(Classification: ${safeCategory}) Tj`,
+                '0 -16 Td',
+                `(Reference File: ${safeFilename}) Tj`,
+                '0 -28 Td',
+                '/F1 11 Tf',
+                '(DOCUMENT SUMMARY / ABSTRACT:) Tj',
+                '/F1 10 Tf',
+                '0 -18 Td'
+            );
+            descLines.forEach((ln, idx) => {
+                ops.push(`${idx > 0 ? '0 -15 Td ' : ''}(${ln}) Tj`);
+            });
+            ops.push('ET');
+            const stream = ops.join('\n');
+            const streamLen = new TextEncoder().encode(stream).length;
+            let out = '%PDF-1.4\n';
+            const offsets = [];
+            offsets.push(out.length);
+            out += '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+            offsets.push(out.length);
+            out += '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+            offsets.push(out.length);
+            out += '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n';
+            offsets.push(out.length);
+            out += `4 0 obj\n<< /Length ${streamLen} >>\nstream\n${stream}\nendstream\nendobj\n`;
+            offsets.push(out.length);
+            out += '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n';
+            const xrefOffset = out.length;
+            out += 'xref\n0 6\n0000000000 65535 f \n';
+            for (const offset of offsets) {
+                out += String(offset).padStart(10, '0') + ' 00000 n \n';
+            }
+            out += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+            return new Blob([out], { type: 'application/pdf' });
+        },
+
+        resolveViewableDocumentUrl: async function (rawUrl, meta) {
+            const resolved = this.getStoragePublicUrl(rawUrl) || (this.resolveLocalRecordPath(meta && meta.filename) || '');
+            const makeFallback = () => {
+                const blobUrl = URL.createObjectURL(this.createSummaryPdfBlob(meta));
+                return { url: blobUrl, isFallback: true };
+            };
+            if (!resolved || resolved === '#' || /\.html?(?:$|\?|#)/i.test(resolved)) {
+                return makeFallback();
+            }
+            if (this._urlAvailabilityCache.has(resolved)) {
+                return this._urlAvailabilityCache.get(resolved) ? { url: resolved, isFallback: false } : makeFallback();
+            }
+            if (/^https?:\/\//i.test(resolved) || /^uploads\//i.test(resolved)) {
+                try {
+                    const resp = await fetch(resolved, { method: 'HEAD', cache: 'no-store' });
+                    if (resp && resp.ok) {
+                        this._urlAvailabilityCache.set(resolved, true);
+                        return { url: resolved, isFallback: false };
+                    }
+                    this._urlAvailabilityCache.set(resolved, false);
+                    return makeFallback();
+                } catch (e) {
+                    this._urlAvailabilityCache.set(resolved, false);
+                    return makeFallback();
+                }
+            }
+            return { url: resolved, isFallback: false };
         },
 
         mapResearchToLocal: function (r) {
@@ -841,23 +1050,28 @@
 
         // --- FILE STORAGE UPLOAD ---
         uploadDocument: async function (file, folder) {
-            if (!client) return null;
+            if (!client || !file) return null;
+            this.lastError = '';
             try {
+                await sessionReadyPromise;
                 const cleanName = Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                 const filePath = (folder ? folder + '/' : '') + cleanName;
                 const { data, error } = await client.storage
                     .from(SUPABASE_CONFIG.storageBucket)
-                    .upload(filePath, file, { cacheControl: '3600', upsert: true });
+                    .upload(filePath, file, { cacheControl: '3600', upsert: true, contentType: file.type || undefined });
                 if (error) throw error;
                 const { data: publicData } = client.storage
                     .from(SUPABASE_CONFIG.storageBucket)
                     .getPublicUrl(filePath);
+                const publicUrl = (publicData && publicData.publicUrl) || '';
+                if (publicUrl) this._urlAvailabilityCache.set(publicUrl, true);
                 return {
                     path: filePath,
-                    url: publicData?.publicUrl || ''
+                    url: publicUrl
                 };
             } catch (err) {
                 console.warn('[OVPRE Supabase] uploadDocument failed:', err.message);
+                this.lastError = err.message || 'Storage upload failed';
                 return null;
             }
         },

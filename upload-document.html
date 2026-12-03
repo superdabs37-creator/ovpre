@@ -196,14 +196,18 @@
                 currentUser = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
             } catch (e) {}
 
-            let uploadedFileName = fileName;
+            let uploadedFileName = fileObj ? fileName : ('summary/' + fileName);
             let cloudDoc = null;
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 if (fileObj) {
                     const storageRes = await OVPRE_SUPABASE.uploadDocument(fileObj, 'records');
-                    if (storageRes && storageRes.path) {
-                        uploadedFileName = storageRes.path;
+                    if (!storageRes || !storageRes.path) {
+                        alert('Hindi na-upload ang file sa cloud storage: ' + (OVPRE_SUPABASE.lastError || 'Check storage permissions and try again.'));
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="ri-upload-cloud-2-line"></i> Upload Document &amp; Save to Repository';
+                        return;
                     }
+                    uploadedFileName = storageRes.path;
                 }
                 cloudDoc = await OVPRE_SUPABASE.createDocument({
                     title,
@@ -215,7 +219,12 @@
                     submission_date: subDate,
                     status: 'Pending'
                 });
-                if (!cloudDoc && OVPRE_SUPABASE.lastError) { alert('Hindi na-save sa cloud database: ' + OVPRE_SUPABASE.lastError); return; }
+                if (!cloudDoc && OVPRE_SUPABASE.lastError) {
+                    alert('Hindi na-save sa cloud database: ' + OVPRE_SUPABASE.lastError);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="ri-upload-cloud-2-line"></i> Upload Document &amp; Save to Repository';
+                    return;
+                }
             }
 
             const newDoc = {
@@ -269,6 +278,6 @@
     <script src="assets/js/static-bridge.js?v=20261203c"></script>
     <script src="assets/js/role-system.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203c"></script>
+    <script src="assets/js/supabase-client.js?v=20261203p"></script>
 </body>
 </html>

@@ -1449,41 +1449,39 @@
             return new Blob([out], { type: 'application/pdf' });
         }
 
-        function downloadAcademicFile(fileUrl, fileName, title, author, dept, desc) {
-            const isRealPdfUrl = fileUrl && fileUrl !== '#' && !fileUrl.includes('.html') && (fileUrl.includes('.pdf') || fileUrl.includes('download-document.php'));
-            if (isRealPdfUrl) {
-                let dlUrl = fileUrl;
-                if (dlUrl.includes('download-document.php') && !dlUrl.includes('download=1')) {
-                    dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'download=1';
-                }
-                const a = document.createElement('a');
-                a.href = dlUrl;
-                a.download = fileName || 'Academic-Document.pdf';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                return;
+        async function downloadAcademicFile(fileUrl, fileName, title, author, dept, desc) {
+            const meta = { title, author, department: dept, filename: fileName, description: desc };
+            const resolved = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(fileUrl, meta)
+                : { url: '', isFallback: true };
+            let dlUrl = resolved.url;
+            if (!dlUrl) {
+                dlUrl = URL.createObjectURL(createDocumentPdfBlob(title, author, dept, desc));
+            } else if (dlUrl.includes('download-document.php') && !dlUrl.includes('download=1')) {
+                dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'download=1';
             }
-            const blob = createDocumentPdfBlob(title, author, dept, desc);
-            const blobUrl = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = blobUrl;
+            a.href = dlUrl;
             a.download = fileName || 'Academic-Document.pdf';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
         }
 
         function viewAcademicFile(fileUrl, title, author, dept, desc) {
-            const isRealPdfUrl = fileUrl && fileUrl !== '#' && !fileUrl.includes('.html') && (fileUrl.includes('.pdf') || fileUrl.includes('download-document.php'));
-            if (isRealPdfUrl) {
-                window.open(fileUrl, '_blank', 'noopener');
+            const meta = { title, author, department: dept, filename: title ? title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32) + '.pdf' : 'Academic-Document.pdf', description: desc };
+            const fallbackBlobUrl = () => URL.createObjectURL(createDocumentPdfBlob(title, author, dept, desc));
+            if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function') {
+                const win = window.open('about:blank', '_blank');
+                OVPRE_SUPABASE.resolveViewableDocumentUrl(fileUrl, meta).then(res => {
+                    const target = (res && res.url) ? res.url : fallbackBlobUrl();
+                    if (win && !win.closed) win.location.replace(target);
+                }).catch(() => {
+                    if (win && !win.closed) win.location.replace(fallbackBlobUrl());
+                });
                 return;
             }
-            const blob = createDocumentPdfBlob(title, author, dept, desc);
-            const blobUrl = URL.createObjectURL(blob);
-            window.open(blobUrl, '_blank', 'noopener');
+            window.open(fallbackBlobUrl(), '_blank', 'noopener');
         }
 
         function openQuickPreview(sub, personName, deptName) {
@@ -3207,7 +3205,7 @@
 
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203j"></script>
+    <script src="assets/js/supabase-client.js?v=20261203p"></script>
     <script src="assets/js/app.js?v=20261203j"></script>
     <script src="assets/js/static-bridge.js?v=20261203j"></script>
     <script src="assets/js/role-system.js?v=20261203j"></script>
