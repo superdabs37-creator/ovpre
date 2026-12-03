@@ -115,13 +115,118 @@
     <script>
         const allRecordsSearchIndex = [];
 
+        function escapeSearchHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function getSearchCurrentUser() {
+            try {
+                const raw = sessionStorage.getItem('irecord_user');
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { role: 'Super Admin', fullname: '', username: '', email: '', department: '', college: '' };
+        }
+
+        function normSearchDept(dept) {
+            const s = String(dept || '').toLowerCase();
+            if (!s || s === 'institutional' || s === 'none') return '';
+            if (s.includes('ccst') || s.includes('computer studies') || s.includes('computer')) return 'CCST';
+            if (s.includes('coe') || s.includes('engineering')) return 'COE';
+            if (s.includes('conahs') || s.includes('cnahs') || s.includes('nursing')) return 'CONAHS';
+            if (s.includes('cas') || s.includes('arts')) return 'CAS';
+            if (s.includes('cba') || s.includes('business')) return 'CBA';
+            if (s.includes('cte') || s.includes('teacher') || s.includes('education')) return 'CTE';
+            if (s.includes('cthm') || s.includes('tourism') || s.includes('hospitality')) return 'CTHM';
+            if (s.includes('coa') || s.includes('accountancy')) return 'COA';
+            if (s.includes('cpag') || s.includes('public administration') || s.includes('governance')) return 'CPAG';
+            if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CPE';
+            return s.trim().toUpperCase();
+        }
+
+        function getSearchRoleScope() {
+            const u = getSearchCurrentUser();
+            const role = (u && u.role) ? u.role : '';
+            const isAdmin = (role === 'Super Admin' || role === 'OVPRE Admin');
+            const isResearchOnly = (role === 'Research Director' || role === 'Research Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher');
+            const isExtensionOnly = (role === 'Extension Director' || role === 'Extension Coordinator' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            const isFaculty = (role === 'Faculty Researcher' || role === 'Researcher' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            const isDeptScoped = (role === 'Research Coordinator' || role === 'COUNCIL Research' || role === 'Extension Coordinator');
+            const userDept = normSearchDept((u && (u.department || u.college)) || '');
+            return { u, role, isAdmin, isResearchOnly, isExtensionOnly, isFaculty, isDeptScoped, userDept };
+        }
+
+        function isOwnSearchItem(item, type, u) {
+            const myId = u && u.id ? String(u.id) : '';
+            const myUsername = String((u && u.username) || '').trim().toLowerCase();
+            const myEmail = String((u && u.email) || '').trim().toLowerCase();
+            const myName = String((u && u.fullname) || '').trim().toLowerCase();
+            if (item.submitted_by_id || item.submitted_by_username || item.submitted_by_email) {
+                if (myId && item.submitted_by_id && String(item.submitted_by_id) === myId) return true;
+                if (myUsername && item.submitted_by_username && String(item.submitted_by_username).toLowerCase() === myUsername) return true;
+                if (myEmail && item.submitted_by_email && String(item.submitted_by_email).toLowerCase() === myEmail) return true;
+                return false;
+            }
+            const createdBy = String(item.created_by || '').trim().toLowerCase();
+            const lead = String(type === 'research' ? (item.researchers || '') : (item.coordinator || '')).trim().toLowerCase();
+            if (myName && ((createdBy && createdBy === myName) || (lead && lead.includes(myName)))) return true;
+            return false;
+        }
+
+        function isSameSearchCollege(item, scope) {
+            if (!scope.userDept) return true;
+            const itemDept = normSearchDept(item.department_code || item.college || item.department || '');
+            return !itemDept || itemDept === scope.userDept;
+        }
+
+        function isSearchExtensionDoc(d) {
+            const cat = String(d.category_name || d.category || '').toLowerCase();
+            const text = `${d.title || ''} ${d.description || ''} ${d.original_filename || d.filename || ''} ${d.author || ''}`.toLowerCase();
+            return cat.includes('extension') || /extension project|community outreach|faculty extensionist/.test(text);
+        }
+
+        function isSearchResearchDoc(d) {
+            const cat = String(d.category_name || d.category || '').toLowerCase();
+            const text = `${d.title || ''} ${d.description || ''} ${d.original_filename || d.filename || ''} ${d.author || ''}`.toLowerCase();
+            return cat.includes('research') || /research paper|research proposal|faculty researcher/.test(text);
+        }
+
+        function isSearchAnnouncementVisible(ann, scope) {
+            if (!ann || ann.archived || ann.archived_at) return false;
+            if (scope.isAdmin) return true;
+            const uName = String((scope.u && scope.u.fullname) || '').trim().toLowerCase();
+            if (uName && String(ann.created_by || '').trim().toLowerCase() === uName) return true;
+            const aud = String(ann.audience || 'All').trim().toLowerCase();
+            if (!aud || aud === 'all' || aud === 'everyone') return true;
+            if (aud === 'all faculty' || aud === 'general academic community') {
+                return scope.isFaculty;
+            }
+            if (aud === 'council') return scope.role === 'COUNCIL Research';
+            if (aud === 'research director') return scope.role === 'Research Director';
+            if (aud === 'extension director') return scope.role === 'Extension Director';
+            if (aud === 'research coordinators' || aud === 'riuh/coordinator research' || aud === 'research coordinator') {
+                return scope.role === 'Research Coordinator';
+            }
+            if (aud === 'extension coordinators' || aud === 'riuh/coordinator extension' || aud === 'extension coordinator') {
+                return scope.role === 'Extension Coordinator';
+            }
+            if (aud === 'faculty researchers' || aud === 'faculty researcher') {
+                return scope.role === 'Faculty Researcher' || scope.role === 'Researcher';
+            }
+            if (aud === 'faculty extensionists' || aud === 'faculty extensionist') {
+                return scope.role === 'Faculty Extensionist' || scope.role === 'Extensionist';
+            }
+            return true;
+        }
+
         function executeSearch(e) {
             if (e) e.preventDefault();
             const q = (document.getElementById('mainSearchInput').value || '').trim().toLowerCase();
             const tbody = document.getElementById('searchResultsBody');
             tbody.replaceChildren();
 
-            const matches = allRecordsSearchIndex.filter(r => !q || r.title.toLowerCase().includes(q) || r.type.toLowerCase().includes(q));
+            const matches = allRecordsSearchIndex.filter(r => !q || String(r.title || '').toLowerCase().includes(q) || String(r.type || '').toLowerCase().includes(q));
 
             document.getElementById('searchResultCount').textContent = `${matches.length} result${matches.length === 1 ? '' : 's'} found for query "${q || 'All'}"`;
 
@@ -134,12 +239,12 @@
                 const tr = document.createElement('tr');
                 tr.style.cssText = 'border-bottom: 1px solid #f1f5f9;';
                 tr.innerHTML = `
-                    <td style="padding: 12px 10px;"><span class="badge" style="background: #f1f5f9; color: #334155; font-size: 0.78rem;">${m.type}</span></td>
-                    <td style="padding: 12px 10px;"><strong style="color: #0f172a;">${m.title}</strong></td>
-                    <td style="padding: 12px 10px;"><span class="status-pill status-approved" style="font-size: 0.76rem; padding: 3px 8px; border-radius: 999px;">${m.status}</span></td>
-                    <td style="padding: 12px 10px; color: #64748b; font-size: 0.82rem;">${m.date}</td>
+                    <td style="padding: 12px 10px;"><span class="badge" style="background: #f1f5f9; color: #334155; font-size: 0.78rem;">${escapeSearchHtml(m.type)}</span></td>
+                    <td style="padding: 12px 10px;"><strong style="color: #0f172a;">${escapeSearchHtml(m.title)}</strong></td>
+                    <td style="padding: 12px 10px;"><span class="status-pill status-approved" style="font-size: 0.76rem; padding: 3px 8px; border-radius: 999px;">${escapeSearchHtml(m.status)}</span></td>
+                    <td style="padding: 12px 10px; color: #64748b; font-size: 0.82rem;">${escapeSearchHtml(m.date)}</td>
                     <td style="padding: 12px 10px; text-align: center;">
-                        <a href="${m.url}" class="ghost-btn" style="padding: 5px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #15803d; font-weight: 700; text-decoration: none; font-size: 0.8rem;">Open</a>
+                        <a href="${escapeSearchHtml(m.url)}" class="ghost-btn" style="padding: 5px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #15803d; font-weight: 700; text-decoration: none; font-size: 0.8rem;">Open</a>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -156,31 +261,72 @@
 
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
+                    const scope = getSearchRoleScope();
+                    const allowResearch = !scope.isExtensionOnly;
+                    const allowExtension = !scope.isResearchOnly;
+                    const allowDocs = !scope.isFaculty;
+
                     const [res, ext, docs, acts, anns] = await Promise.all([
-                        OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : null,
-                        OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : null,
-                        OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : null,
+                        (allowResearch && OVPRE_SUPABASE.fetchResearchProjects) ? OVPRE_SUPABASE.fetchResearchProjects() : null,
+                        (allowExtension && OVPRE_SUPABASE.fetchExtensionProjects) ? OVPRE_SUPABASE.fetchExtensionProjects() : null,
+                        (allowDocs && OVPRE_SUPABASE.fetchDocuments) ? OVPRE_SUPABASE.fetchDocuments() : null,
                         OVPRE_SUPABASE.fetchActivities ? OVPRE_SUPABASE.fetchActivities() : null,
                         OVPRE_SUPABASE.fetchAnnouncements ? OVPRE_SUPABASE.fetchAnnouncements() : null
                     ]);
                     const liveIndex = [];
-                    if (Array.isArray(res)) res.forEach(r => liveIndex.push({ type: 'Research Proposal', title: r.title, status: r.status || 'Pending', date: String(r.created_at || '').slice(0, 10), url: 'research.html' }));
-                    if (Array.isArray(ext)) ext.forEach(e => liveIndex.push({ type: 'Extension Project', title: e.project_title || e.title, status: e.status || 'Pending', date: String(e.created_at || '').slice(0, 10), url: 'extension.html' }));
-                    if (Array.isArray(docs)) docs.forEach(d => liveIndex.push({ type: 'Document', title: d.title, status: d.status || 'Pending', date: String(d.submission_date || d.created_at || '').slice(0, 10), url: 'admin-documents.html' }));
-                    if (Array.isArray(acts)) acts.forEach(a => liveIndex.push({ type: 'Activity', title: a.title, status: a.approval_status || 'Approved', date: String(a.date || '').slice(0, 10), url: 'activities.html' }));
-                    if (Array.isArray(anns)) anns.forEach(a => liveIndex.push({ type: 'Announcement', title: a.title, status: a.status || 'Published', date: String(a.created_at || '').slice(0, 10), url: 'announcements.html' }));
-                    if (liveIndex.length) {
-                        allRecordsSearchIndex.length = 0;
-                        liveIndex.forEach(item => allRecordsSearchIndex.push(item));
-                        executeSearch();
+                    if (Array.isArray(res) && allowResearch) {
+                        res.forEach(raw => {
+                            const r = OVPRE_SUPABASE.mapResearchToLocal ? OVPRE_SUPABASE.mapResearchToLocal(raw) : raw;
+                            if (!r || r.archived) return;
+                            if (scope.isFaculty && !isOwnSearchItem(r, 'research', scope.u)) return;
+                            if (scope.isDeptScoped && !isSameSearchCollege(r, scope)) return;
+                            liveIndex.push({ type: 'Research Proposal', title: r.title, status: r.status || 'Pending', date: String(r.created_at || '').slice(0, 10), url: 'research.html' });
+                        });
                     }
+                    if (Array.isArray(ext) && allowExtension) {
+                        ext.forEach(raw => {
+                            const e = OVPRE_SUPABASE.mapExtensionToLocal ? OVPRE_SUPABASE.mapExtensionToLocal(raw) : raw;
+                            if (!e || e.archived) return;
+                            if (scope.isFaculty && !isOwnSearchItem(e, 'extension', scope.u)) return;
+                            if (scope.isDeptScoped && !isSameSearchCollege(e, scope)) return;
+                            liveIndex.push({ type: 'Extension Project', title: e.project_title || e.title, status: e.status || 'Pending', date: String(e.created_at || '').slice(0, 10), url: 'extension.html' });
+                        });
+                    }
+                    if (Array.isArray(docs) && allowDocs) {
+                        docs.forEach(raw => {
+                            const d = OVPRE_SUPABASE.mapDocumentToLocal ? OVPRE_SUPABASE.mapDocumentToLocal(raw) : raw;
+                            if (!d || d.archived) return;
+                            if (scope.isResearchOnly && isSearchExtensionDoc(d)) return;
+                            if (scope.isExtensionOnly && isSearchResearchDoc(d)) return;
+                            liveIndex.push({ type: 'Document', title: d.title, status: d.status || 'Pending', date: String(d.submission_date || d.created_at || '').slice(0, 10), url: 'admin-documents.html' });
+                        });
+                    }
+                    if (Array.isArray(acts)) {
+                        acts.forEach(raw => {
+                            const a = OVPRE_SUPABASE.mapActivityToLocal ? OVPRE_SUPABASE.mapActivityToLocal(raw) : raw;
+                            if (!a || a.archived || a.archived_at) return;
+                            const st = String(a.approval_status || a.status || 'Approved');
+                            if (!scope.isAdmin && scope.role !== 'Research Director' && scope.role !== 'Extension Director' && st === 'Pending') return;
+                            liveIndex.push({ type: 'Activity', title: a.title, status: st, date: String(a.date || a.start_date || '').slice(0, 10), url: 'activities.html' });
+                        });
+                    }
+                    if (Array.isArray(anns)) {
+                        anns.forEach(raw => {
+                            const a = OVPRE_SUPABASE.mapAnnouncementToLocal ? OVPRE_SUPABASE.mapAnnouncementToLocal(raw) : raw;
+                            if (!isSearchAnnouncementVisible(a, scope)) return;
+                            liveIndex.push({ type: 'Announcement', title: a.title, status: a.status || 'Published', date: String(raw.created_at || a.date || '').slice(0, 10), url: 'announcements.html' });
+                        });
+                    }
+                    allRecordsSearchIndex.length = 0;
+                    liveIndex.forEach(item => allRecordsSearchIndex.push(item));
+                    executeSearch();
                 } catch (err) {}
             }
         });
     </script>
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/role-system.js?v=20261203k"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/supabase-client.js?v=20261201"></script>
 </body>

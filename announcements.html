@@ -518,8 +518,47 @@
             }
         }
 
+        function getCurrentAnnUser() {
+            try {
+                const raw = sessionStorage.getItem('irecord_user');
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { role: 'Super Admin', fullname: '', username: '' };
+        }
+
+        function isAnnouncementVisibleToUser(a, userObj) {
+            if (!a) return false;
+            const role = (userObj && userObj.role) ? userObj.role : '';
+            if (!role || role === 'Super Admin' || role === 'OVPRE Admin') return true;
+            const myName = String((userObj && userObj.fullname) || '').trim().toLowerCase();
+            if (myName && String(a.created_by || '').trim().toLowerCase() === myName) return true;
+
+            const aud = String(a.audience || 'All').trim().toLowerCase();
+            if (!aud || aud === 'all' || aud === 'everyone') return true;
+            if (aud === 'all faculty' || aud === 'general academic community') {
+                return role === 'Faculty Researcher' || role === 'Researcher' || role === 'Faculty Extensionist' || role === 'Extensionist';
+            }
+            if (aud === 'council') return role === 'COUNCIL Research';
+            if (aud === 'research director') return role === 'Research Director';
+            if (aud === 'extension director') return role === 'Extension Director';
+            if (aud === 'research coordinators' || aud === 'riuh/coordinator research' || aud === 'research coordinator') {
+                return role === 'Research Coordinator';
+            }
+            if (aud === 'extension coordinators' || aud === 'riuh/coordinator extension' || aud === 'extension coordinator') {
+                return role === 'Extension Coordinator';
+            }
+            if (aud === 'faculty researchers' || aud === 'faculty researcher') {
+                return role === 'Faculty Researcher' || role === 'Researcher';
+            }
+            if (aud === 'faculty extensionists' || aud === 'faculty extensionist') {
+                return role === 'Faculty Extensionist' || role === 'Extensionist';
+            }
+            return true;
+        }
+
         function renderAnnouncements() {
-            const all = getStoredAnnouncements();
+            const currentAnnUser = getCurrentAnnUser();
+            const all = getStoredAnnouncements().filter(a => isAnnouncementVisibleToUser(a, currentAnnUser));
             const activeList = all.filter(a => !a.archived);
             const archivedList = all.filter(a => a.archived);
 
@@ -732,6 +771,7 @@
                 const now = new Date();
                 const dateStr = months[now.getMonth()] + ' ' + String(now.getDate()).padStart(2, '0') + ', ' + now.getFullYear();
 
+                const creatorUser = getCurrentAnnUser();
                 const newAnn = {
                     id: newId,
                     title,
@@ -740,6 +780,7 @@
                     priority,
                     date: dateStr,
                     expiry: expiry,
+                    created_by: (creatorUser && (creatorUser.fullname || creatorUser.username)) || '',
                     archived: false
                 };
                 all.unshift(newAnn);
