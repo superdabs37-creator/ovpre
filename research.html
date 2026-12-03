@@ -348,7 +348,7 @@
             </label>
             <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
                 <button class="primary-btn btn-endorse" type="submit" name="dir_action" value="endorse">
-                    <i class="ri-checkbox-circle-line"></i> Endorse for Implementation
+                    <i class="ri-checkbox-circle-line"></i> Endorse to Super Admin
                 </button>
                 <button class="ghost-btn btn-revision" type="submit" name="dir_action" value="revision">
                     <i class="ri-arrow-go-back-line"></i> Return for Revision
@@ -854,8 +854,16 @@
                         // Stage 3: Institutional Research Director Final Approval (COUNCIL -> Director -> Admin)
                         else if (isDirector && ['Pending Director Review', 'Under Review'].includes(pStatus)) {
                             workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openDirModal(${p.id})" style="background: #1d4ed8; color: #fff;" title="Director Final Evaluation & Approval">
+                                <button class="primary-btn action-btn" type="button" onclick="openDirModal(${p.id})" style="background: #1d4ed8; color: #fff;" title="Director Evaluation &amp; Endorsement to Super Admin">
                                     <i class="ri-award-line"></i><span>Evaluate</span>
+                                </button>
+                            `;
+                        }
+                        // Stage 4: Super Admin Final Approval (Director -> Super Admin)
+                        else if (isExecutive && pStatus === 'Pending Executive Approval') {
+                            workflowBtns += `
+                                <button class="primary-btn action-btn" type="button" onclick="openExecModal(${p.id})" style="background: #7e22ce; color: #fff;" title="Super Admin Final Approval">
+                                    <i class="ri-checkbox-circle-line"></i><span>Final Approval</span>
                                 </button>
                             `;
                         }
@@ -1434,11 +1442,11 @@
             };
 
             if (action === 'endorse') {
-                p.status = 'Approved';
-                p.stage = 'Completed';
-                supabaseUpdates.status = 'Approved';
-                supabaseUpdates.workflow_stage = 'Completed';
-                OVPRE.toast('Final Approval granted by Research Director! Endorsed to Admin Repository.', 'success');
+                p.status = 'Pending Executive Approval';
+                p.stage = 'Stage 4: Super Admin Final Approval';
+                supabaseUpdates.status = 'Pending Executive Approval';
+                supabaseUpdates.workflow_stage = 'Stage 4: Super Admin Final Approval';
+                OVPRE.toast('Endorsed by Research Director to Super Admin for Final Approval!', 'success');
             } else if (action === 'revision') {
                 p.status = 'Needs Revision';
                 p.stage = 'Stage 2: Council Review';
@@ -1588,7 +1596,7 @@
             if (p.executive_remarks) {
                 trail.innerHTML += `
                     <div style="background: #faf5ff; border-left: 4px solid #9333ea; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
-                        <strong>Stage 3: Executive Final Approval</strong>
+                        <strong>Stage 4: Super Admin Final Approval</strong>
                         <p style="margin: 4px 0;">${OVPRE.h(p.executive_remarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.executive_name || 'Executive')} | ${OVPRE.date(p.executive_approved_at || p.created_at)}</small>
                     </div>
@@ -1741,9 +1749,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203d"></script>
+    <script src="assets/js/supabase-client.js?v=20261203e"></script>
     <script src="assets/js/app.js?v=20261111-nofile"></script>
-    <script src="assets/js/static-bridge.js?v=20261203d"></script>
+    <script src="assets/js/static-bridge.js?v=20261203e"></script>
     <script src="assets/js/role-system.js?v=20261111-nofile"></script>
 </body>
 </html>

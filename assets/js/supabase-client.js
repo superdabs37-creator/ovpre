@@ -568,7 +568,7 @@
             try {
                 await sessionReadyPromise;
                 const user = getCurrentUser();
-                const deptId = user.department_id ? Number(user.department_id) : this.collegeToDeptId(doc.department_id || doc.department || doc.college || user.college);
+                const deptId = this.collegeToDeptId(doc.department_id || doc.department || doc.college) || (user.department_id ? Number(user.department_id) : null);
                 const payload = {
                     title: doc.title,
                     description: doc.description || '',
@@ -667,17 +667,18 @@
                 const isReviewer = isResearchReviewer || isExtensionReviewer;
                 const readKeys = this.getReadNotificationKeys(uid);
 
-                const [dbNotifs, docs, resProjects, extProjects] = await Promise.all([
+                const [dbNotifs, resProjects, extProjects, anns, acts] = await Promise.all([
                     this.fetchNotifications(uid),
-                    this.fetchDocuments(),
                     (isResearchReviewer || !isReviewer) ? this.fetchResearchProjects() : Promise.resolve([]),
-                    (isExtensionReviewer || !isReviewer) ? this.fetchExtensionProjects() : Promise.resolve([])
+                    (isExtensionReviewer || !isReviewer) ? this.fetchExtensionProjects() : Promise.resolve([]),
+                    typeof this.fetchAnnouncements === 'function' ? this.fetchAnnouncements() : Promise.resolve([]),
+                    typeof this.fetchActivities === 'function' ? this.fetchActivities() : Promise.resolve([])
                 ]);
 
                 const isAwaitingReview = function (st) {
                     const s = String(st || '').toLowerCase();
                     if (isAdmin) {
-                        return s.includes('pending') || s.includes('under review') || s.includes('submitted') || s.includes('for revision') || s.includes('endorsed');
+                        return s.includes('executive');
                     }
                     if (role.includes('director')) {
                         return s.includes('director') || s === 'under review';
@@ -688,11 +689,11 @@
                     if (role.includes('coordinator')) {
                         return s.includes('coordinator') || s === 'pending' || s === 'under review' || s.includes('submitted');
                     }
-                    return s.includes('pending') || s.includes('under review') || s.includes('submitted');
+                    return false;
                 };
                 const isFacultyOutcome = function (st) {
                     const s = String(st || '').toLowerCase();
-                    return s.includes('pending') || s.includes('review') || s.includes('revision') || s.includes('approved') || s.includes('rejected') || s.includes('declined');
+                    return s.includes('revision') || s.includes('approved') || s.includes('rejected') || s.includes('declined');
                 };
 
                 const items = [];
@@ -709,25 +710,6 @@
                     });
                 }
 
-                if (Array.isArray(docs)) {
-                    docs.forEach(function (d) {
-                        if (!d || d.archived_at) return;
-                        const include = isReviewer
-                            ? isAwaitingReview(d.status)
-                            : (uid && String(d.uploaded_by) === String(uid) && isFacultyOutcome(d.status));
-                        if (!include) return;
-                        const key = 'doc-' + d.id;
-                        items.push({
-                            id: key,
-                            message: (isReviewer ? 'New document submitted: "' : 'Document status update: "') + (d.title || d.filename || 'Untitled Document') + '" (' + (d.status || 'Pending') + ')',
-                            link: isReviewer ? 'admin-documents.html' : 'submitted-files.html',
-                            time: d.submission_date ? String(d.submission_date).slice(0, 10) : (d.created_at ? String(d.created_at).slice(0, 10) : 'Recent'),
-                            status: readKeys.has(key) ? 'Read' : 'Unread',
-                            isSynthetic: true
-                        });
-                    });
-                }
-
                 if (Array.isArray(resProjects)) {
                     resProjects.forEach(function (p) {
                         if (!p || p.archived_at) return;
@@ -735,10 +717,10 @@
                             ? isAwaitingReview(p.status)
                             : (!isReviewer && uid && String(p.submitted_by) === String(uid) && isFacultyOutcome(p.status));
                         if (!include) return;
-                        const key = 'res-' + p.id;
+                        const key = 'res-' + p.id + '-' + String(p.status || '').replace(/\s+/g, '_');
                         items.push({
                             id: key,
-                            message: (isResearchReviewer ? 'Research submission: "' : 'Research status update: "') + (p.title || 'Untitled Research') + '" (' + (p.status || 'Pending') + ')',
+                            message: (isResearchReviewer ? 'Research proposal submitted: "' : 'Research proposal update: "') + (p.title || 'Untitled Research') + '" (' + (p.status || 'Pending') + ')',
                             link: 'research.html',
                             time: p.created_at ? String(p.created_at).slice(0, 10) : 'Recent',
                             status: readKeys.has(key) ? 'Read' : 'Unread',
@@ -754,12 +736,45 @@
                             ? isAwaitingReview(e.status)
                             : (!isReviewer && uid && String(e.submitted_by) === String(uid) && isFacultyOutcome(e.status));
                         if (!include) return;
-                        const key = 'ext-' + e.id;
+                        const key = 'ext-' + e.id + '-' + String(e.status || '').replace(/\s+/g, '_');
                         items.push({
                             id: key,
-                            message: (isExtensionReviewer ? 'Extension submission: "' : 'Extension status update: "') + (e.project_title || e.title || 'Untitled Extension') + '" (' + (e.status || 'Pending') + ')',
+                            message: (isExtensionReviewer ? 'Extension proposal submitted: "' : 'Extension proposal update: "') + (e.project_title || e.title || 'Untitled Extension') + '" (' + (e.status || 'Pending') + ')',
                             link: 'extension.html',
                             time: e.created_at ? String(e.created_at).slice(0, 10) : 'Recent',
+                            status: readKeys.has(key) ? 'Read' : 'Unread',
+                            isSynthetic: true
+                        });
+                    });
+                }
+
+                if (Array.isArray(anns)) {
+                    anns.forEach(function (a) {
+                        if (!a || a.archived_at || String(a.status || '').toLowerCase() === 'archived') return;
+                        const key = 'ann-' + a.id;
+                        items.push({
+                            id: key,
+                            message: 'Announcement: "' + (a.title || 'New Announcement') + '"',
+                            link: 'announcements.html',
+                            time: a.created_at ? String(a.created_at).slice(0, 10) : 'Recent',
+                            status: readKeys.has(key) ? 'Read' : 'Unread',
+                            isSynthetic: true
+                        });
+                    });
+                }
+
+                const todayStr = new Date().toISOString().slice(0, 10);
+                if (Array.isArray(acts)) {
+                    acts.forEach(function (act) {
+                        if (!act || act.archived_at) return;
+                        const endOrStart = String(act.end_date || act.start_date || act.activity_date || '').slice(0, 10);
+                        if (endOrStart && endOrStart < todayStr) return;
+                        const key = 'act-' + act.id;
+                        items.push({
+                            id: key,
+                            message: 'Upcoming activity: "' + (act.title || 'Scheduled Activity') + '"' + (endOrStart ? ' (' + endOrStart + ')' : ''),
+                            link: 'activities.html',
+                            time: act.start_date ? String(act.start_date).slice(0, 10) : (act.created_at ? String(act.created_at).slice(0, 10) : 'Upcoming'),
                             status: readKeys.has(key) ? 'Read' : 'Unread',
                             isSynthetic: true
                         });

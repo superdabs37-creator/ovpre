@@ -283,7 +283,7 @@
             const isResearch = module === 'research' || hasPage('research') || hasPage('dashboard') || hasPage('admin-documents');
             const isExtension = module === 'extension' || hasPage('extension') || hasPage('dashboard') || hasPage('admin-documents');
             const isAnnouncements = module === 'announcements' || hasPage('announcements') || hasPage('dashboard');
-            const isActivities = module === 'activities' || hasPage('activities') || hasPage('dashboard');
+            const isActivities = module === 'activities' || hasPage('activities') || hasPage('dashboard') || hasPage('admin-documents');
             const isDocuments = module === 'documents' || hasPage('admin-documents') || hasPage('submitted-files') || hasPage('dashboard');
             const isNotifications = module === 'notifications' || hasPage('notifications');
 
@@ -294,6 +294,7 @@
                     OVPRE.store.set('ovpre_research_projects', mapped);
                     if (typeof window.renderTable === 'function') window.renderTable();
                     if (typeof window.renderCompletedColleges === 'function') window.renderCompletedColleges();
+                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
                 }
             }
 
@@ -304,6 +305,7 @@
                     OVPRE.store.set('ovpre_extension_projects', mapped);
                     if (typeof window.renderTable === 'function') window.renderTable();
                     if (typeof window.renderCompletedColleges === 'function') window.renderCompletedColleges();
+                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
                 }
             }
 
@@ -333,6 +335,7 @@
                     OVPRE.store.set('ovpre_activities', mapped);
                     if (typeof window.renderActivities === 'function') window.renderActivities();
                     if (typeof window.renderCalendar === 'function') window.renderCalendar();
+                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
                 }
             }
 
