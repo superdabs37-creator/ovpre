@@ -65,7 +65,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261201c"></script>
+    <script src="assets/js/supabase-client.js?v=20261203h"></script>
     <script>
         (() => {
             // If running on a live web server (XAMPP / Apache / PHP), redirect to the real secure PHP login
@@ -96,6 +96,12 @@
                 noticeBox.style.border = '1px solid #86efac';
                 noticeBox.style.color = '#166534';
                 noticeBox.innerHTML = '<i class="ri-checkbox-circle-line" style="font-size: 1.25rem;"></i> Your account has been created and activated! You can now sign in immediately.';
+            } else if (urlParams.get('inactive') === '1') {
+                noticeBox.style.display = 'flex';
+                noticeBox.style.background = '#fef2f2';
+                noticeBox.style.border = '1px solid #fca5a5';
+                noticeBox.style.color = '#991b1b';
+                noticeBox.innerHTML = '<i class="ri-error-warning-line" style="font-size: 1.25rem;"></i> Your account is Inactive or has been deactivated. Please contact an administrator.';
             } else if (urlParams.get('logout') === '1') {
                 noticeBox.style.display = 'flex';
                 noticeBox.style.background = '#eff6ff';
@@ -171,10 +177,14 @@
                     ? usernameInput.toLowerCase() 
                     : (USERNAME_EMAIL_MAP[usernameInput.toLowerCase()] || '');
 
-                // Resolve username to email directly from Supabase users table if not in static map
-                if (!targetEmail && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                // Resolve username to email & check status directly from Supabase users table
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                     const lookedUp = await OVPRE_SUPABASE.findUserByIdentifier(usernameInput);
-                    if (lookedUp && lookedUp.email) {
+                    if (lookedUp && lookedUp.status && String(lookedUp.status).toLowerCase() !== 'active') {
+                        showError('Your account status is "' + lookedUp.status + '". Please contact an administrator.');
+                        return;
+                    }
+                    if (!targetEmail && lookedUp && lookedUp.email) {
                         targetEmail = lookedUp.email;
                     }
                 }
@@ -209,12 +219,19 @@
                             const u = data.user;
                             const meta = u.user_metadata || {};
                             const dbProfile = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady())
-                                ? await OVPRE_SUPABASE.findUserByIdentifier(u.email)
+                                ? (typeof OVPRE_SUPABASE.getMyLoginProfile === 'function'
+                                    ? await OVPRE_SUPABASE.getMyLoginProfile(u.id, u.email)
+                                    : await OVPRE_SUPABASE.findUserByIdentifier(u.email))
                                 : null;
 
-                            if (dbProfile && ['Pending Approval', 'Inactive', 'Rejected', 'Suspended'].includes(dbProfile.status)) {
+                            if (dbProfile && dbProfile.status && String(dbProfile.status).toLowerCase() !== 'active') {
                                 await sb.auth.signOut().catch(() => {});
-                                showError('Your account status is "' + dbProfile.status + '". Please contact an administrator.');
+                                try {
+                                    sessionStorage.removeItem('irecord_user');
+                                    sessionStorage.removeItem('supabase_access_token');
+                                    sessionStorage.removeItem('supabase_refresh_token');
+                                } catch (e) {}
+                                showError('Your account status is "' + dbProfile.status + '". Inactive or unapproved accounts cannot sign in.');
                                 return;
                             }
 

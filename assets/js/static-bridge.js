@@ -267,6 +267,24 @@
         if (!window.OVPRE_SUPABASE || !window.OVPRE_SUPABASE.isReady()) return;
 
         try {
+            if (typeof OVPRE_SUPABASE.getSessionStatus === 'function' && typeof OVPRE_SUPABASE.getMyLoginProfile === 'function') {
+                const sess = await OVPRE_SUPABASE.getSessionStatus();
+                if (sess && sess.hasSession) {
+                    const liveProf = await OVPRE_SUPABASE.getMyLoginProfile(sess.uid, sess.email);
+                    if (liveProf && liveProf.status && String(liveProf.status).toLowerCase() !== 'active') {
+                        try {
+                            if (OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth) {
+                                await OVPRE_SUPABASE.client.auth.signOut().catch(function () {});
+                            }
+                            sessionStorage.removeItem('irecord_user');
+                            sessionStorage.removeItem('supabase_access_token');
+                            sessionStorage.removeItem('supabase_refresh_token');
+                        } catch (e) {}
+                        window.location.replace('login.html?inactive=1');
+                        return;
+                    }
+                }
+            }
             const curU = OVPRE.user ? OVPRE.user() : null;
             if (curU && !/^\d+$/.test(String(curU.id || '')) && typeof OVPRE_SUPABASE.resolveNumericUserId === 'function') {
                 const numId = await OVPRE_SUPABASE.resolveNumericUserId(curU);

@@ -1026,6 +1026,17 @@
                 }
 
                 // Pre-login fallback via safe SECURITY DEFINER RPC (works even when anon SELECT is blocked by RLS)
+                const { data: statusInfo, error: statusErr } = await client.rpc('check_login_identifier_status', {
+                    p_identifier: clean
+                });
+                if (!statusErr && statusInfo && statusInfo.email) {
+                    return {
+                        username: statusInfo.username || (clean.includes('@') ? clean.split('@')[0] : clean),
+                        email: String(statusInfo.email).trim(),
+                        status: statusInfo.status || ''
+                    };
+                }
+
                 const { data: rpcEmail, error: rpcErr } = await client.rpc('resolve_login_email', {
                     p_identifier: clean
                 });
@@ -1040,6 +1051,35 @@
                 console.warn('[OVPRE Supabase] findUserByIdentifier failed:', err.message);
                 return null;
             }
+        },
+
+        getMyLoginProfile: async function (authUserId, email) {
+            if (!client) return null;
+            try {
+                const { data: rpcProf, error: rpcErr } = await client.rpc('get_my_login_profile');
+                if (!rpcErr && rpcProf && rpcProf.email) {
+                    return this.mapUserToLocal(rpcProf);
+                }
+            } catch (e) {}
+            try {
+                let q = client
+                    .from('users')
+                    .select('id, auth_user_id, fullname, username, email, role, department_id, status, created_at, profile_photo')
+                    .is('deleted_at', null);
+                if (authUserId) {
+                    q = q.eq('auth_user_id', authUserId);
+                } else if (email) {
+                    q = q.ilike('email', String(email).trim());
+                }
+                const { data, error } = await q.limit(1);
+                if (!error && data && data.length) {
+                    return this.mapUserToLocal(data[0]);
+                }
+            } catch (e) {}
+            if (email) {
+                return await this.findUserByIdentifier(email);
+            }
+            return null;
         },
 
         fetchUsers: async function () {
@@ -1180,6 +1220,7 @@
 
         updateUser: async function (id, updates) {
             if (!client) return null;
+            this.lastError = null;
             try {
                 await sessionReadyPromise;
                 const payload = Object.assign({}, updates);
@@ -1193,8 +1234,13 @@
                     .eq('id', id)
                     .select();
                 if (error) throw error;
-                return (data && data.length) ? this.mapUserToLocal(data[0]) : null;
+                if (!data || !data.length) {
+                    this.lastError = 'No user row updated (verify Super Admin Supabase Auth session & permissions).';
+                    return null;
+                }
+                return this.mapUserToLocal(data[0]);
             } catch (err) {
+                this.lastError = err.message || 'Failed to update user';
                 console.warn('[OVPRE Supabase] updateUser failed:', err.message);
                 return null;
             }
