@@ -71,6 +71,15 @@
         },
 
         // --- MAP SUPABASE SCHEMAS TO LOCAL RECORD SCHEMAS ---
+        getStoragePublicUrl: function (storagePath) {
+            if (!client || !storagePath) return '';
+            if (/^https?:\/\//i.test(String(storagePath))) return String(storagePath);
+            try {
+                const { data } = client.storage.from(SUPABASE_CONFIG.storageBucket).getPublicUrl(String(storagePath));
+                return (data && data.publicUrl) ? data.publicUrl : '';
+            } catch (e) { return ''; }
+        },
+
         mapResearchToLocal: function (r) {
             const sub = r.submitter && typeof r.submitter === 'object' ? r.submitter : null;
             const deptId = r.department_id || (sub && sub.department_id) ? Number(r.department_id || sub.department_id) : null;
@@ -91,8 +100,9 @@
                 progress_status: r.progress_status || (r.status === 'Approved' ? 'Completed' : 'Planning'),
                 created_at: r.created_at ? r.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10),
                 abstract: r.abstract || '',
-                document_filename: r.document_filename || (r.title ? r.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf' : 'document.pdf'),
-                document_url: r.document_url || '',
+                document_id: r.document_id || (r.document && r.document.id) || null,
+                document_filename: r.document_filename || (r.document && (r.document.original_filename || r.document.filename)) || (r.title ? r.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf' : 'document.pdf'),
+                document_url: r.document_url || (r.document && r.document.filename ? this.getStoragePublicUrl(r.document.filename) : ''),
                 submitted_by_id: r.submitted_by || (sub && sub.id) || null,
                 submitted_by_username: sub && sub.username ? String(sub.username).toLowerCase() : '',
                 submitted_by_email: sub && sub.email ? String(sub.email).toLowerCase() : '',
@@ -130,8 +140,9 @@
                 coordinator_remarks: e.coordinator_remarks || '',
                 director_remarks: e.director_remarks || '',
                 executive_remarks: e.executive_remarks || '',
-                document_filename: e.document_filename || (e.project_title ? e.project_title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf' : 'document.pdf'),
-                document_url: e.document_url || '',
+                document_id: e.document_id || (e.document && e.document.id) || null,
+                document_filename: e.document_filename || (e.document && (e.document.original_filename || e.document.filename)) || (e.project_title ? e.project_title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf' : 'document.pdf'),
+                document_url: e.document_url || (e.document && e.document.filename ? this.getStoragePublicUrl(e.document.filename) : ''),
                 submitted_by_id: e.submitted_by || (sub && sub.id) || null,
                 submitted_by_username: sub && sub.username ? String(sub.username).toLowerCase() : '',
                 submitted_by_email: sub && sub.email ? String(sub.email).toLowerCase() : '',
@@ -161,7 +172,7 @@
                 await sessionReadyPromise;
                 let res = await client
                     .from('research_projects')
-                    .select('*, submitter:users!submitted_by(id, username, email, fullname, department_id)')
+                    .select('*, submitter:users!submitted_by(id, username, email, fullname, department_id), document:documents!document_id(id, filename, original_filename)')
                     .order('id', { ascending: false });
                 if (res.error) {
                     res = await client
@@ -218,6 +229,7 @@
                     status: project.status || 'Pending Coordinator Review',
                     workflow_stage: project.stage || 'Proposal',
                     grant_amount: parseFloat(project.budget) || 0,
+                    document_id: project.document_id || null,
                     submitted_by: await this.resolveNumericUserId(user),
                     archived_at: project.archived ? new Date().toISOString() : null
                 };
@@ -276,7 +288,7 @@
                 await sessionReadyPromise;
                 let res = await client
                     .from('extension_projects')
-                    .select('*, submitter:users!submitted_by(id, username, email, fullname, department_id)')
+                    .select('*, submitter:users!submitted_by(id, username, email, fullname, department_id), document:documents!document_id(id, filename, original_filename)')
                     .order('id', { ascending: false });
                 if (res.error) {
                     res = await client
@@ -303,6 +315,7 @@
                     community_partner: project.partner || project.community_partner,
                     budget: parseFloat(project.budget) || 0,
                     location: project.location || '',
+                    document_id: project.document_id || null,
                     status: project.status || 'Pending Coordinator Review',
                     workflow_stage: project.stage || 'Proposal',
                     submitted_by: await this.resolveNumericUserId(user),
@@ -519,6 +532,7 @@
                 department: (deptId && this._deptNameById[deptId]) || college,
                 filename: d.filename || d.original_filename || 'document.pdf',
                 original_filename: d.original_filename || d.filename || 'document.pdf',
+                document_url: d.filename ? this.getStoragePublicUrl(d.filename) : '',
                 uploaded_by: d.uploaded_by || null,
                 submitted_by_id: d.uploaded_by || null,
                 status: d.status || 'Pending',

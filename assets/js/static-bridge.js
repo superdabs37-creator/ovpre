@@ -276,13 +276,16 @@
                     try { sessionStorage.setItem('irecord_user', JSON.stringify(curU)); } catch (e) {}
                 }
             }
-            const page = window.location.pathname.toLowerCase();
-            const isResearch = module === 'research' || page.includes('research.html') || page.includes('dashboard.html');
-            const isExtension = module === 'extension' || page.includes('extension.html') || page.includes('dashboard.html');
-            const isAnnouncements = module === 'announcements' || page.includes('announcements.html') || page.includes('dashboard.html');
-            const isActivities = module === 'activities' || page.includes('activities.html') || page.includes('dashboard.html');
-            const isDocuments = module === 'documents' || page.includes('admin-documents.html') || page.includes('submitted-files.html') || page.includes('dashboard.html');
-            const isNotifications = module === 'notifications' || page.includes('notifications.html');
+            const page = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+            const hasPage = function (name) {
+                return page === '/' + name || page.endsWith('/' + name) || page.includes(name + '.html');
+            };
+            const isResearch = module === 'research' || hasPage('research') || hasPage('dashboard');
+            const isExtension = module === 'extension' || hasPage('extension') || hasPage('dashboard');
+            const isAnnouncements = module === 'announcements' || hasPage('announcements') || hasPage('dashboard');
+            const isActivities = module === 'activities' || hasPage('activities') || hasPage('dashboard');
+            const isDocuments = module === 'documents' || hasPage('admin-documents') || hasPage('submitted-files') || hasPage('dashboard');
+            const isNotifications = module === 'notifications' || hasPage('notifications');
 
             if (isResearch) {
                 const projects = await OVPRE_SUPABASE.fetchResearchProjects();

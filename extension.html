@@ -984,11 +984,11 @@
             const file = fileInput && fileInput.files && fileInput.files[0];
 
             let docFilename = file ? file.name : (title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
-            let docUrl = '';
+            let docUrl = ''; let docId = null;
 
             if (file && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
-                    const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'extension');
+                    const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'extension'); if (uploadRes && uploadRes.path && typeof OVPRE_SUPABASE.createDocument === 'function') { const cd = await OVPRE_SUPABASE.createDocument({ title, description, author: coordinator, department: college, filename: uploadRes.path, original_filename: file.name, status: 'Pending' }); if (cd && cd.id) docId = cd.id; }
                     if (uploadRes && uploadRes.url) {
                         docUrl = uploadRes.url;
                     }
@@ -1023,6 +1023,7 @@
                 created_at: new Date().toISOString().slice(0, 10),
                 description,
                 document_filename: docFilename,
+                document_id: docId,
                 document_url: docUrl,
                 submitted_by_id: currentUser.id || '',
                 submitted_by_username: (currentUser.username || '').toLowerCase(),
@@ -1108,13 +1109,13 @@
             if (!p) return;
 
             let docFilename = p.document_filename;
-            let docUrl = p.document_url || '';
+            let docUrl = p.document_url || ''; let docId = p.document_id || null;
 
             if (file) {
                 docFilename = file.name;
                 if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                     try {
-                        const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'extension');
+                        const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'extension'); if (uploadRes && uploadRes.path && typeof OVPRE_SUPABASE.createDocument === 'function') { const cd = await OVPRE_SUPABASE.createDocument({ title, description, author: coordinator, department: college, filename: uploadRes.path, original_filename: file.name, status: 'Pending' }); if (cd && cd.id) docId = cd.id; }
                         if (uploadRes && uploadRes.url) {
                             docUrl = uploadRes.url;
                         }
@@ -1740,9 +1741,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203b"></script>
+    <script src="assets/js/supabase-client.js?v=20261203c"></script>
     <script src="assets/js/app.js?v=20261111-nofile"></script>
-    <script src="assets/js/static-bridge.js?v=20261203b"></script>
+    <script src="assets/js/static-bridge.js?v=20261203c"></script>
     <script src="assets/js/role-system.js?v=20261111-nofile"></script>
 </body>
 </html>
