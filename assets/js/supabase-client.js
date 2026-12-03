@@ -72,10 +72,13 @@
 
         // --- MAP SUPABASE SCHEMAS TO LOCAL RECORD SCHEMAS ---
         getStoragePublicUrl: function (storagePath) {
-            if (!client || !storagePath) return '';
-            if (/^https?:\/\//i.test(String(storagePath))) return String(storagePath);
+            if (!storagePath) return '';
+            const cleanPath = String(storagePath).trim();
+            if (/^https?:\/\//i.test(cleanPath)) return cleanPath;
+            if (/^(\/)?uploads\//i.test(cleanPath)) return cleanPath.replace(/^\//, '');
+            if (!client) return '';
             try {
-                const { data } = client.storage.from(SUPABASE_CONFIG.storageBucket).getPublicUrl(String(storagePath));
+                const { data } = client.storage.from(SUPABASE_CONFIG.storageBucket).getPublicUrl(cleanPath);
                 return (data && data.publicUrl) ? data.publicUrl : '';
             } catch (e) { return ''; }
         },
@@ -521,7 +524,7 @@
             const college = (deptId && this._deptCodeById[deptId]) || 'CCST';
             const deptFull = (deptId && this._deptNameById[deptId]) || college;
             const pubUrl = d.filename ? this.getStoragePublicUrl(d.filename) : '';
-            const inferredCat = d.category || (String(d.filename || '').startsWith('research/') ? 'Research Paper' : (String(d.filename || '').startsWith('extension/') ? 'Extension Project' : 'Submitted File'));
+            const inferredCat = d.category || ((Number(d.category_id) === 1 || String(d.filename || '').startsWith('research/') || String(d.description || '').toLowerCase().includes('research')) ? 'Research Paper' : ((Number(d.category_id) === 3 || String(d.filename || '').startsWith('extension/') || String(d.description || '').toLowerCase().includes('extension')) ? 'Extension Project' : 'Submitted File'));
             const dateStr = d.submission_date ? String(d.submission_date).slice(0, 10) : (d.created_at ? String(d.created_at).slice(0, 10) : '');
             return {
                 id: d.id,
