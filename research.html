@@ -348,7 +348,7 @@
             </label>
             <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
                 <button class="primary-btn btn-endorse" type="submit" name="dir_action" value="endorse">
-                    <i class="ri-checkbox-circle-line"></i> Grant Final Approval &amp; Endorse to Admin
+                    <i class="ri-checkbox-circle-line"></i> Approve &amp; Endorse to Admin
                 </button>
                 <button class="ghost-btn btn-revision" type="submit" name="dir_action" value="revision">
                     <i class="ri-arrow-go-back-line"></i> Return for Revision
@@ -458,14 +458,7 @@
                             }
                             return true;
                         });
-                        filtered.forEach(item => {
-                            if (item.status === 'Pending Executive Approval') {
-                                item.status = 'Approved';
-                                item.stage = 'Completed';
-                                mutated = true;
-                            }
-                        });
-                        if (mutated) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',filtered);
+                                                if (mutated) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',filtered);
                         return filtered;
                     }
                 }
@@ -1443,11 +1436,11 @@
             };
 
             if (action === 'endorse') {
-                p.status = 'Approved';
-                p.stage = 'Completed';
-                supabaseUpdates.status = 'Approved';
-                supabaseUpdates.workflow_stage = 'Completed';
-                OVPRE.toast('Final Approval granted by Research Director! Endorsed to Admin Repository.', 'success');
+                p.status = 'Pending Executive Approval';
+                p.stage = 'Stage 4: Super Admin Final Approval';
+                supabaseUpdates.status = 'Pending Executive Approval';
+                supabaseUpdates.workflow_stage = 'Stage 4: Super Admin Final Approval';
+                OVPRE.toast('Approved by Research Director and endorsed to Admin for Final Approval!', 'success');
             } else if (action === 'revision') {
                 p.status = 'Needs Revision';
                 p.stage = 'Stage 2: Council Review';
@@ -1539,6 +1532,9 @@
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
                     await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
+                    if (p.document_id && typeof OVPRE_SUPABASE.updateDocument === 'function') {
+                        await OVPRE_SUPABASE.updateDocument(p.document_id, { status: action === 'approve' ? 'Approved' : 'Declined' });
+                    }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] update error:', e);
                 }
@@ -1750,9 +1746,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203f"></script>
-    <script src="assets/js/app.js?v=20261203f"></script>
-    <script src="assets/js/static-bridge.js?v=20261203f"></script>
+    <script src="assets/js/supabase-client.js?v=20261203k"></script>
+    <script src="assets/js/app.js?v=20261203k"></script>
+    <script src="assets/js/static-bridge.js?v=20261203k"></script>
     <script src="assets/js/role-system.js?v=20261111-nofile"></script>
 </body>
 </html>
