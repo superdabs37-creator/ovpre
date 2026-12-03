@@ -290,17 +290,13 @@
                     </div>
                     <div>
                         <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Priority</label>
-                        <select id="annPriority" onchange="updateExpiryFromPriority()" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff;">
+                        <select id="annPriority" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff;">
                             <option value="Normal">Normal (7 Days)</option>
                             <option value="Medium">Medium (3 Days)</option>
                             <option value="High">High (Within This Day)</option>
                             <option value="Urgent">Urgent (Within 1 Hour)</option>
                         </select>
                     </div>
-                </div>
-                <div>
-                    <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Expiry Schedule (Auto-set by Priority)</label>
-                    <input type="text" id="annExpiry" readonly placeholder="Auto-calculated based on priority" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #f8fafc; color: #334155; cursor: default;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Announcement Message / Body</label>
@@ -677,7 +673,6 @@
             document.getElementById('annTitle').value = '';
             document.getElementById('annAudience').value = 'All';
             document.getElementById('annPriority').value = 'Normal';
-            updateExpiryFromPriority();
             document.getElementById('annContent').value = '';
             openModal('announcementEditorModal');
         }
@@ -692,7 +687,7 @@
             document.getElementById('annTitle').value = a.title;
             document.getElementById('annAudience').value = a.audience;
             document.getElementById('annPriority').value = a.priority || 'Normal';
-            document.getElementById('annExpiry').value = a.expiry || computeExpiryFromPriority(a.priority || 'Normal');
+            // Expiry automatically calculated from priority on save
             document.getElementById('annContent').value = a.content;
             openModal('announcementEditorModal');
         }
@@ -716,7 +711,7 @@
             const title = document.getElementById('annTitle').value.trim();
             const audience = document.getElementById('annAudience').value;
             const priority = document.getElementById('annPriority').value;
-            const expiry = document.getElementById('annExpiry').value.trim() || computeExpiryFromPriority(priority);
+            const expiry = computeExpiryFromPriority(priority);
             const content = document.getElementById('annContent').value.trim();
 
             const all = getStoredAnnouncements();
