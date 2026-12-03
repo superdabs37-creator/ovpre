@@ -333,6 +333,7 @@
                 if (Array.isArray(acts) && acts.length) {
                     const mapped = acts.map(a => OVPRE_SUPABASE.mapActivityToLocal ? OVPRE_SUPABASE.mapActivityToLocal(a) : a);
                     OVPRE.store.set('ovpre_activities', mapped);
+                    OVPRE.store.set('ovpre_calendar_activities', mapped);
                     if (typeof window.renderActivities === 'function') window.renderActivities();
                     if (typeof window.renderCalendar === 'function') window.renderCalendar();
                     if (typeof window.renderDocuments === 'function') window.renderDocuments();

@@ -460,6 +460,7 @@
                 approval_status: a.approval_status || 'Approved',
                 created_by: a.created_by || null,
                 created_at: a.created_at ? String(a.created_at).slice(0, 10) : '',
+                archived_at: a.archived_at || null,
                 archived: Boolean(a.archived_at)
             };
         },
