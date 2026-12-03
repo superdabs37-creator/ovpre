@@ -330,7 +330,7 @@
             </label>
             <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
                 <button class="primary-btn btn-endorse" type="submit" name="dir_action" value="endorse">
-                    <i class="ri-checkbox-circle-line"></i> Endorse to Super Admin
+                    <i class="ri-checkbox-circle-line"></i> Grant Final Approval &amp; Endorse to Admin
                 </button>
                 <button class="ghost-btn btn-revision" type="submit" name="dir_action" value="revision">
                     <i class="ri-arrow-go-back-line"></i> Return for Revision
@@ -1439,12 +1439,12 @@
             };
 
             if (action === 'endorse') {
-                p.status = 'Pending Executive Approval';
-                p.stage = 'Stage 4: Super Admin Final Approval';
-                p.progress_status = 'Planning';
-                supabaseUpdates.status = 'Pending Executive Approval';
-                supabaseUpdates.workflow_stage = 'Stage 4: Super Admin Final Approval';
-                OVPRE.toast('Endorsed by Extension Director to Super Admin for Final Approval!', 'success');
+                p.status = 'Approved';
+                p.stage = 'Completed';
+                p.progress_status = 'Ongoing';
+                supabaseUpdates.status = 'Approved';
+                supabaseUpdates.workflow_stage = 'Completed';
+                OVPRE.toast('Final Approval granted by Extension Director! Endorsed to Admin Repository.', 'success');
             } else if (action === 'revision') {
                 p.status = 'Needs Revision';
                 p.stage = 'Stage 2: Council Review';

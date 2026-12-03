@@ -678,7 +678,7 @@
                 const isAwaitingReview = function (st) {
                     const s = String(st || '').toLowerCase();
                     if (isAdmin) {
-                        return s.includes('executive');
+                        return s.includes('approved') || s.includes('completed') || s.includes('executive');
                     }
                     if (role.includes('director')) {
                         return s.includes('director') || s === 'under review';
