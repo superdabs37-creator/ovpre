@@ -397,6 +397,7 @@
                 <div style="margin-top: 6px;" id="detailAbstractWrap"><strong>Abstract:</strong> <div id="detailAbstract" style="margin-top: 4px; line-height: 1.5; color: #334155;"></div></div>
             </div>
             <div id="detailWorkflowTrail" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;"></div>
+            <div id="detailWorkflowActions" style="display: none; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; margin-bottom: 14px;"></div>
             <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; flex-wrap: wrap;">
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                     <button type="button" class="primary-btn action-btn" onclick="openDocPreviewFromDetails()" style="background: #15803d; color: #ffffff; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
@@ -1633,6 +1634,40 @@
                 archBtn.innerHTML = '<i class="ri-download-2-line"></i> <span>Archive Proposal</span>';
             }
 
+            const wfActions = document.getElementById('detailWorkflowActions');
+            if (wfActions) {
+                const currentUser = getCurrentUserObj();
+                const userRole = getCurrentUserRole();
+                const isExecutive = (userRole === 'Super Admin' || userRole === 'OVPRE Admin');
+                const isCoordinator = (userRole === 'Research Coordinator');
+                const isCouncil = (userRole === 'COUNCIL Research');
+                const isDirector = (userRole === 'Research Director');
+                const isFaculty = (userRole === 'Faculty Researcher' || userRole === 'Researcher');
+                const pStatus = p.status || 'Pending Coordinator Review';
+                let btns = '';
+                if (!p.archived) {
+                    if (isCoordinator && isSameDepartment(p, currentUser) && ['Pending Coordinator Review', 'Pending', 'Under Review'].includes(pStatus)) {
+                        btns += '<button type="button" class="primary-btn action-btn" style="background:#15803d;color:#fff;" onclick="OVPRE.closeModal(\'detailsModal\'); openCoordModal(' + p.id + ', false);"><i class="ri-check-double-line"></i><span>Approve &amp; Endorse to COUNCIL</span></button>';
+                        btns += '<button type="button" class="ghost-btn action-btn" style="color:#c2410c;border:1px solid #fed7aa;background:#fff7ed;" onclick="OVPRE.closeModal(\'detailsModal\'); openCoordModal(' + p.id + ', true);"><i class="ri-arrow-go-back-line"></i><span>Return for Revision</span></button>';
+                    } else if (isCouncil && isSameDepartment(p, currentUser) && pStatus === 'Pending Council Review') {
+                        btns += '<button type="button" class="primary-btn action-btn" style="background:#7c3aed;color:#fff;" onclick="OVPRE.closeModal(\'detailsModal\'); openCouncilModal(' + p.id + ', false);"><i class="ri-shield-check-line"></i><span>Approve &amp; Endorse to Director</span></button>';
+                        btns += '<button type="button" class="ghost-btn action-btn" style="color:#c2410c;border:1px solid #fed7aa;background:#fff7ed;" onclick="OVPRE.closeModal(\'detailsModal\'); openCouncilModal(' + p.id + ', true);"><i class="ri-arrow-go-back-line"></i><span>Return for Revision</span></button>';
+                    } else if (isDirector && ['Pending Director Review', 'Under Review'].includes(pStatus)) {
+                        btns += '<button type="button" class="primary-btn action-btn" style="background:#1d4ed8;color:#fff;" onclick="OVPRE.closeModal(\'detailsModal\'); openDirModal(' + p.id + ');"><i class="ri-award-line"></i><span>Review &amp; Approve (Endorse to Admin)</span></button>';
+                    } else if (isExecutive && pStatus === 'Pending Executive Approval') {
+                        btns += '<button type="button" class="primary-btn action-btn" style="background:#7e22ce;color:#fff;" onclick="OVPRE.closeModal(\'detailsModal\'); openExecModal(' + p.id + ');"><i class="ri-checkbox-circle-line"></i><span>Review &amp; Grant Final Approval</span></button>';
+                    } else if ((isFaculty || isCoordinator) && isMyProposal(p) && pStatus === 'Needs Revision') {
+                        btns += '<button type="button" class="primary-btn action-btn" style="background:#0284c7;color:#fff;" onclick="OVPRE.closeModal(\'detailsModal\'); openResubmitModal(' + p.id + ');"><i class="ri-refresh-line"></i><span>Resubmit Proposal</span></button>';
+                    }
+                }
+                if (btns) {
+                    wfActions.innerHTML = '<strong style="width:100%;font-size:0.82rem;color:#166534;text-transform:uppercase;letter-spacing:0.03em;">Review &amp; Approval Action</strong>' + btns;
+                    wfActions.style.display = 'flex';
+                } else {
+                    wfActions.innerHTML = '';
+                    wfActions.style.display = 'none';
+                }
+            }
             OVPRE.openModal('detailsModal');
         }
 
@@ -1765,9 +1800,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203l"></script>
-    <script src="assets/js/app.js?v=20261203l"></script>
-    <script src="assets/js/static-bridge.js?v=20261203l"></script>
+    <script src="assets/js/supabase-client.js?v=20261203o"></script>
+    <script src="assets/js/app.js?v=20261203o"></script>
+    <script src="assets/js/static-bridge.js?v=20261203o"></script>
     <script src="assets/js/role-system.js?v=20261111-nofile"></script>
 </body>
 </html>
