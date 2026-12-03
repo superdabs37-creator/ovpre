@@ -1046,25 +1046,23 @@
             const isApprove = (decision === 'approve');
             const today = new Date().toISOString().slice(0, 10);
 
-            if (!remarks && isApprove && stage !== 'exec') {
-                OVPRE.toast('Please enter short review/endorsement remarks.', 'warning');
-                if (remarksEl) remarksEl.focus();
-                return;
-            }
-            if (!remarks && !isApprove) {
-                OVPRE.toast('Please provide remarks before declining.', 'warning');
-                if (remarksEl) remarksEl.focus();
-                return;
-            }
+            const defaultApproveNote = stage === 'coord'
+                ? ('Endorsed by ' + (deptCode || 'College') + ' Coordinator.')
+                : stage === 'council'
+                    ? ('Approved and endorsed by ' + (deptCode || 'College') + ' COUNCIL Research.')
+                    : stage === 'dir'
+                        ? ('Evaluated and endorsed by ' + opts.dirTitle + '.')
+                        : opts.execDefaultRemark;
+            const resolvedRemarks = remarks || (isApprove ? defaultApproveNote : opts.declineDefaultRemark);
+            let supabaseUpdates = { status_remarks: resolvedRemarks };
 
-            let supabaseUpdates = { status_remarks: remarks };
 
             if (stage === 'coord') {
                 if (userRole !== 'Extension Coordinator' || !isSameDepartment(p, currentUser)) {
                     OVPRE.toast('Access Denied: Only the assigned college Extension Coordinator can review this project.', 'error');
                     return;
                 }
-                p.coordinator_remarks = remarks;
+                p.coordinator_remarks = resolvedRemarks;
                 p.coordinator_name = fullname + (deptCode ? ` (${deptCode} Coordinator)` : '');
                 p.coordinator_reviewed_at = today;
                 if (isApprove) {
@@ -1091,7 +1089,7 @@
                 const appBudget = budgetEl ? (parseFloat(budgetEl.value) || 0) : (p.approved_budget || p.budget || 0);
                 p.evaluation_rating = rating;
                 p.approved_budget = appBudget;
-                p.director_remarks = remarks;
+                p.director_remarks = resolvedRemarks;
                 p.director_name = fullname || 'Extension Director';
                 p.director_reviewed_at = today;
                 supabaseUpdates.evaluation_rating = parseFloat(rating) || null;
@@ -1114,7 +1112,7 @@
                     OVPRE.toast('Access Denied: Only Executive Administration can grant final approval.', 'error');
                     return;
                 }
-                const finalRemark = remarks || 'Approved for implementation under University Extension and Community Engagement Program. Fund release and MOA execution authorized.';
+                const finalRemark = resolvedRemarks;
                 p.executive_remarks = finalRemark;
                 p.executive_name = fullname || 'Super Administrator';
                 p.executive_approved_at = today;
@@ -1257,6 +1255,7 @@
                 const userRole = getCurrentUserRole();
                 const isExecutive = (userRole === 'Super Admin' || userRole === 'OVPRE Admin');
                 const isCoordinator = (userRole === 'Extension Coordinator');
+                
                 const isDirector = (userRole === 'Extension Director');
                 const isFaculty = (userRole === 'Faculty Extensionist' || userRole === 'Extensionist');
                 const pStatus = p.status || 'Pending Coordinator Review';
@@ -1264,9 +1263,8 @@
                 let reviewStage = null;
                 let headingLabel = '';
                 let approveLabel = '';
-                let declineLabel = 'Decline Project';
+                let declineLabel = 'Decline';
                 let defaultRemarks = '';
-                let placeholderText = 'Enter evaluation remarks / endorsement note...';
                 let showDirFields = false;
 
                 if (!p.archived) {
@@ -1283,36 +1281,42 @@
                         showDirFields = true;
                     } else if (isExecutive && pStatus !== 'Declined') {
                         reviewStage = 'exec';
-                        headingLabel = pStatus === 'Pending Executive Approval' ? 'Executive Final Approval' : ('Executive Approval (' + OVPRE.h(pStatus) + ')');
+                        headingLabel = pStatus === 'Pending Executive Approval'
+                            ? 'Executive Final Approval'
+                            : (pStatus === 'Approved' || pStatus === 'Completed')
+                                ? 'Executive Decision (Approved)'
+                                : ('Executive Approval (' + OVPRE.h(pStatus) + ')');
                         approveLabel = 'Grant Final Approval';
                         declineLabel = 'Disapprove';
-                        defaultRemarks = p.executive_remarks || 'Approved for implementation under University Extension and Community Engagement Program. Fund release and MOA execution authorized.';
+                        defaultRemarks = p.executive_remarks || '';
                     }
                 }
 
                 if (reviewStage) {
                     const dirInputsHtml = showDirFields ? `
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; width: 100%; margin-bottom: 10px;">
-                            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 600; color: #475569;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; width: 100%;">
+                            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; font-weight: 600; color: #475569;">
                                 <span>Evaluation Rating (0–100)</span>
-                                <input type="number" step="0.01" min="0" max="100" id="inlineDirRating" value="${OVPRE.h(p.evaluation_rating || '90.00')}" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; color: #0f172a; background: #ffffff;">
+                                <input type="number" step="0.01" min="0" max="100" id="inlineDirRating" value="${OVPRE.h(p.evaluation_rating || '90.00')}" style="height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; color: #0f172a; background: #ffffff;">
                             </label>
-                            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 600; color: #475569;">
+                            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; font-weight: 600; color: #475569;">
                                 <span>Approved Allocation (PHP)</span>
-                                <input type="number" step="0.01" min="0" id="inlineDirBudget" value="${OVPRE.h(String(p.approved_budget || p.budget || 0))}" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; color: #0f172a; background: #ffffff;">
+                                <input type="number" step="0.01" min="0" id="inlineDirBudget" value="${OVPRE.h(String(p.approved_budget || p.budget || 0))}" style="height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; color: #0f172a; background: #ffffff;">
                             </label>
                         </div>
                     ` : '';
 
+                    const isAlreadyApproved = (isExecutive && (pStatus === 'Approved' || pStatus === 'Completed'));
                     wfActions.innerHTML = `
                         <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <span style="font-size: 0.78rem; font-weight: 700; color: #475569; letter-spacing: 0.03em; text-transform: uppercase;">${headingLabel}</span>
+                                <span style="font-size: 0.76rem; font-weight: 700; color: #475569; letter-spacing: 0.04em; text-transform: uppercase;">${headingLabel}</span>
+                                <span style="font-size: 0.74rem; color: #64748b; font-weight: 600;">${OVPRE.h(pStatus)}</span>
                             </div>
                             ${dirInputsHtml}
-                            <textarea id="inlineReviewRemarks" rows="2" placeholder="${placeholderText}" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.86rem; line-height: 1.45; color: #1e293b; background: #ffffff; resize: vertical;">${OVPRE.h(defaultRemarks)}</textarea>
+                            <input type="text" id="inlineReviewRemarks" value="${OVPRE.h(defaultRemarks)}" placeholder="Remarks or endorsement note (optional)..." style="width: 100%; height: 36px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; color: #1e293b; background: #ffffff;">
                             <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
-                                ${(isExecutive && (pStatus === 'Approved' || pStatus === 'Completed')) ? '' : `
+                                ${isAlreadyApproved ? '' : `
                                     <button type="button" onclick="submitInlineWorkflowAction('${reviewStage}', 'approve')" style="height: 36px; padding: 0 15px; border-radius: 8px; border: 1px solid #15803d; background: #15803d; color: #ffffff; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); transition: all 0.15s ease;">
                                         <i class="ri-check-double-line"></i><span>${approveLabel}</span>
                                     </button>
@@ -1326,6 +1330,16 @@
                     wfActions.style.display = 'flex';
                 } else if (!p.archived && (isFaculty || isCoordinator) && isMyExtension(p) && pStatus === 'Needs Revision') {
                     wfActions.innerHTML = '<span style="font-size:0.78rem;font-weight:700;color:#475569;letter-spacing:0.02em;text-transform:uppercase;">Revision Requested</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openResubmitModal(' + p.id + ');"><i class="ri-refresh-line"></i><span>Resubmit</span></button></div>';
+                    wfActions.style.display = 'flex';
+                } else if (!p.archived) {
+                    const isDone = (pStatus === 'Approved' || pStatus === 'Completed');
+                    const isDec = (pStatus === 'Declined');
+                    const pillStyle = isDone
+                        ? 'background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;'
+                        : isDec
+                            ? 'background:#fef2f2;color:#dc2626;border:1px solid #fecaca;'
+                            : 'background:#f8fafc;color:#475569;border:1px solid #cbd5e1;';
+                    wfActions.innerHTML = '<span style="font-size:0.76rem;font-weight:700;color:#475569;letter-spacing:0.03em;text-transform:uppercase;">Workflow Status</span><span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:0.78rem;font-weight:600;' + pillStyle + '">' + OVPRE.h(pStatus) + '</span>';
                     wfActions.style.display = 'flex';
                 } else {
                     wfActions.innerHTML = '';
