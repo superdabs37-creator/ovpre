@@ -340,7 +340,7 @@
     <!-- DETAILS MODAL -->
     <div class="modal" id="detailsModal" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="modal-backdrop" data-close-modal></div>
-        <article class="modal-card" style="max-width: 660px;">
+        <article class="modal-card" style="max-width: 680px;">
             <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
             <div class="activity-modal-head" style="margin-bottom: 12px;">
                 <span class="category-badge" id="detailStage">Extension</span>
@@ -356,18 +356,20 @@
             </div>
             <div id="detailWorkflowTrail" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;"></div>
             <div id="detailWorkflowActions" style="display: none; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; padding: 12px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 14px;"></div>
-            <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 10px; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; flex-wrap: wrap;">
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <button type="button" class="primary-btn action-btn" onclick="openDocPreviewFromDetails()" style="background: #15803d; color: #ffffff; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
-                        <i class="ri-file-pdf-2-line"></i> <span>View PDF Document</span>
+                    <button type="button" onclick="openDocPreviewFromDetails()" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #15803d; background: #15803d; color: #ffffff; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); transition: all 0.15s ease;">
+                        <i class="ri-file-pdf-2-line" style="font-size: 0.92rem;"></i> <span>View PDF</span>
                     </button>
-                    <a id="detailDownloadBtn" href="#" download class="ghost-btn action-btn" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
-                        <i class="ri-download-line"></i> <span>Download</span>
+                    <a id="detailDownloadBtn" href="#" download style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); transition: all 0.15s ease;">
+                        <i class="ri-download-2-line" style="font-size: 0.92rem; color: #475569;"></i> <span>Download</span>
                     </a>
                 </div>
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <button type="button" class="action-btn btn-archive-natural" id="detailArchiveBtn" onclick="toggleArchiveFromDetails()"><i class="ri-download-2-line"></i> <span>Archive Project</span></button>
-                    <button type="button" class="modal-cancel-btn" data-close-modal>Close</button>
+                    <button type="button" id="detailArchiveBtn" onclick="toggleArchiveFromDetails()" style="height: 36px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); transition: all 0.15s ease;">
+                        <i class="ri-archive-line" style="font-size: 0.92rem;"></i> <span>Archive</span>
+                    </button>
+                    <button type="button" data-close-modal style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;">Close</button>
                 </div>
             </div>
         </article>
@@ -1466,9 +1468,9 @@
 
             const archBtn = document.getElementById('detailArchiveBtn');
             if (p.archived) {
-                archBtn.innerHTML = '<i class="ri-arrow-go-back-line"></i> <span>Restore Project</span>';
+                archBtn.innerHTML = '<i class="ri-arrow-go-back-line" style="font-size: 0.92rem;"></i> <span>Restore</span>';
             } else {
-                archBtn.innerHTML = '<i class="ri-download-2-line"></i> <span>Archive Project</span>';
+                archBtn.innerHTML = '<i class="ri-archive-line" style="font-size: 0.92rem;"></i> <span>Archive</span>';
             }
 
             const wfActions = document.getElementById('detailWorkflowActions');
