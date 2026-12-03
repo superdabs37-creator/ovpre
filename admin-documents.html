@@ -413,11 +413,8 @@
             <small id="manageDocMeta" style="color: #64748b; margin-top: -8px; display: block;"></small>
             <div class="record-modal-actions" style="margin-top: 10px;">
                 <button class="ghost-btn action-btn" type="button" id="managePreviewBtn"><i class="ri-eye-line"></i><span>Preview</span></button>
-                <a class="ghost-btn action-btn" id="manageDownloadBtn" download><i class="ri-download-line"></i><span>Download</span></a>
                 <button class="ghost-btn action-btn" type="button" id="manageTimelineBtn"><i class="ri-time-line"></i><span>Timeline</span></button>
                 <button class="ghost-btn action-btn" type="button" id="manageVersionsBtn"><i class="ri-git-branch-line"></i><span>Versions</span></button>
-                <a class="primary-btn action-btn" id="manageWorkflowLinkBtn" href="research.html" style="display: none;"><i class="ri-arrow-right-up-line"></i><span>Open in Research Module</span></a>
-                <button class="action-btn btn-archive-natural" type="button" id="manageArchiveBtn"><i class="ri-download-2-line"></i><span>Archive</span></button>
             </div>
         </article>
     </div>
@@ -889,10 +886,6 @@
             document.getElementById('manageDocTitle').textContent = doc.title;
             document.getElementById('manageDocMeta').textContent = doc.category_name + ' | ' + doc.original_filename + ' | Author: ' + doc.author;
 
-            const dl = document.getElementById('manageDownloadBtn');
-            dl.setAttribute('download', doc.original_filename);
-            dl.setAttribute('href', doc.file_url || doc.document_url || ('data:application/pdf;charset=utf-8,' + encodeURIComponent('OVPRE Document: ' + doc.title)));
-
             document.getElementById('managePreviewBtn').onclick = () => {
                 OVPRE.closeModal('manageDocModal');
                 openDocPreview(doc.id);
@@ -907,39 +900,6 @@
                 OVPRE.closeModal('manageDocModal');
                 openVersionsModal(doc.id);
             };
-
-            const wfBtn = document.getElementById('manageWorkflowLinkBtn');
-            if (wfBtn) {
-                const mem = window.__OVPRE_MEM_STORE__ || {};
-                const resMatch = Array.isArray(mem['ovpre_research_projects']) ? mem['ovpre_research_projects'].find(p => String('res-' + p.id) === String(doc.id) || (p.document_id && String(p.document_id) === String(doc.id)) || (p.title && doc.title && p.title.trim().toLowerCase() === doc.title.trim().toLowerCase())) : null;
-                const extMatch = !resMatch && Array.isArray(mem['ovpre_extension_projects']) ? mem['ovpre_extension_projects'].find(p => String('ext-' + p.id) === String(doc.id) || (p.document_id && String(p.document_id) === String(doc.id)) || (p.title && doc.title && p.title.trim().toLowerCase() === doc.title.trim().toLowerCase())) : null;
-                if (resMatch) {
-                    wfBtn.href = 'research.html?open_modal=1#proposal-' + encodeURIComponent(resMatch.id);
-                    wfBtn.innerHTML = '<i class="ri-flask-line"></i><span>Open in Research</span>';
-                    wfBtn.style.display = 'inline-flex';
-                } else if (extMatch) {
-                    wfBtn.href = 'extension.html?open_modal=1#project-' + encodeURIComponent(extMatch.id);
-                    wfBtn.innerHTML = '<i class="ri-community-line"></i><span>Open in Extension</span>';
-                    wfBtn.style.display = 'inline-flex';
-                } else {
-                    wfBtn.style.display = 'none';
-                }
-            }
-
-            const archBtn = document.getElementById('manageArchiveBtn');
-            if (doc.archived) {
-                archBtn.innerHTML = '<i class="ri-arrow-go-back-line"></i><span>Retrieve</span>';
-                archBtn.onclick = () => {
-                    OVPRE.closeModal('manageDocModal');
-                    openRestoreModal(doc.id);
-                };
-            } else {
-                archBtn.innerHTML = '<i class="ri-download-2-line"></i><span>Archive</span>';
-                archBtn.onclick = () => {
-                    toggleArchiveDoc(doc.id);
-                };
-            }
-
             OVPRE.openModal('manageDocModal');
         }
 
