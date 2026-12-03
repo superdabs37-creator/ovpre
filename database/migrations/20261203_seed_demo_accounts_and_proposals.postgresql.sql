@@ -1,5 +1,5 @@
 -- Migration: Seed missing demo accounts per college + institutional directors + example proposals/files per college
--- Pure SQL (no DO $$ blocks) for 100% compatibility with Supabase SQL Editor
+-- Pure SQL (no DO $$ blocks, explicit enum casts & direct literals) for 100% compatibility with Supabase SQL Editor
 -- Default password for all newly created demo accounts: DemoPass123!
 
 BEGIN;
@@ -17,6 +17,17 @@ VALUES
     (7, 'College of Teacher Education'),
     (8, 'College of Tourism and Hospitality Management'),
     (9, 'College of Accountancy')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.categories (id, category_name)
+VALUES
+    (1, 'Research Proposal'),
+    (2, 'Research Report'),
+    (3, 'Extension Project'),
+    (4, 'Accomplishment Report'),
+    (5, 'Publication'),
+    (6, 'Memorandum'),
+    (7, 'Administrative Record')
 ON CONFLICT (id) DO NOTHING;
 
 -- 1. Insert missing accounts into auth.users
@@ -136,130 +147,196 @@ WHERE NOT EXISTS (
        OR (u.department_id IS NOT DISTINCT FROM da.dept_id AND u.role = da.role_name AND u.status = 'Active' AND u.deleted_at IS NULL)
 );
 
--- 4. Seed demo documents for example proposals per college
+-- 4. Seed demo documents per college (separate statements so status casts cleanly to document_status_enum)
+-- 4a. Stage 1 Research documents (Faculty -> RIUH/COORDINATOR)
 WITH colleges AS (
     SELECT * FROM (VALUES
         (1, 'ccst', 'CCST'), (2, 'coe', 'COE'), (3, 'conahs', 'CONAHS'),
         (4, 'cas', 'CAS'), (5, 'cba', 'CBA'), (6, 'chk', 'CHK'),
         (7, 'cte', 'CTE'), (8, 'cthm', 'CTHM'), (9, 'coa', 'COA')
     ) AS c(dept_id, code_lower, code_upper)
-),
-sample_docs AS (
-    SELECT
-        c.dept_id,
-        c.code_upper || ' Smart Academic Analytics & Innovation Study' AS title,
-        'Example research proposal submitted by ' || c.code_upper || ' Faculty Researcher for RIUH/COORDINATOR screening.' AS description,
-        c.code_upper || ' Faculty Researcher' AS author,
-        'research/' || c.code_lower || '_research_proposal_stage1.pdf' AS filename,
-        c.code_lower || '_research_proposal_stage1.pdf' AS original_filename,
-        (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1) AS uploader_id,
-        'Pending' AS doc_status
-    FROM colleges c
-    UNION ALL
-    SELECT
-        c.dept_id,
-        c.code_upper || ' Curriculum Enhancement & Quality Assessment',
-        'Example proposal submitted by ' || c.code_upper || ' RIUH/COORDINATOR Research for COUNCIL review.',
-        c.code_upper || ' RIUH/COORDINATOR Research',
-        'research/' || c.code_lower || '_coordinator_proposal_stage2.pdf',
-        c.code_lower || '_coordinator_proposal_stage2.pdf',
-        (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Research Coordinator' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
-        'Under Review'
-    FROM colleges c
-    UNION ALL
-    SELECT
-        c.dept_id,
-        c.code_upper || ' Institutional Impact Evaluation Study',
-        'Endorsed by ' || c.code_upper || ' COUNCIL Research for Research Director Final Approval.',
-        c.code_upper || ' Faculty Researcher',
-        'research/' || c.code_lower || '_council_endorsed_stage3.pdf',
-        c.code_lower || '_council_endorsed_stage3.pdf',
-        (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
-        'Under Review'
-    FROM colleges c
-    UNION ALL
-    SELECT
-        c.dept_id,
-        c.code_upper || ' Community Outreach & Capacity Building Program',
-        'Extension project proposal for ' || c.code_upper || ' community partner.',
-        c.code_upper || ' Faculty Extensionist',
-        'extension/' || c.code_lower || '_extension_proposal.pdf',
-        c.code_lower || '_extension_proposal.pdf',
-        (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
-        CASE WHEN c.dept_id % 4 = 0 THEN 'Approved' ELSE 'Pending' END
-    FROM colleges c
 )
-INSERT INTO public.documents (title, description, author, department_id, filename, original_filename, uploaded_by, status, submission_date)
+INSERT INTO public.documents (title, category_id, description, author, department_id, filename, original_filename, uploaded_by, status, submission_date)
 SELECT
-    sd.title, sd.description, sd.author, sd.dept_id, sd.filename, sd.original_filename, sd.uploader_id, sd.doc_status, CURRENT_DATE
-FROM sample_docs sd
-WHERE sd.uploader_id IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM public.documents d WHERE d.title = sd.title);
+    c.code_upper || ' Smart Academic Analytics & Innovation Study',
+    1,
+    'Example research proposal submitted by ' || c.code_upper || ' Faculty Researcher for RIUH/COORDINATOR screening.',
+    c.code_upper || ' Faculty Researcher',
+    c.dept_id,
+    'research/' || c.code_lower || '_research_proposal_stage1.pdf',
+    c.code_lower || '_research_proposal_stage1.pdf',
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Pending'::document_status_enum,
+    CURRENT_DATE
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.documents d WHERE d.title = c.code_upper || ' Smart Academic Analytics & Innovation Study');
 
--- 5. Seed example Research Proposals per college (across Stage 1, Stage 2, and Stage 3)
+-- 4b. Stage 2 Research documents (RIUH/COORDINATOR -> COUNCIL)
+WITH colleges AS (
+    SELECT * FROM (VALUES
+        (1, 'ccst', 'CCST'), (2, 'coe', 'COE'), (3, 'conahs', 'CONAHS'),
+        (4, 'cas', 'CAS'), (5, 'cba', 'CBA'), (6, 'chk', 'CHK'),
+        (7, 'cte', 'CTE'), (8, 'cthm', 'CTHM'), (9, 'coa', 'COA')
+    ) AS c(dept_id, code_lower, code_upper)
+)
+INSERT INTO public.documents (title, category_id, description, author, department_id, filename, original_filename, uploaded_by, status, submission_date)
+SELECT
+    c.code_upper || ' Curriculum Enhancement & Quality Assessment',
+    1,
+    'Example proposal submitted by ' || c.code_upper || ' RIUH/COORDINATOR Research for COUNCIL review.',
+    c.code_upper || ' RIUH/COORDINATOR Research',
+    c.dept_id,
+    'research/' || c.code_lower || '_coordinator_proposal_stage2.pdf',
+    c.code_lower || '_coordinator_proposal_stage2.pdf',
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Research Coordinator' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Under Review'::document_status_enum,
+    CURRENT_DATE
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Research Coordinator' AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.documents d WHERE d.title = c.code_upper || ' Curriculum Enhancement & Quality Assessment');
+
+-- 4c. Stage 3 Research documents (COUNCIL -> Research Director)
+WITH colleges AS (
+    SELECT * FROM (VALUES
+        (1, 'ccst', 'CCST'), (2, 'coe', 'COE'), (3, 'conahs', 'CONAHS'),
+        (4, 'cas', 'CAS'), (5, 'cba', 'CBA'), (6, 'chk', 'CHK'),
+        (7, 'cte', 'CTE'), (8, 'cthm', 'CTHM'), (9, 'coa', 'COA')
+    ) AS c(dept_id, code_lower, code_upper)
+)
+INSERT INTO public.documents (title, category_id, description, author, department_id, filename, original_filename, uploaded_by, status, submission_date)
+SELECT
+    c.code_upper || ' Institutional Impact Evaluation Study',
+    1,
+    'Endorsed by ' || c.code_upper || ' COUNCIL Research for Research Director Final Approval.',
+    c.code_upper || ' Faculty Researcher',
+    c.dept_id,
+    'research/' || c.code_lower || '_council_endorsed_stage3.pdf',
+    c.code_lower || '_council_endorsed_stage3.pdf',
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Under Review'::document_status_enum,
+    CURRENT_DATE
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.documents d WHERE d.title = c.code_upper || ' Institutional Impact Evaluation Study');
+
+-- 4d. Extension documents (Pending)
+WITH colleges AS (
+    SELECT * FROM (VALUES
+        (1, 'ccst', 'CCST'), (2, 'coe', 'COE'), (3, 'conahs', 'CONAHS'),
+        (5, 'cba', 'CBA'), (6, 'chk', 'CHK'), (7, 'cte', 'CTE'), (9, 'coa', 'COA')
+    ) AS c(dept_id, code_lower, code_upper)
+)
+INSERT INTO public.documents (title, category_id, description, author, department_id, filename, original_filename, uploaded_by, status, submission_date)
+SELECT
+    c.code_upper || ' Community Outreach & Capacity Building Program',
+    3,
+    'Extension project proposal for ' || c.code_upper || ' community partner.',
+    c.code_upper || ' Faculty Extensionist',
+    c.dept_id,
+    'extension/' || c.code_lower || '_extension_proposal.pdf',
+    c.code_lower || '_extension_proposal.pdf',
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Pending'::document_status_enum,
+    CURRENT_DATE
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.documents d WHERE d.title = c.code_upper || ' Community Outreach & Capacity Building Program');
+
+-- 4e. Extension documents (Approved, CAS & CTHM)
+WITH colleges AS (
+    SELECT * FROM (VALUES (4, 'cas', 'CAS'), (8, 'cthm', 'CTHM')) AS c(dept_id, code_lower, code_upper)
+)
+INSERT INTO public.documents (title, category_id, description, author, department_id, filename, original_filename, uploaded_by, status, submission_date)
+SELECT
+    c.code_upper || ' Community Outreach & Capacity Building Program',
+    3,
+    'Extension project proposal for ' || c.code_upper || ' community partner.',
+    c.code_upper || ' Faculty Extensionist',
+    c.dept_id,
+    'extension/' || c.code_lower || '_extension_proposal.pdf',
+    c.code_lower || '_extension_proposal.pdf',
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Approved'::document_status_enum,
+    CURRENT_DATE
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.documents d WHERE d.title = c.code_upper || ' Community Outreach & Capacity Building Program');
+
+-- 5. Seed example Research Proposals per college (Stage 1, Stage 2, and Stage 3)
+-- 5a. Stage 1: Pending Coordinator Review
 WITH colleges AS (
     SELECT * FROM (VALUES
         (1, 'CCST'), (2, 'COE'), (3, 'CONAHS'),
         (4, 'CAS'), (5, 'CBA'), (6, 'CHK'),
         (7, 'CTE'), (8, 'CTHM'), (9, 'COA')
     ) AS c(dept_id, code_upper)
-),
-sample_research AS (
-    SELECT
-        c.code_upper || ' Smart Academic Analytics & Innovation Study' AS title,
-        c.code_upper || ' Faculty Researcher' AS researchers,
-        'Applied research initiative exploring innovative practices and data-driven improvements within ' || c.code_upper || '.' AS abstract,
-        'Institutional Research Grant' AS funding_source,
-        (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1) AS submitter_id,
-        'Pending Coordinator Review' AS status,
-        'Stage 1: Coordinator Screening' AS workflow_stage,
-        45000::NUMERIC AS grant_amount
-    FROM colleges c
-    UNION ALL
-    SELECT
-        c.code_upper || ' Curriculum Enhancement & Quality Assessment',
-        c.code_upper || ' RIUH/COORDINATOR Research',
-        'College-level research study prepared by ' || c.code_upper || ' RIUH/COORDINATOR for COUNCIL verification.',
-        'OVPRE Priority Fund',
-        (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Research Coordinator' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
-        'Pending Council Review',
-        'Stage 2: Council Review',
-        60000::NUMERIC
-    FROM colleges c
-    UNION ALL
-    SELECT
-        c.code_upper || ' Institutional Impact Evaluation Study',
-        c.code_upper || ' Faculty Researcher',
-        'Evaluative research endorsed by ' || c.code_upper || ' COUNCIL Research awaiting Research Director final approval.',
-        'Institutional Research Grant',
-        (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
-        'Pending Director Review',
-        'Stage 3: Director Evaluation',
-        75000::NUMERIC
-    FROM colleges c
 )
 INSERT INTO public.research_projects (title, researchers, abstract, funding_source, document_id, submitted_by, status, workflow_stage, grant_amount)
 SELECT
-    sr.title,
-    sr.researchers,
-    sr.abstract,
-    sr.funding_source,
-    (SELECT d.id FROM public.documents d WHERE d.title = sr.title ORDER BY d.id DESC LIMIT 1),
-    sr.submitter_id,
-    sr.status,
-    sr.workflow_stage,
-    sr.grant_amount
-FROM sample_research sr
-WHERE sr.submitter_id IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM public.research_projects rp WHERE rp.title = sr.title);
+    c.code_upper || ' Smart Academic Analytics & Innovation Study',
+    c.code_upper || ' Faculty Researcher',
+    'Applied research initiative exploring innovative practices and data-driven improvements within ' || c.code_upper || '.',
+    'Institutional Research Grant',
+    (SELECT d.id FROM public.documents d WHERE d.title = c.code_upper || ' Smart Academic Analytics & Innovation Study' ORDER BY d.id DESC LIMIT 1),
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Pending Coordinator Review',
+    'Stage 1: Coordinator Screening',
+    45000
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.research_projects rp WHERE rp.title = c.code_upper || ' Smart Academic Analytics & Innovation Study');
 
--- 6. Seed example Extension Projects per college (across Stage 1, Stage 2, Stage 3, and Approved)
+-- 5b. Stage 2: Pending Council Review
 WITH colleges AS (
     SELECT * FROM (VALUES
         (1, 'CCST'), (2, 'COE'), (3, 'CONAHS'),
         (4, 'CAS'), (5, 'CBA'), (6, 'CHK'),
         (7, 'CTE'), (8, 'CTHM'), (9, 'COA')
     ) AS c(dept_id, code_upper)
+)
+INSERT INTO public.research_projects (title, researchers, abstract, funding_source, document_id, submitted_by, status, workflow_stage, grant_amount)
+SELECT
+    c.code_upper || ' Curriculum Enhancement & Quality Assessment',
+    c.code_upper || ' RIUH/COORDINATOR Research',
+    'College-level research study prepared by ' || c.code_upper || ' RIUH/COORDINATOR for COUNCIL verification.',
+    'OVPRE Priority Fund',
+    (SELECT d.id FROM public.documents d WHERE d.title = c.code_upper || ' Curriculum Enhancement & Quality Assessment' ORDER BY d.id DESC LIMIT 1),
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Research Coordinator' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Pending Council Review',
+    'Stage 2: Council Review',
+    60000
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Research Coordinator' AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.research_projects rp WHERE rp.title = c.code_upper || ' Curriculum Enhancement & Quality Assessment');
+
+-- 5c. Stage 3: Pending Director Review
+WITH colleges AS (
+    SELECT * FROM (VALUES
+        (1, 'CCST'), (2, 'COE'), (3, 'CONAHS'),
+        (4, 'CAS'), (5, 'CBA'), (6, 'CHK'),
+        (7, 'CTE'), (8, 'CTHM'), (9, 'COA')
+    ) AS c(dept_id, code_upper)
+)
+INSERT INTO public.research_projects (title, researchers, abstract, funding_source, document_id, submitted_by, status, workflow_stage, grant_amount)
+SELECT
+    c.code_upper || ' Institutional Impact Evaluation Study',
+    c.code_upper || ' Faculty Researcher',
+    'Evaluative research endorsed by ' || c.code_upper || ' COUNCIL Research awaiting Research Director final approval.',
+    'Institutional Research Grant',
+    (SELECT d.id FROM public.documents d WHERE d.title = c.code_upper || ' Institutional Impact Evaluation Study' ORDER BY d.id DESC LIMIT 1),
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Pending Director Review',
+    'Stage 3: Director Evaluation',
+    75000
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role IN ('Faculty Researcher','Researcher') AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.research_projects rp WHERE rp.title = c.code_upper || ' Institutional Impact Evaluation Study');
+
+-- 6. Seed example Extension Projects per college (across Stage 1, Stage 2, Stage 3, and Approved)
+-- 6a. Stage 1: Pending Coordinator Review (CCST, CBA, COA)
+WITH colleges AS (
+    SELECT * FROM (VALUES (1, 'CCST'), (5, 'CBA'), (9, 'COA')) AS c(dept_id, code_upper)
 )
 INSERT INTO public.extension_projects (project_title, coordinator, community_partner, budget, start_date, end_date, progress_status, document_id, submitted_by, status, workflow_stage)
 SELECT
@@ -269,36 +346,89 @@ SELECT
     35000,
     CURRENT_DATE,
     (CURRENT_DATE + INTERVAL '90 days')::date,
-    CASE WHEN c.dept_id % 4 = 0 THEN 'Ongoing' ELSE 'Planning' END,
+    'Planning',
     (SELECT d.id FROM public.documents d WHERE d.title = c.code_upper || ' Community Outreach & Capacity Building Program' ORDER BY d.id DESC LIMIT 1),
     (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
-    CASE
-        WHEN c.dept_id % 4 = 1 THEN 'Pending Coordinator Review'
-        WHEN c.dept_id % 4 = 2 THEN 'Pending Council Review'
-        WHEN c.dept_id % 4 = 3 THEN 'Pending Director Review'
-        ELSE 'Approved'
-    END,
-    CASE
-        WHEN c.dept_id % 4 = 1 THEN 'Stage 1: Coordinator Screening'
-        WHEN c.dept_id % 4 = 2 THEN 'Stage 2: Council Review'
-        WHEN c.dept_id % 4 = 3 THEN 'Stage 3: Director Evaluation'
-        ELSE 'Completed'
-    END
+    'Pending Coordinator Review',
+    'Stage 1: Coordinator Screening'
 FROM colleges c
-WHERE EXISTS (
-    SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.extension_projects ep WHERE ep.project_title = c.code_upper || ' Community Outreach & Capacity Building Program');
+
+-- 6b. Stage 2: Pending Council Review (COE, CHK)
+WITH colleges AS (
+    SELECT * FROM (VALUES (2, 'COE'), (6, 'CHK')) AS c(dept_id, code_upper)
 )
-AND NOT EXISTS (
-    SELECT 1 FROM public.extension_projects ep WHERE ep.project_title = c.code_upper || ' Community Outreach & Capacity Building Program'
-);
+INSERT INTO public.extension_projects (project_title, coordinator, community_partner, budget, start_date, end_date, progress_status, document_id, submitted_by, status, workflow_stage)
+SELECT
+    c.code_upper || ' Community Outreach & Capacity Building Program',
+    c.code_upper || ' Faculty Extensionist',
+    'San Pablo City Barangay Partner (' || c.code_upper || ')',
+    35000,
+    CURRENT_DATE,
+    (CURRENT_DATE + INTERVAL '90 days')::date,
+    'Planning',
+    (SELECT d.id FROM public.documents d WHERE d.title = c.code_upper || ' Community Outreach & Capacity Building Program' ORDER BY d.id DESC LIMIT 1),
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Pending Council Review',
+    'Stage 2: Council Review'
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.extension_projects ep WHERE ep.project_title = c.code_upper || ' Community Outreach & Capacity Building Program');
+
+-- 6c. Stage 3: Pending Director Review (CONAHS, CTE)
+WITH colleges AS (
+    SELECT * FROM (VALUES (3, 'CONAHS'), (7, 'CTE')) AS c(dept_id, code_upper)
+)
+INSERT INTO public.extension_projects (project_title, coordinator, community_partner, budget, start_date, end_date, progress_status, document_id, submitted_by, status, workflow_stage)
+SELECT
+    c.code_upper || ' Community Outreach & Capacity Building Program',
+    c.code_upper || ' Faculty Extensionist',
+    'San Pablo City Barangay Partner (' || c.code_upper || ')',
+    35000,
+    CURRENT_DATE,
+    (CURRENT_DATE + INTERVAL '90 days')::date,
+    'Planning',
+    (SELECT d.id FROM public.documents d WHERE d.title = c.code_upper || ' Community Outreach & Capacity Building Program' ORDER BY d.id DESC LIMIT 1),
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Pending Director Review',
+    'Stage 3: Director Evaluation'
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.extension_projects ep WHERE ep.project_title = c.code_upper || ' Community Outreach & Capacity Building Program');
+
+-- 6d. Approved Extension Projects (CAS, CTHM)
+WITH colleges AS (
+    SELECT * FROM (VALUES (4, 'CAS'), (8, 'CTHM')) AS c(dept_id, code_upper)
+)
+INSERT INTO public.extension_projects (project_title, coordinator, community_partner, budget, start_date, end_date, progress_status, document_id, submitted_by, status, workflow_stage)
+SELECT
+    c.code_upper || ' Community Outreach & Capacity Building Program',
+    c.code_upper || ' Faculty Extensionist',
+    'San Pablo City Barangay Partner (' || c.code_upper || ')',
+    35000,
+    CURRENT_DATE,
+    (CURRENT_DATE + INTERVAL '90 days')::date,
+    'Ongoing',
+    (SELECT d.id FROM public.documents d WHERE d.title = c.code_upper || ' Community Outreach & Capacity Building Program' ORDER BY d.id DESC LIMIT 1),
+    (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
+    'Approved',
+    'Completed'
+FROM colleges c
+WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM public.extension_projects ep WHERE ep.project_title = c.code_upper || ' Community Outreach & Capacity Building Program');
 
 -- 7. Seed 1 Published Announcement & 1 Upcoming Activity
-INSERT INTO public.announcements (title, content, audience, status)
+INSERT INTO public.announcements (title, content, audience, status, posted_by)
 SELECT
     'Call for Research & Extension Proposals FY 2026',
     'All colleges may now submit research and extension proposals through I-Record following the RIUH/COORDINATOR -> COUNCIL -> Director workflow.',
     'All',
-    'Published'
+    'Published',
+    COALESCE(
+        (SELECT id FROM public.users WHERE role = 'Super Admin' AND deleted_at IS NULL ORDER BY id ASC LIMIT 1),
+        (SELECT id FROM public.users WHERE deleted_at IS NULL ORDER BY id ASC LIMIT 1)
+    )
 WHERE NOT EXISTS (
     SELECT 1 FROM public.announcements WHERE title = 'Call for Research & Extension Proposals FY 2026'
 );
@@ -306,13 +436,16 @@ WHERE NOT EXISTS (
 INSERT INTO public.activities (title, activity_type, date, date_to, venue, description, approval_status, created_by)
 SELECT
     'University-Wide Research & Extension Colloquium 2026',
-    'Colloquium',
+    'Workshop',
     (CURRENT_DATE + INTERVAL '7 days')::date,
     (CURRENT_DATE + INTERVAL '8 days')::date,
     'PLSP Main Auditorium',
     'Annual presentation and evaluation of college research and community extension initiatives.',
     'Approved',
-    (SELECT id FROM public.users WHERE role = 'Super Admin' AND deleted_at IS NULL ORDER BY id ASC LIMIT 1)
+    COALESCE(
+        (SELECT id FROM public.users WHERE role = 'Super Admin' AND deleted_at IS NULL ORDER BY id ASC LIMIT 1),
+        (SELECT id FROM public.users WHERE deleted_at IS NULL ORDER BY id ASC LIMIT 1)
+    )
 WHERE NOT EXISTS (
     SELECT 1 FROM public.activities WHERE title = 'University-Wide Research & Extension Colloquium 2026'
 );
