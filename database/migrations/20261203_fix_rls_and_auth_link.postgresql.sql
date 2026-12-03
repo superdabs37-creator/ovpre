@@ -10,7 +10,7 @@ WHERE LOWER(u.email) = LOWER(a.email)
 
 -- 2. Ensure app_current_profile_id() resolves reliably via auth_user_id or JWT email
 CREATE OR REPLACE FUNCTION public.app_current_profile_id()
-RETURNS INT LANGUAGE SQL STABLE SECURITY DEFINER SET search_path = public, auth
+RETURNS BIGINT LANGUAGE SQL STABLE SECURITY DEFINER SET search_path = public, auth
 AS $$
     SELECT id
     FROM public.users
@@ -23,16 +23,13 @@ AS $$
     LIMIT 1
 $$;
 
--- 3. Ensure app_current_role() maps Faculty Researcher, COUNCIL, Directors, and Admin cleanly
+-- 3. Ensure app_current_role() maps Faculty Researcher, COUNCIL, and Secretariat cleanly
 CREATE OR REPLACE FUNCTION public.app_current_role()
 RETURNS TEXT LANGUAGE SQL STABLE SECURITY DEFINER SET search_path = public, auth
 AS $$
     SELECT CASE role
-        WHEN 'Research Director' THEN 'Research Coordinator'
-        WHEN 'Director for Research and Creative Works' THEN 'Research Coordinator'
         WHEN 'COUNCIL Research' THEN 'Research Coordinator'
         WHEN 'Faculty Researcher' THEN 'Researcher'
-        WHEN 'Extension Director' THEN 'Extension Coordinator'
         WHEN 'COUNCIL Extension' THEN 'Extension Coordinator'
         WHEN 'OVPRE Secretariat' THEN 'OVPRE Admin'
         ELSE role
