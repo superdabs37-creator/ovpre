@@ -1880,6 +1880,7 @@
 
         let activityDonutChartInstance = null;
 
+        window.renderUpcomingActivitiesModule = renderUpcomingActivitiesModule;
         function renderUpcomingActivitiesModule() {
             const allActivities = loadDashboardActivities();
             const nowIso = new Date().toISOString().slice(0, 10);
@@ -3103,6 +3104,7 @@
                     updateSubmissionCompletionAnalyticsUI();
 
                     // Update Upcoming Activities Donut & KPIs if present
+                    if (typeof renderUpcomingActivitiesModule === 'function') { renderUpcomingActivitiesModule(); }
                     if (typeof renderUpcomingActivitiesAnalytics === 'function') {
                         renderUpcomingActivitiesAnalytics();
                     }
@@ -3117,9 +3119,9 @@
 
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203e"></script>
-    <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js?v=20261203e"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/supabase-client.js?v=20261203i"></script>
+    <script src="assets/js/app.js?v=20261203i"></script>
+    <script src="assets/js/static-bridge.js?v=20261203i"></script>
+    <script src="assets/js/role-system.js?v=20261203i"></script>
 </body>
 </html>
