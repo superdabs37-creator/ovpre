@@ -266,109 +266,6 @@
         </article>
     </div>
 
-    <!-- COORDINATOR ENDORSEMENT MODAL -->
-    <div class="modal" id="coordModal" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="modal-backdrop" data-close-modal></div>
-        <form class="modal-card" id="coordForm" onsubmit="handleCoordSubmit(event)" style="max-width: 620px;">
-            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2 id="coordModalHeading" style="color: #15803d;"><i class="ri-check-double-line"></i> RIUH/COORDINATOR Research Evaluation</h2>
-            <input type="hidden" id="coordProjId" name="id">
-            <p><strong id="coordProjTitle"></strong></p>
-            <label class="field"><span>Screening Remarks / Endorsement Note:</span>
-                <textarea id="coordRemarks" name="remarks" rows="3" required placeholder="Screening notes regarding methodology, college alignment, and ethical protocols..."></textarea>
-            </label>
-            <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
-                <button class="primary-btn btn-endorse" type="submit" name="coord_action" value="endorse">
-                    <i class="ri-check-line"></i> Endorse to COUNCIL
-                </button>
-                <button class="ghost-btn btn-revision" type="submit" name="coord_action" value="revision">
-                    <i class="ri-arrow-go-back-line"></i> Return for Revision
-                </button>
-                <button class="ghost-btn danger-btn btn-decline" type="submit" name="coord_action" value="decline">
-                    <i class="ri-close-circle-line"></i> Decline Proposal
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <!-- COUNCIL REVIEW & ENDORSEMENT MODAL -->
-    <div class="modal" id="councilModal" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="modal-backdrop" data-close-modal></div>
-        <form class="modal-card" id="councilForm" onsubmit="handleCouncilSubmit(event)" style="max-width: 620px;">
-            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2 id="councilModalHeading" style="color: #7c3aed;"><i class="ri-shield-check-line"></i> COUNCIL Research Review &amp; Endorsement</h2>
-            <input type="hidden" id="councilProjId" name="id">
-            <p><strong id="councilProjTitle"></strong></p>
-            <label class="field"><span>COUNCIL Review Remarks / Endorsement Note:</span>
-                <textarea id="councilRemarks" name="remarks" rows="3" required placeholder="COUNCIL verification notes regarding document completeness, compliance, and endorsement to Research Director..."></textarea>
-            </label>
-            <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
-                <button class="primary-btn btn-endorse" type="submit" name="council_action" value="endorse" style="background: #7c3aed; border-color: #7c3aed;">
-                    <i class="ri-check-double-line"></i> Approve &amp; Endorse to Director
-                </button>
-                <button class="ghost-btn btn-revision" type="submit" name="council_action" value="revision">
-                    <i class="ri-arrow-go-back-line"></i> Return for Revision
-                </button>
-                <button class="ghost-btn danger-btn btn-decline" type="submit" name="council_action" value="decline">
-                    <i class="ri-close-circle-line"></i> Decline Proposal
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <!-- DIRECTOR EVALUATION MODAL -->
-    <div class="modal" id="dirModal" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="modal-backdrop" data-close-modal></div>
-        <form class="modal-card" id="dirForm" onsubmit="handleDirSubmit(event)" style="max-width: 620px;">
-            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2 style="color: #1d4ed8;"><i class="ri-award-line"></i> Research Director Evaluation &amp; Policy Review</h2>
-            <input type="hidden" id="dirProjId" name="id">
-            <p><strong id="dirProjTitle"></strong></p>
-            <div class="form-grid">
-                <label class="field"><span>Evaluation Rating (Score out of 100):</span>
-                    <input type="number" step="0.01" min="0" max="100" id="dirRating" name="evaluation_rating" placeholder="85.00" required>
-                </label>
-                <label class="field"><span>Approved Funding Allocation (PHP):</span>
-                    <input type="number" step="0.01" min="0" id="dirApprovedBudget" name="approved_budget" required>
-                </label>
-            </div>
-            <label class="field"><span>Evaluation &amp; Recommendation Remarks:</span>
-                <textarea id="dirRemarks" name="remarks" rows="3" required placeholder="Director evaluation remarks, technical review, and institutional priority recommendation for RIUH proposal..."></textarea>
-            </label>
-            <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
-                <button class="primary-btn btn-endorse" type="submit" name="dir_action" value="endorse">
-                    <i class="ri-checkbox-circle-line"></i> Approve &amp; Endorse to Admin
-                </button>
-                <button class="ghost-btn btn-revision" type="submit" name="dir_action" value="revision">
-                    <i class="ri-arrow-go-back-line"></i> Return for Revision
-                </button>
-                <button class="ghost-btn danger-btn btn-decline" type="submit" name="dir_action" value="decline">
-                    <i class="ri-close-circle-line"></i> Decline Proposal
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <!-- EXECUTIVE APPROVAL MODAL -->
-    <div class="modal" id="execModal" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="modal-backdrop" data-close-modal></div>
-        <form class="modal-card" id="execForm" onsubmit="handleExecSubmit(event)" style="max-width: 600px;">
-            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2 style="color: #7e22ce;"><i class="ri-checkbox-circle-line"></i> OVPRE Executive Final Approval</h2>
-            <input type="hidden" id="execProjId" name="id">
-            <p><strong id="execProjTitle"></strong></p>
-            <label class="field"><span>Executive Resolution &amp; Directives:</span>
-                <textarea id="execRemarks" name="remarks" rows="4" required>Approved for implementation under Institutional Research Program. Notice to Proceed and grant release authorized.</textarea>
-            </label>
-            <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
-                <button class="primary-btn" type="submit" name="exec_action" value="approve" style="background: #16a34a;">
-                    <i class="ri-check-double-line"></i> Grant Final Approval
-                </button>
-                <button class="ghost-btn danger-btn" type="submit" name="exec_action" value="decline">Disapprove</button>
-            </div>
-        </form>
-    </div>
-
     <!-- DETAILS MODAL -->
     <div class="modal" id="detailsModal" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="modal-backdrop" data-close-modal></div>
@@ -787,69 +684,16 @@
                     const docName = p.document_filename || (p.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
                     let actionsHtml = '';
                     if (currentTab === 'active') {
-                        let workflowBtns = '';
-
-                        // Stage 1: RIUH/COORDINATOR Screening (Faculty -> Coordinator -> COUNCIL)
-                        if (isCoordinator && isSameDepartment(p, currentUser) && ['Pending Coordinator Review', 'Pending', 'Under Review'].includes(pStatus)) {
-                            workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openCoordModal(${p.id}, false)" style="background: #15803d; color: #fff;" title="Endorse proposal to COUNCIL Research">
-                                    <i class="ri-check-double-line"></i><span>Endorse to COUNCIL</span>
-                                </button>
-                                <button class="ghost-btn action-btn" type="button" onclick="openCoordModal(${p.id}, true)" style="color: #c2410c; border: 1px solid #fed7aa; background: #fff7ed;" title="Return to faculty for revision">
-                                    <i class="ri-arrow-go-back-line"></i><span>Revision</span>
-                                </button>
-                            `;
-                        }
-                        // Stage 2: COUNCIL Review & Approval (Coordinator -> COUNCIL -> Director)
-                        else if (isCouncil && isSameDepartment(p, currentUser) && pStatus === 'Pending Council Review') {
-                            workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openCouncilModal(${p.id}, false)" style="background: #7c3aed; color: #fff;" title="Approve and endorse proposal to Research Director">
-                                    <i class="ri-shield-check-line"></i><span>Endorse to Director</span>
-                                </button>
-                                <button class="ghost-btn action-btn" type="button" onclick="openCouncilModal(${p.id}, true)" style="color: #c2410c; border: 1px solid #fed7aa; background: #fff7ed;" title="Return for revision">
-                                    <i class="ri-arrow-go-back-line"></i><span>Revision</span>
-                                </button>
-                            `;
-                        }
-                        // Stage 3: Institutional Research Director Final Approval (COUNCIL -> Director -> Admin)
-                        else if (isDirector && ['Pending Director Review', 'Under Review'].includes(pStatus)) {
-                            workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openDirModal(${p.id})" style="background: #1d4ed8; color: #fff;" title="Director Evaluation &amp; Endorsement to Super Admin">
-                                    <i class="ri-award-line"></i><span>Evaluate</span>
-                                </button>
-                            `;
-                        }
-                        // Stage 4: Super Admin Final Approval (Director -> Super Admin)
-                        else if (isExecutive && pStatus === 'Pending Executive Approval') {
-                            workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openExecModal(${p.id})" style="background: #7e22ce; color: #fff;" title="Super Admin Final Approval">
-                                    <i class="ri-checkbox-circle-line"></i><span>Final Approval</span>
-                                </button>
-                            `;
-                        }
-
-                        // Revision: Proponent (Faculty or Coordinator)
-                        else if ((isFaculty || isCoordinator) && isMyProposal(p) && pStatus === 'Needs Revision') {
-                            workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openResubmitModal(${p.id})" style="background: #0284c7; color: #fff;" title="Review comments and resubmit revised proposal">
-                                    <i class="ri-refresh-line"></i><span>Resubmit</span>
-                                </button>
-                            `;
-                        }
-
                         actionsHtml = `
-                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                                ${workflowBtns}
-                                <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(${p.id})" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;">
-                                    <i class="ri-eye-line"></i><span>Details</span>
-                                </button>
+                            <div style="display: flex; align-items: center; justify-content: center;">
+                                <button type="button" onclick="openDetailsModal(${p.id})" style="height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);" onmouseover="this.style.borderColor='#15803d'; this.style.color='#15803d'; this.style.background='#f0fdf4';" onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='#334155'; this.style.background='#ffffff';"><i class="ri-eye-line" style="font-size: 0.88rem;"></i><span>Details</span></button>
                             </div>
                         `;
                     } else {
                         actionsHtml = `
-                            <div style="display: flex; gap: 6px;">
+                            <div style="display: flex; gap: 6px; align-items: center; justify-content: center;">
                                 <button class="ghost-btn action-btn" type="button" onclick="restoreProject(${p.id})"><i class="ri-arrow-go-back-line"></i><span>Restore</span></button>
-                                <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(${p.id})" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;"><i class="ri-eye-line"></i><span>Details</span></button>
+                                <button type="button" onclick="openDetailsModal(${p.id})" style="height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);" onmouseover="this.style.borderColor='#15803d'; this.style.color='#15803d'; this.style.background='#f0fdf4';" onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='#334155'; this.style.background='#ffffff';"><i class="ri-eye-line" style="font-size: 0.88rem;"></i><span>Details</span></button>
                             </div>
                         `;
                     }
@@ -1164,363 +1008,137 @@
             renderTable();
         }
 
-        // --- COORDINATOR SCREENING (STRICTLY DEPARTMENT-SCOPED) ---
-        function openCoordModal(id, isRevisionOnly) {
+        // --- UNIFIED INLINE WORKFLOW REVIEW & APPROVAL (Inside Details Modal) ---
+        async function submitInlineWorkflowAction(stage, decision) {
+            if (!activeDetailId) return;
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
-            if (userRole !== 'Research Coordinator') {
-                OVPRE.toast('Access Denied: Only College RIUH/COORDINATORs can screen proposals.', 'error');
-                return;
-            }
-
             const all = getProjects();
-            const p = all.find(item => item.id === Number(id));
+            const p = all.find(item => item.id === Number(activeDetailId));
             if (!p) return;
 
-            if (!isSameDepartment(p, currentUser)) {
-                const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
-                OVPRE.toast('Access Denied: Only the assigned ' + propDept + ' RIUH/COORDINATOR can screen or approve this proposal.', 'error');
-                return;
-            }
-
-            const coordDept = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
-            document.getElementById('coordProjId').value = p.id;
-            document.getElementById('coordProjTitle').textContent = p.title;
-            document.getElementById('coordRemarks').value = p.coordinator_remarks || '';
-
-            const heading = document.getElementById('coordModalHeading');
-            if (heading) {
-                if (isRevisionOnly) {
-                    heading.style.color = '#c2410c';
-                    heading.innerHTML = `<i class="ri-arrow-go-back-line"></i> Return Proposal for Revision (${coordDept || 'College'} Coordinator)`;
-                } else {
-                    heading.style.color = '#15803d';
-                    heading.innerHTML = `<i class="ri-check-double-line"></i> ${coordDept || 'College'} RIUH/COORDINATOR Screening`;
-                }
-            }
-            OVPRE.openModal('coordModal');
-        }
-
-        async function handleCoordSubmit(event) {
-            event.preventDefault();
-            const userRole = getCurrentUserRole();
-            const currentUser = getCurrentUserObj();
-            if (userRole !== 'Research Coordinator') {
-                OVPRE.toast('Access Denied: Only College RIUH/COORDINATORs can screen proposals.', 'error');
-                return;
-            }
-
-            const submitter = event.submitter;
-            const action = submitter ? submitter.value : 'endorse';
-            const id = Number(document.getElementById('coordProjId').value);
-            const remarks = document.getElementById('coordRemarks').value.trim();
-
-            const all = getProjects();
-            const p = all.find(item => item.id === id);
-            if (!p) return;
-
-            if (!isSameDepartment(p, currentUser)) {
-                const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
-                OVPRE.toast('Access Denied: Only the assigned ' + propDept + ' RIUH/COORDINATOR can screen or approve this proposal.', 'error');
-                return;
-            }
-
-            const coordDept = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
+            const remarksEl = document.getElementById('inlineReviewRemarks');
+            const remarks = (remarksEl ? remarksEl.value : '').trim();
             const fullname = currentUser.fullname || getCurrentUserFullname();
-            p.coordinator_remarks = remarks;
-            p.coordinator_name = fullname + (coordDept ? ` (${coordDept} Coordinator)` : '');
-            p.coordinator_reviewed_at = new Date().toISOString().slice(0, 10);
+            const deptCode = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
+            const isApprove = (decision === 'approve');
+            const today = new Date().toISOString().slice(0, 10);
 
-            let supabaseUpdates = {
-                status_remarks: remarks
-            };
-
-            if (action === 'endorse') {
-                p.status = 'Pending Council Review';
-                p.stage = 'Stage 2: Council Review';
-                supabaseUpdates.status = 'Pending Council Review';
-                supabaseUpdates.workflow_stage = 'Stage 2: Council Review';
-                OVPRE.toast(`Endorsed by ${coordDept || 'College'} RIUH/COORDINATOR to COUNCIL Research!`, 'success');
-            } else if (action === 'revision') {
-                p.status = 'Needs Revision';
-                p.stage = 'Stage 1: Coordinator Screening';
-                supabaseUpdates.status = 'Needs Revision';
-                supabaseUpdates.workflow_stage = 'Stage 1: Coordinator Screening';
-                OVPRE.toast(`Returned to ${coordDept || 'college'} faculty proponent for revision.`, 'info');
-            } else if (action === 'decline') {
-                p.status = 'Declined';
-                p.stage = 'Terminated';
-                supabaseUpdates.status = 'Declined';
-                supabaseUpdates.workflow_stage = 'Terminated';
-                OVPRE.toast(`Proposal declined at ${coordDept || 'college'} screening stage.`, 'error');
+            if (!remarks && isApprove && stage !== 'exec') {
+                OVPRE.toast('Please enter short review/endorsement remarks.', 'warning');
+                if (remarksEl) remarksEl.focus();
+                return;
+            }
+            if (!remarks && !isApprove) {
+                OVPRE.toast('Please provide remarks before declining.', 'warning');
+                if (remarksEl) remarksEl.focus();
+                return;
             }
 
-            saveProjects(all);
+            let supabaseUpdates = { status_remarks: remarks };
 
-            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                try {
-                    await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
-                } catch (e) {
-                    console.warn('[OVPRE Supabase] update error:', e);
+            if (stage === 'coord') {
+                if (userRole !== 'Research Coordinator' || !isSameDepartment(p, currentUser)) {
+                    OVPRE.toast('Access Denied: Only the assigned college RIUH/COORDINATOR can review this proposal.', 'error');
+                    return;
                 }
-            }
-
-            OVPRE.closeModal('coordModal');
-            renderTable();
-        }
-
-        // --- COUNCIL REVIEW & ENDORSEMENT (STRICTLY DEPARTMENT-SCOPED) ---
-        function openCouncilModal(id, isRevisionOnly) {
-            const userRole = getCurrentUserRole();
-            const currentUser = getCurrentUserObj();
-            if (userRole !== 'COUNCIL Research') {
-                OVPRE.toast('Access Denied: Only COUNCIL Research can review and endorse proposals to the Director.', 'error');
-                return;
-            }
-
-            const all = getProjects();
-            const p = all.find(item => item.id === Number(id));
-            if (!p) return;
-
-            if (!isSameDepartment(p, currentUser)) {
-                const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
-                OVPRE.toast('Access Denied: Only ' + propDept + ' COUNCIL Research can review this proposal.', 'error');
-                return;
-            }
-
-            const councilDept = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
-            document.getElementById('councilProjId').value = p.id;
-            document.getElementById('councilProjTitle').textContent = p.title;
-            document.getElementById('councilRemarks').value = p.council_remarks || '';
-
-            const heading = document.getElementById('councilModalHeading');
-            if (heading) {
-                if (isRevisionOnly) {
-                    heading.style.color = '#c2410c';
-                    heading.innerHTML = `<i class="ri-arrow-go-back-line"></i> Return Proposal for Revision (${councilDept || 'College'} COUNCIL)`;
+                p.coordinator_remarks = remarks;
+                p.coordinator_name = fullname + (deptCode ? ` (${deptCode} Coordinator)` : '');
+                p.coordinator_reviewed_at = today;
+                if (isApprove) {
+                    p.status = 'Pending Council Review';
+                    p.stage = 'Stage 2: Council Review';
+                    supabaseUpdates.status = 'Pending Council Review';
+                    supabaseUpdates.workflow_stage = 'Stage 2: Council Review';
+                    OVPRE.toast(`Endorsed by ${deptCode || 'College'} RIUH/COORDINATOR to COUNCIL Research!`, 'success');
                 } else {
-                    heading.style.color = '#7c3aed';
-                    heading.innerHTML = `<i class="ri-shield-check-line"></i> ${councilDept || 'College'} COUNCIL Research Review`;
+                    p.status = 'Declined';
+                    p.stage = 'Terminated';
+                    supabaseUpdates.status = 'Declined';
+                    supabaseUpdates.workflow_stage = 'Terminated';
+                    OVPRE.toast('Proposal declined at coordinator screening stage.', 'error');
                 }
-            }
-            OVPRE.openModal('councilModal');
-        }
-
-        async function handleCouncilSubmit(event) {
-            event.preventDefault();
-            const userRole = getCurrentUserRole();
-            const currentUser = getCurrentUserObj();
-            if (userRole !== 'COUNCIL Research') {
-                OVPRE.toast('Access Denied: Only COUNCIL Research can review proposals at this stage.', 'error');
-                return;
-            }
-
-            const submitter = event.submitter;
-            const action = submitter ? submitter.value : 'endorse';
-            const id = Number(document.getElementById('councilProjId').value);
-            const remarks = document.getElementById('councilRemarks').value.trim();
-
-            const all = getProjects();
-            const p = all.find(item => item.id === id);
-            if (!p) return;
-
-            if (!isSameDepartment(p, currentUser)) {
-                const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
-                OVPRE.toast('Access Denied: Only ' + propDept + ' COUNCIL Research can review this proposal.', 'error');
-                return;
-            }
-
-            const councilDept = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
-            const fullname = currentUser.fullname || getCurrentUserFullname();
-            p.council_remarks = remarks;
-            p.council_name = fullname + (councilDept ? ` (${councilDept} COUNCIL)` : '');
-            p.council_reviewed_at = new Date().toISOString().slice(0, 10);
-
-            let supabaseUpdates = {
-                status_remarks: remarks
-            };
-
-            if (action === 'endorse') {
-                p.status = 'Pending Director Review';
-                p.stage = 'Stage 3: Director Evaluation';
-                supabaseUpdates.status = 'Pending Director Review';
-                supabaseUpdates.workflow_stage = 'Stage 3: Director Evaluation';
-                OVPRE.toast(`Approved by ${councilDept || 'College'} COUNCIL Research and endorsed to Research Director!`, 'success');
-            } else if (action === 'revision') {
-                p.status = 'Needs Revision';
-                p.stage = 'Stage 2: Council Review';
-                supabaseUpdates.status = 'Needs Revision';
-                supabaseUpdates.workflow_stage = 'Stage 2: Council Review';
-                OVPRE.toast(`Returned for revision by ${councilDept || 'college'} COUNCIL Research.`, 'info');
-            } else if (action === 'decline') {
-                p.status = 'Declined';
-                p.stage = 'Terminated';
-                supabaseUpdates.status = 'Declined';
-                supabaseUpdates.workflow_stage = 'Terminated';
-                OVPRE.toast(`Proposal declined by ${councilDept || 'college'} COUNCIL Research.`, 'error');
+            } else if (stage === 'council') {
+                if (userRole !== 'COUNCIL Research' || !isSameDepartment(p, currentUser)) {
+                    OVPRE.toast('Access Denied: Only the assigned college COUNCIL Research can review this proposal.', 'error');
+                    return;
+                }
+                p.council_remarks = remarks;
+                p.council_name = fullname + (deptCode ? ` (${deptCode} COUNCIL)` : '');
+                p.council_reviewed_at = today;
+                if (isApprove) {
+                    p.status = 'Pending Director Review';
+                    p.stage = 'Stage 3: Director Evaluation';
+                    supabaseUpdates.status = 'Pending Director Review';
+                    supabaseUpdates.workflow_stage = 'Stage 3: Director Evaluation';
+                    OVPRE.toast(`Approved by ${deptCode || 'College'} COUNCIL Research and endorsed to Research Director!`, 'success');
+                } else {
+                    p.status = 'Declined';
+                    p.stage = 'Terminated';
+                    supabaseUpdates.status = 'Declined';
+                    supabaseUpdates.workflow_stage = 'Terminated';
+                    OVPRE.toast('Proposal declined by COUNCIL Research.', 'error');
+                }
+            } else if (stage === 'dir') {
+                if (userRole !== 'Research Director') {
+                    OVPRE.toast('Access Denied: Only the Research Director can evaluate proposals.', 'error');
+                    return;
+                }
+                const ratingEl = document.getElementById('inlineDirRating');
+                const budgetEl = document.getElementById('inlineDirBudget');
+                const rating = ratingEl ? ratingEl.value : '88.50';
+                const appBudget = budgetEl ? (parseFloat(budgetEl.value) || 0) : (p.approved_budget || p.budget || 0);
+                p.evaluation_rating = rating;
+                p.approved_budget = appBudget;
+                p.director_remarks = remarks;
+                p.director_name = fullname || 'Research Director';
+                p.director_reviewed_at = today;
+                supabaseUpdates.grant_amount = appBudget;
+                supabaseUpdates.aihr_score = parseFloat(rating) || null;
+                if (isApprove) {
+                    p.status = 'Pending Executive Approval';
+                    p.stage = 'Stage 4: Super Admin Final Approval';
+                    supabaseUpdates.status = 'Pending Executive Approval';
+                    supabaseUpdates.workflow_stage = 'Stage 4: Super Admin Final Approval';
+                    OVPRE.toast('Approved by Research Director and endorsed to Admin for Final Approval!', 'success');
+                } else {
+                    p.status = 'Declined';
+                    p.stage = 'Terminated';
+                    supabaseUpdates.status = 'Declined';
+                    supabaseUpdates.workflow_stage = 'Terminated';
+                    OVPRE.toast('Proposal declined by Research Director.', 'error');
+                }
+            } else if (stage === 'exec') {
+                if (userRole !== 'Super Admin' && userRole !== 'OVPRE Admin') {
+                    OVPRE.toast('Access Denied: Only Executive Administration can grant final approval.', 'error');
+                    return;
+                }
+                const finalRemark = remarks || 'Approved for implementation under Institutional Research Program. Notice to Proceed and grant release authorized.';
+                p.executive_remarks = finalRemark;
+                p.executive_name = fullname || 'Super Administrator';
+                p.executive_approved_at = today;
+                supabaseUpdates.status_remarks = finalRemark;
+                if (isApprove) {
+                    p.status = 'Approved';
+                    p.stage = 'Completed';
+                    p.progress_status = 'Ongoing';
+                    supabaseUpdates.status = 'Approved';
+                    supabaseUpdates.workflow_stage = 'Completed';
+                    OVPRE.toast('Final Executive Approval granted! Proposal is officially approved.', 'success');
+                } else {
+                    p.status = 'Declined';
+                    p.stage = 'Terminated';
+                    supabaseUpdates.status = 'Declined';
+                    supabaseUpdates.workflow_stage = 'Terminated';
+                    OVPRE.toast('Proposal disapproved by Executive Office.', 'error');
+                }
             }
 
             saveProjects(all);
 
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
-                    await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
-                } catch (e) {
-                    console.warn('[OVPRE Supabase] update error:', e);
-                }
-            }
-
-            OVPRE.closeModal('councilModal');
-            renderTable();
-        }
-        // --- DIRECTOR EVALUATION ---
-        function openDirModal(id) {
-            const userRole = getCurrentUserRole();
-            if (userRole !== 'Research Director') {
-                OVPRE.toast('Access Denied: Only the Research Director can evaluate proposals.', 'error');
-                return;
-            }
-
-            const all = getProjects();
-            const p = all.find(item => item.id === Number(id));
-            if (!p) return;
-            document.getElementById('dirProjId').value = p.id;
-            document.getElementById('dirProjTitle').textContent = p.title;
-            document.getElementById('dirRating').value = p.evaluation_rating || '88.50';
-            document.getElementById('dirApprovedBudget').value = p.approved_budget || p.budget;
-            document.getElementById('dirRemarks').value = p.director_remarks || '';
-            OVPRE.openModal('dirModal');
-        }
-
-        async function handleDirSubmit(event) {
-            event.preventDefault();
-            const userRole = getCurrentUserRole();
-            if (userRole !== 'Research Director') {
-                OVPRE.toast('Access Denied: Only the Research Director can evaluate proposals.', 'error');
-                return;
-            }
-
-            const submitter = event.submitter;
-            const action = submitter ? submitter.value : 'endorse';
-            const id = Number(document.getElementById('dirProjId').value);
-            const rating = document.getElementById('dirRating').value;
-            const appBudget = parseFloat(document.getElementById('dirApprovedBudget').value) || 0;
-            const remarks = document.getElementById('dirRemarks').value.trim();
-
-            const all = getProjects();
-            const p = all.find(item => item.id === id);
-            if (!p) return;
-
-            const fullname = getCurrentUserFullname();
-            p.evaluation_rating = rating;
-            p.approved_budget = appBudget;
-            p.director_remarks = remarks;
-            p.director_name = fullname || "Dr. Aris Thorne";
-            p.director_reviewed_at = new Date().toISOString().slice(0, 10);
-
-            let supabaseUpdates = {
-                status_remarks: remarks,
-                grant_amount: appBudget,
-                aihr_score: parseFloat(rating) || null
-            };
-
-            if (action === 'endorse') {
-                p.status = 'Pending Executive Approval';
-                p.stage = 'Stage 4: Super Admin Final Approval';
-                supabaseUpdates.status = 'Pending Executive Approval';
-                supabaseUpdates.workflow_stage = 'Stage 4: Super Admin Final Approval';
-                OVPRE.toast('Approved by Research Director and endorsed to Admin for Final Approval!', 'success');
-            } else if (action === 'revision') {
-                p.status = 'Needs Revision';
-                p.stage = 'Stage 2: Council Review';
-                supabaseUpdates.status = 'Needs Revision';
-                supabaseUpdates.workflow_stage = 'Stage 2: Council Review';
-                OVPRE.toast('Proposal returned for revision by Director.', 'info');
-            } else if (action === 'decline') {
-                p.status = 'Declined';
-                p.stage = 'Terminated';
-                supabaseUpdates.status = 'Declined';
-                supabaseUpdates.workflow_stage = 'Terminated';
-                OVPRE.toast('Proposal declined by Research Director.', 'error');
-            }
-
-            saveProjects(all);
-
-            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                try {
-                    await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
-                } catch (e) {
-                    console.warn('[OVPRE Supabase] update error:', e);
-                }
-            }
-
-            OVPRE.closeModal('dirModal');
-            renderTable();
-        }
-
-        // --- EXECUTIVE FINAL APPROVAL ---
-        function openExecModal(id) {
-            const userRole = getCurrentUserRole();
-            if (userRole !== 'Super Admin' && userRole !== 'OVPRE Admin') {
-                OVPRE.toast('Access Denied: Only Executive Administration can approve proposals.', 'error');
-                return;
-            }
-
-            const all = getProjects();
-            const p = all.find(item => item.id === Number(id));
-            if (!p) return;
-            document.getElementById('execProjId').value = p.id;
-            document.getElementById('execProjTitle').textContent = p.title;
-            document.getElementById('execRemarks').value = p.executive_remarks || 'Approved for implementation under Institutional Research Program. Notice to Proceed and grant release authorized.';
-            OVPRE.openModal('execModal');
-        }
-
-        async function handleExecSubmit(event) {
-            event.preventDefault();
-            const userRole = getCurrentUserRole();
-            if (userRole !== 'Super Admin' && userRole !== 'OVPRE Admin') {
-                OVPRE.toast('Access Denied: Only Executive Administration can approve proposals.', 'error');
-                return;
-            }
-
-            const submitter = event.submitter;
-            const action = submitter ? submitter.value : 'approve';
-            const id = Number(document.getElementById('execProjId').value);
-            const remarks = document.getElementById('execRemarks').value.trim();
-
-            const all = getProjects();
-            const p = all.find(item => item.id === id);
-            if (!p) return;
-
-            const fullname = getCurrentUserFullname();
-            p.executive_remarks = remarks;
-            p.executive_name = fullname || "Super Administrator";
-            p.executive_approved_at = new Date().toISOString().slice(0, 10);
-
-            let supabaseUpdates = {
-                status_remarks: remarks
-            };
-
-            if (action === 'approve') {
-                p.status = 'Approved';
-                p.stage = 'Completed';
-                p.progress_status = 'Ongoing';
-                supabaseUpdates.status = 'Approved';
-                supabaseUpdates.workflow_stage = 'Completed';
-                OVPRE.toast('Final Executive Approval granted! Proposal is officially approved.', 'success');
-            } else {
-                p.status = 'Declined';
-                p.stage = 'Terminated';
-                supabaseUpdates.status = 'Declined';
-                supabaseUpdates.workflow_stage = 'Terminated';
-                OVPRE.toast('Proposal disapproved by Executive Office.', 'error');
-            }
-
-            saveProjects(all);
-
-            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                try {
-                    if (action === 'approve' && !p.document_id && typeof OVPRE_SUPABASE.createDocument === 'function') {
+                    if (stage === 'exec' && isApprove && !p.document_id && typeof OVPRE_SUPABASE.createDocument === 'function') {
                         const docNameSafe = p.document_filename || (p.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
                         const cd = await OVPRE_SUPABASE.createDocument({
                             title: p.title,
@@ -1531,7 +1149,7 @@
                             filename: (p.document_url && !/^https?:/i.test(p.document_url) ? p.document_url : ('summary/' + docNameSafe)),
                             original_filename: docNameSafe,
                             status: 'Approved',
-                            status_remarks: remarks
+                            status_remarks: supabaseUpdates.status_remarks || ''
                         });
                         if (cd && cd.id) {
                             p.document_id = cd.id;
@@ -1540,15 +1158,18 @@
                         }
                     }
                     await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
-                    if (p.document_id && typeof OVPRE_SUPABASE.updateDocument === 'function') {
-                        await OVPRE_SUPABASE.updateDocument(p.document_id, { status: action === 'approve' ? 'Approved' : 'Declined', status_remarks: remarks });
+                    if (stage === 'exec' && p.document_id && typeof OVPRE_SUPABASE.updateDocument === 'function') {
+                        await OVPRE_SUPABASE.updateDocument(p.document_id, {
+                            status: isApprove ? 'Approved' : 'Declined',
+                            status_remarks: supabaseUpdates.status_remarks || ''
+                        });
                     }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] update error:', e);
                 }
             }
 
-            OVPRE.closeModal('execModal');
+            OVPRE.closeModal('detailsModal');
             renderTable();
         }
 
@@ -1648,38 +1269,77 @@
                 const isDirector = (userRole === 'Research Director');
                 const isFaculty = (userRole === 'Faculty Researcher' || userRole === 'Researcher');
                 const pStatus = p.status || 'Pending Coordinator Review';
-                let btns = '';
-                let labelText = 'Review &amp; Approval';
+
+                let reviewStage = null;
+                let headingLabel = '';
+                let approveLabel = '';
+                let declineLabel = 'Decline Proposal';
+                let defaultRemarks = '';
+                let placeholderText = 'Enter evaluation remarks / endorsement note...';
+                let showDirFields = false;
+
                 if (!p.archived) {
                     if (isCoordinator && isSameDepartment(p, currentUser) && ['Pending Coordinator Review', 'Pending', 'Under Review'].includes(pStatus)) {
-                        labelText = 'RIUH/COORDINATOR Screening';
-                        btns += '<button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #15803d;background:#15803d;color:#ffffff;font-size:0.82rem;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,0.06);transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openCoordModal(' + p.id + ', false);"><i class="ri-check-line"></i><span>Approve &amp; Endorse</span></button>';
-                        btns += '<button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:8px;border:1px solid #fed7aa;background:#ffffff;color:#b45309;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openCoordModal(' + p.id + ', true);"><i class="ri-arrow-go-back-line"></i><span>Needs Revision</span></button>';
+                        reviewStage = 'coord';
+                        headingLabel = 'RIUH/COORDINATOR Screening';
+                        approveLabel = 'Approve &amp; Endorse to COUNCIL';
+                        defaultRemarks = p.coordinator_remarks || '';
                     } else if (isCouncil && isSameDepartment(p, currentUser) && pStatus === 'Pending Council Review') {
-                        labelText = 'COUNCIL Review';
-                        btns += '<button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #15803d;background:#15803d;color:#ffffff;font-size:0.82rem;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,0.06);transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openCouncilModal(' + p.id + ', false);"><i class="ri-check-double-line"></i><span>Approve &amp; Endorse</span></button>';
-                        btns += '<button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:8px;border:1px solid #fed7aa;background:#ffffff;color:#b45309;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openCouncilModal(' + p.id + ', true);"><i class="ri-arrow-go-back-line"></i><span>Needs Revision</span></button>';
+                        reviewStage = 'council';
+                        headingLabel = 'COUNCIL Review &amp; Endorsement';
+                        approveLabel = 'Approve &amp; Endorse to Director';
+                        defaultRemarks = p.council_remarks || '';
                     } else if (isDirector && ['Pending Director Review', 'Under Review'].includes(pStatus)) {
-                        labelText = 'Director Evaluation';
-                        btns += '<button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #15803d;background:#15803d;color:#ffffff;font-size:0.82rem;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,0.06);transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openDirModal(' + p.id + ');"><i class="ri-check-double-line"></i><span>Evaluate &amp; Approve</span></button>';
-                    } else if (isExecutive) {
-                        if (pStatus === 'Pending Executive Approval') {
-                            labelText = 'Executive Final Approval';
-                            btns += '<button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #15803d;background:#15803d;color:#ffffff;font-size:0.82rem;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,0.06);transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openExecModal(' + p.id + ');"><i class="ri-check-double-line"></i><span>Grant Final Approval</span></button>';
-                        } else if (pStatus === 'Approved' || pStatus === 'Completed') {
-                            labelText = 'Approval Status: Approved';
-                            btns += '<button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openExecModal(' + p.id + ');"><i class="ri-shield-check-line"></i><span>Approval Decision</span></button>';
-                        } else {
-                            labelText = 'Executive Approval (' + OVPRE.h(pStatus) + ')';
-                            btns += '<button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid #15803d;background:#15803d;color:#ffffff;font-size:0.82rem;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,0.06);transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openExecModal(' + p.id + ');"><i class="ri-check-double-line"></i><span>Final Approval</span></button>';
-                        }
-                    } else if ((isFaculty || isCoordinator) && isMyProposal(p) && pStatus === 'Needs Revision') {
-                        labelText = 'Revision Requested';
-                        btns += '<button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openResubmitModal(' + p.id + ');"><i class="ri-refresh-line"></i><span>Resubmit</span></button>';
+                        reviewStage = 'dir';
+                        headingLabel = 'Research Director Evaluation';
+                        approveLabel = 'Approve &amp; Endorse to Admin';
+                        defaultRemarks = p.director_remarks || '';
+                        showDirFields = true;
+                    } else if (isExecutive && pStatus !== 'Declined') {
+                        reviewStage = 'exec';
+                        headingLabel = pStatus === 'Pending Executive Approval' ? 'Executive Final Approval' : ('Executive Approval (' + OVPRE.h(pStatus) + ')');
+                        approveLabel = 'Grant Final Approval';
+                        declineLabel = 'Disapprove';
+                        defaultRemarks = p.executive_remarks || 'Approved for implementation under Institutional Research Program. Notice to Proceed and grant release authorized.';
                     }
                 }
-                if (btns) {
-                    wfActions.innerHTML = '<span style="font-size:0.78rem;font-weight:700;color:#475569;letter-spacing:0.02em;text-transform:uppercase;">' + labelText + '</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' + btns + '</div>';
+
+                if (reviewStage) {
+                    const dirInputsHtml = showDirFields ? `
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; width: 100%; margin-bottom: 10px;">
+                            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 600; color: #475569;">
+                                <span>Evaluation Rating (0–100)</span>
+                                <input type="number" step="0.01" min="0" max="100" id="inlineDirRating" value="${OVPRE.h(p.evaluation_rating || '88.50')}" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; color: #0f172a; background: #ffffff;">
+                            </label>
+                            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 600; color: #475569;">
+                                <span>Approved Allocation (PHP)</span>
+                                <input type="number" step="0.01" min="0" id="inlineDirBudget" value="${OVPRE.h(String(p.approved_budget || p.budget || 0))}" style="padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; color: #0f172a; background: #ffffff;">
+                            </label>
+                        </div>
+                    ` : '';
+
+                    wfActions.innerHTML = `
+                        <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                <span style="font-size: 0.78rem; font-weight: 700; color: #475569; letter-spacing: 0.03em; text-transform: uppercase;">${headingLabel}</span>
+                            </div>
+                            ${dirInputsHtml}
+                            <textarea id="inlineReviewRemarks" rows="2" placeholder="${placeholderText}" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.86rem; line-height: 1.45; color: #1e293b; background: #ffffff; resize: vertical;">${OVPRE.h(defaultRemarks)}</textarea>
+                            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+                                ${(isExecutive && (pStatus === 'Approved' || pStatus === 'Completed')) ? '' : `
+                                    <button type="button" onclick="submitInlineWorkflowAction('${reviewStage}', 'approve')" style="height: 36px; padding: 0 15px; border-radius: 8px; border: 1px solid #15803d; background: #15803d; color: #ffffff; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); transition: all 0.15s ease;">
+                                        <i class="ri-check-double-line"></i><span>${approveLabel}</span>
+                                    </button>
+                                `}
+                                <button type="button" onclick="submitInlineWorkflowAction('${reviewStage}', 'decline')" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #fecaca; background: #ffffff; color: #dc2626; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;" onmouseover="this.style.background='#fef2f2';" onmouseout="this.style.background='#ffffff';">
+                                    <i class="ri-close-circle-line"></i><span>${declineLabel}</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    wfActions.style.display = 'flex';
+                } else if (!p.archived && (isFaculty || isCoordinator) && isMyProposal(p) && pStatus === 'Needs Revision') {
+                    wfActions.innerHTML = '<span style="font-size:0.78rem;font-weight:700;color:#475569;letter-spacing:0.02em;text-transform:uppercase;">Revision Requested</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openResubmitModal(' + p.id + ');"><i class="ri-refresh-line"></i><span>Resubmit</span></button></div>';
                     wfActions.style.display = 'flex';
                 } else {
                     wfActions.innerHTML = '';
