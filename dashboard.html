@@ -1119,7 +1119,7 @@
             { department_name: 'College of Tourism and Hospitality Management', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
             { department_name: 'College of Engineering', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
             { department_name: 'College of Nursing and Allied Health Sciences', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
-            { department_name: 'College of Physical Education', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 }
+            { department_name: 'College of Human Kinetics', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 }
         ];
 
         const completedColleges = [];
@@ -1545,40 +1545,26 @@
             previewDialog.addEventListener('click', (e) => { if (e.target === previewDialog) previewDialog.close(); });
         }
 
-        if (personTableBody) {
+        function renderSubmissionPerformanceTable(liveRes, liveExt, rawUsers) {
+            if (!personTableBody) return;
             const currentUser = getCurrentDashboardUser();
-            let perfRows = submissionPerformance;
-            if (isResearchCoordinator || isExtensionCoordinator) {
-                const coordDept = normalizeDashboardDept(currentUser.department || currentUser.college || '');
-                if (coordDept) {
-                    perfRows = submissionPerformance.filter(p => normalizeDashboardDept(p.department_name) === coordDept);
-                    const { deptRes, deptExt } = getDashboardDeptSubmissions(coordDept);
-                    const customSubmitters = {};
-                    deptRes.forEach(r => {
-                        const sName = r.created_by || r.researchers || 'Faculty Researcher';
-                        if (!perfRows.some(pr => pr.submitter_name.toLowerCase() === sName.toLowerCase())) {
-                            if (!customSubmitters[sName]) {
-                                customSubmitters[sName] = { submitter_id: r.id, submitter_name: sName, department_name: r.college || currentUser.department, research_count: 0, extension_count: 0, approved_count: 0, submissions: [] };
-                            }
-                            customSubmitters[sName].research_count++;
-                            if (r.status === 'Approved') customSubmitters[sName].approved_count++;
-                            customSubmitters[sName].submissions.push({ id: r.id, type: 'Research', title: r.title, status: r.status, submitted_at: r.created_at, description: r.abstract, extra_info: sName, document_url: r.document_url || '#' });
-                        }
-                    });
-                    deptExt.forEach(e => {
-                        const sName = e.created_by || e.coordinator || 'Faculty Extensionist';
-                        if (!perfRows.some(pr => pr.submitter_name.toLowerCase() === sName.toLowerCase())) {
-                            if (!customSubmitters[sName]) {
-                                customSubmitters[sName] = { submitter_id: e.id, submitter_name: sName, department_name: e.college || currentUser.department, research_count: 0, extension_count: 0, approved_count: 0, submissions: [] };
-                            }
-                            customSubmitters[sName].extension_count++;
-                            if (e.status === 'Approved') customSubmitters[sName].approved_count++;
-                            customSubmitters[sName].submissions.push({ id: e.id, type: 'Extension', title: e.title, status: e.status, submitted_at: e.created_at || e.start_date, description: e.description, extra_info: sName, document_url: e.document_url || '#' });
-                        }
-                    });
-                    perfRows = [...Object.values(customSubmitters), ...perfRows];
-                }
-            } else if (isFacultyResearcher || isFacultyExtensionist) {
+            const resSource = Array.isArray(liveRes) ? liveRes : (() => {
+                try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_research_projects'] || [])); } catch (e) { return []; }
+            })();
+            const extSource = Array.isArray(liveExt) ? liveExt : (() => {
+                try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_extension_projects'] || [])); } catch (e) { return []; }
+            })();
+
+            const usersById = new Map();
+            if (Array.isArray(rawUsers)) {
+                rawUsers.forEach(u => {
+                    const mappedU = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.mapUserToLocal) ? OVPRE_SUPABASE.mapUserToLocal(u) : u;
+                    usersById.set(String(mappedU.id), mappedU);
+                });
+            }
+
+            let perfRows = [];
+            if (isFacultyResearcher || isFacultyExtensionist) {
                 const { myRes, myExt } = getDashboardMySubmissions(currentUser);
                 const mappedSubs = [
                     ...myRes.map(r => ({
@@ -1612,10 +1598,62 @@
                     approved_count: approvedCount,
                     submissions: mappedSubs
                 }];
+            } else {
+                const scopeDept = (isResearchCoordinator || isExtensionCoordinator || currentUserRole === 'COUNCIL Research')
+                    ? normalizeDashboardDept(currentUser.department || currentUser.college || '')
+                    : '';
+                const customSubmitters = {};
+                const addSubmission = (item, type) => {
+                    if (!item || item.archived) return;
+                    if (isResearchOnlyRole && type !== 'Research') return;
+                    if (isExtensionOnlyRole && type !== 'Extension') return;
+                    const itemDept = normalizeDashboardDept(item.department_code || item.college || '');
+                    if (scopeDept && itemDept && itemDept !== scopeDept) return;
+
+                    const linkedUser = item.submitted_by_id ? usersById.get(String(item.submitted_by_id)) : null;
+                    const sName = (linkedUser && linkedUser.fullname) || item.created_by || (type === 'Research' ? item.researchers : item.coordinator) || 'Faculty Member';
+                    const sDept = (linkedUser && (linkedUser.department || linkedUser.college)) || item.college || 'Institutional';
+                    const key = (linkedUser && linkedUser.id) ? ('uid-' + linkedUser.id) : sName.trim().toLowerCase();
+
+                    if (!customSubmitters[key]) {
+                        customSubmitters[key] = {
+                            submitter_id: (linkedUser && linkedUser.id) || item.id,
+                            submitter_name: sName,
+                            department_name: String(sDept).split('(')[0].trim() || 'Institutional',
+                            research_count: 0,
+                            extension_count: 0,
+                            approved_count: 0,
+                            submissions: []
+                        };
+                    }
+                    if (type === 'Research') customSubmitters[key].research_count++;
+                    else customSubmitters[key].extension_count++;
+
+                    const st = String(item.status || '').toLowerCase();
+                    if (st === 'approved' || st === 'completed') customSubmitters[key].approved_count++;
+
+                    customSubmitters[key].submissions.push({
+                        id: item.id,
+                        type,
+                        title: item.title || (type === 'Research' ? 'Research Proposal' : 'Extension Project'),
+                        status: item.status || 'Pending Coordinator Review',
+                        submitted_at: item.created_at || item.start_date || new Date().toISOString().slice(0, 10),
+                        description: (type === 'Research' ? item.abstract : item.description) || '',
+                        extra_info: sName,
+                        file_name: item.document_filename || '',
+                        file_url: item.document_url || '#'
+                    });
+                };
+
+                resSource.forEach(r => addSubmission(r, 'Research'));
+                extSource.forEach(e => addSubmission(e, 'Extension'));
+                perfRows = Object.values(customSubmitters).sort((a, b) => (b.research_count + b.extension_count) - (a.research_count + a.extension_count));
             }
 
+            personTableBody.replaceChildren();
             perfRows.forEach(person => {
                 const tr = document.createElement('tr');
+                tr.setAttribute('data-table-row', '');
                 tr.style.cssText = 'border-bottom: 1px solid #f1f5f9; font-size: 0.88rem;';
                 const userSubs = isResearchOnlyRole ? person.submissions.filter(s => s.type === 'Research') : (isExtensionOnlyRole ? person.submissions.filter(s => s.type === 'Extension') : person.submissions);
                 const viewBtnText = isResearchOnlyRole ? `View research (${userSubs.length})` : (isExtensionOnlyRole ? `View extension (${userSubs.length})` : `View all (${person.submissions.length})`);
@@ -1639,7 +1677,7 @@
 
                     if (!userSubs.length) {
                         const emptyRow = document.createElement('tr');
-                        emptyRow.innerHTML = `<td colspan="5" style="padding: 20px; text-align: center; color: #64748b;">No submissions yet under your account.</td>`;
+                        emptyRow.innerHTML = '<td colspan="5" style="padding: 20px; text-align: center; color: #64748b;">No submissions yet under your account.</td>';
                         personSubTableBody.appendChild(emptyRow);
                     } else {
                         userSubs.forEach(sub => {
@@ -1672,17 +1710,50 @@
 
                 personTableBody.appendChild(tr);
             });
+
+            if (window.OVPRE && OVPRE.reloadTable) {
+                OVPRE.reloadTable(personTableBody.closest('table'));
+            }
         }
+        window.renderSubmissionPerformanceTable = renderSubmissionPerformanceTable;
+
+        renderSubmissionPerformanceTable(null, null, null);
+
         if (closePersonDialog && personDialog) {
             closePersonDialog.addEventListener('click', () => { if (window.OVPRE && OVPRE.closeModal) OVPRE.closeModal('personSubmissionsDialog'); else personDialog.classList.remove('open'); });
             personDialog.addEventListener('click', (e) => { if (e.target === personDialog) personDialog.close(); });
         }
 
         // Render Matrix Table
-        const matrixTableBody = document.getElementById('matrixTableBody');
-        if (matrixTableBody) {
+        function renderMatrixTable(mappedRes, mappedExt, mappedDocs, rawUsers) {
+            const matrixTableBody = document.getElementById('matrixTableBody');
+            if (!matrixTableBody) return;
+
             const u = getCurrentDashboardUser();
             const userDeptCode = isDeptScopedRole ? normalizeDashboardDept(u.department || u.college || '') : '';
+            const resSource = Array.isArray(mappedRes) ? mappedRes : (() => { try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_research_projects'] || [])); } catch (e) { return []; } })();
+            const extSource = Array.isArray(mappedExt) ? mappedExt : (() => { try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_extension_projects'] || [])); } catch (e) { return []; } })();
+            const docSource = Array.isArray(mappedDocs) ? mappedDocs : (() => { try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_admin_documents'] || [])); } catch (e) { return []; } })();
+
+            submissionsBreakdown.forEach(c => {
+                const code = normalizeDashboardDept(c.department_name);
+                if (Array.isArray(rawUsers)) {
+                    c.total_faculty = rawUsers.filter(ru => {
+                        if ((ru.status || 'Active') !== 'Active') return false;
+                        const ruDept = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.mapUserToLocal)
+                            ? normalizeDashboardDept(OVPRE_SUPABASE.mapUserToLocal(ru).college)
+                            : normalizeDashboardDept(ru.college || ru.department || ru.department_id);
+                        return ruDept === code;
+                    }).length;
+                }
+                c.res_proposals = resSource.filter(r => !r.archived && normalizeDashboardDept(r.department_code || r.college) === code).length;
+                c.res_publications = resSource.filter(r => !r.archived && normalizeDashboardDept(r.department_code || r.college) === code && (String(r.status).toLowerCase().includes('approved') || String(r.status).toLowerCase() === 'completed')).length;
+                c.ext_proposals = extSource.filter(e => !e.archived && normalizeDashboardDept(e.department_code || e.college) === code).length;
+                c.ext_accomplishments = docSource.filter(d => !d.archived && normalizeDashboardDept(d.college || d.department) === code && String(d.status).toLowerCase().includes('approved')).length
+                    + extSource.filter(e => !e.archived && normalizeDashboardDept(e.department_code || e.college) === code && (String(e.status).toLowerCase().includes('approved') || String(e.progress_status).toLowerCase() === 'completed')).length;
+                c.total_submissions = c.res_proposals + c.ext_proposals + c.ext_accomplishments;
+            });
+
             let rowsToDisplay = submissionsBreakdown;
             if (userDeptCode) {
                 const filtered = submissionsBreakdown.filter(col => normalizeDashboardDept(col.department_name) === userDeptCode);
@@ -1695,10 +1766,13 @@
                 }
             }
 
+            matrixTableBody.replaceChildren();
             rowsToDisplay.forEach(col => {
                 const row = document.createElement('tr');
+                row.setAttribute('data-table-row', '');
                 row.style.cssText = 'border-bottom: 1px solid #f1f5f9; font-size: 0.88rem;';
                 const totalSub = isResearchOnlyRole ? (col.res_proposals + col.res_publications + col.ext_accomplishments) : (isExtensionOnlyRole ? (col.ext_proposals + col.ext_accomplishments) : col.total_submissions);
+                const hasActivity = totalSub > 0;
                 row.innerHTML = `
                     <td style="padding: 12px 14px; text-align: left; vertical-align: middle;"><strong>${col.department_name}</strong></td>
                     <td style="padding: 12px 14px; text-align: center; vertical-align: middle; color: #0f172a; font-weight: 700;">${col.total_faculty}</td>
@@ -1708,14 +1782,21 @@
                     <td style="padding: 12px 14px; text-align: center; vertical-align: middle; color: #0f172a; font-weight: 700;">${col.ext_accomplishments}</td>
                     <td style="padding: 12px 14px; text-align: center; vertical-align: middle;"><strong style="color: #0f172a; font-size: 0.95rem;">${totalSub}</strong></td>
                     <td style="padding: 12px 10px; text-align: center;">
-                        <span class="status-pill status-approved" style="background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;">
-                            <i class="ri-check-line"></i> Active Submissions
+                        <span class="status-pill ${hasActivity ? 'status-approved' : 'status-review'}" style="background: ${hasActivity ? '#dcfce7; color: #166534;' : '#f1f5f9; color: #64748b;'} font-weight: 700; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;">
+                            <i class="${hasActivity ? 'ri-check-line' : 'ri-time-line'}"></i> ${hasActivity ? 'Active Submissions' : 'No Submissions'}
                         </span>
                     </td>
                 `;
                 matrixTableBody.appendChild(row);
             });
+
+            if (window.OVPRE && OVPRE.reloadTable) {
+                OVPRE.reloadTable(matrixTableBody.closest('table'));
+            }
         }
+        window.renderMatrixTable = renderMatrixTable;
+
+        renderMatrixTable(null, null, null, null);
 
         // ==========================================
         
@@ -3103,6 +3184,13 @@
                     // Update Status Donut & Wing Bar charts
                     updateSubmissionCompletionAnalyticsUI();
 
+                    if (typeof renderMatrixTable === 'function') {
+                        renderMatrixTable(mappedRes, mappedExt, mappedDocs, rawUsers);
+                    }
+                    if (typeof renderSubmissionPerformanceTable === 'function') {
+                        renderSubmissionPerformanceTable(mappedRes, mappedExt, rawUsers);
+                    }
+
                     // Update Upcoming Activities Donut & KPIs if present
                     if (typeof renderUpcomingActivitiesModule === 'function') { renderUpcomingActivitiesModule(); }
                     if (typeof renderUpcomingActivitiesAnalytics === 'function') {
@@ -3119,9 +3207,9 @@
 
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203i"></script>
-    <script src="assets/js/app.js?v=20261203i"></script>
-    <script src="assets/js/static-bridge.js?v=20261203i"></script>
-    <script src="assets/js/role-system.js?v=20261203i"></script>
+    <script src="assets/js/supabase-client.js?v=20261203j"></script>
+    <script src="assets/js/app.js?v=20261203j"></script>
+    <script src="assets/js/static-bridge.js?v=20261203j"></script>
+    <script src="assets/js/role-system.js?v=20261203j"></script>
 </body>
 </html>
