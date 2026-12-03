@@ -1032,11 +1032,56 @@ window.initAdminTablePagination = function(table) {
         }
     }
 
+    const classifySortColumn = (headerText) => {
+        const h = String(headerText || '').trim();
+        if (/date|submitted|published|registered|created|time|expiry/i.test(h)) return 'date';
+        if (/grant|budget|allocation|amount|score|rating|size|progress|^id$/i.test(h)) return 'number';
+        return 'text';
+    };
+
+    const extractCellSortValue = (cell) => {
+        if (!cell) return '';
+        if (cell.dataset && cell.dataset.sortValue !== undefined && cell.dataset.sortValue !== '') {
+            return String(cell.dataset.sortValue).trim();
+        }
+        const curVal = cell.querySelector ? cell.querySelector('.currency-val') : null;
+        if (curVal) {
+            return String(curVal.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+        return String(cell.innerText || cell.textContent || '').replace(/\s+/g, ' ').trim();
+    };
+
+    const parseFlexibleDateMs = (str) => {
+        const s = String(str || '').trim();
+        if (!s) return NaN;
+        const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})/);
+        if (isoMatch) {
+            const t = Date.parse(isoMatch[1] + 'T00:00:00');
+            if (!Number.isNaN(t)) return t;
+        }
+        const monthMatch = s.match(/([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})/);
+        if (monthMatch) {
+            const t = Date.parse(monthMatch[1]);
+            if (!Number.isNaN(t)) return t;
+        }
+        if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(s)) {
+            const t = Date.parse(s);
+            if (!Number.isNaN(t)) return t;
+        }
+        return NaN;
+    };
+
+    const parseNumericSortValue = (str) => {
+        const clean = String(str || '').replace(/,/g, '').trim();
+        const m = clean.match(/[-+]?\d+(?:\.\d+)?/);
+        return m ? Number(m[0]) : NaN;
+    };
+
     const sortableHeaders = [];
     table.querySelectorAll('thead th').forEach((header, columnIndex) => {
-        const text = header.textContent.trim();
-        if (!text || /^(manage|review|actions?|select\s*all|file|files|document|documents)$/i.test(text) || header.querySelector('[data-select-all]') || header.querySelector('input[type="checkbox"]') || header.classList.contains('table-checkbox-col')) return;
-        sortableHeaders.push({ header, columnIndex, text });
+        const text = header.textContent.replace(/\s+/g, ' ').trim();
+        if (!text || /^(manage|review|actions?|manage\s*\/\s*action|select\s*all|file|files|document|documents)$/i.test(text) || header.querySelector('[data-select-all]') || header.querySelector('input[type="checkbox"]') || header.classList.contains('table-checkbox-col')) return;
+        sortableHeaders.push({ header, columnIndex, text, sortType: classifySortColumn(text) });
     });
 
     if (sortableHeaders.length > 0) {
@@ -1082,19 +1127,43 @@ window.initAdminTablePagination = function(table) {
         state.sortSelect = sortSelect;
         state.orderSelect = orderSelect;
 
+        const updateOrderOptionLabels = (sortType) => {
+            if (sortType === 'date') {
+                descOption.textContent = 'Newest to Oldest';
+                ascOption.textContent = 'Oldest to Newest';
+                orderSelect.append(descOption, ascOption);
+            } else if (sortType === 'number') {
+                descOption.textContent = 'Highest to Lowest';
+                ascOption.textContent = 'Lowest to Highest';
+                orderSelect.append(descOption, ascOption);
+            } else {
+                ascOption.textContent = 'A to Z';
+                descOption.textContent = 'Z to A';
+                orderSelect.append(ascOption, descOption);
+            }
+        };
+
         const applyTableSort = (columnIndex, direction) => {
+            const colMeta = sortableHeaders.find(h => h.columnIndex === columnIndex);
+            const sortType = colMeta ? colMeta.sortType : 'text';
             state.currentSortColumn = columnIndex;
             state.currentSortOrder = direction;
+
+            updateOrderOptionLabels(sortType);
 
             table.querySelectorAll('thead th[data-sort-direction]').forEach((otherHeader) => {
                 otherHeader.removeAttribute('data-sort-direction');
                 otherHeader.setAttribute('aria-sort', 'none');
             });
-            const targetHeader = sortableHeaders.find(h => h.columnIndex === columnIndex)?.header;
+            const targetHeader = colMeta ? colMeta.header : null;
             if (targetHeader) {
                 targetHeader.dataset.sortDirection = direction;
                 targetHeader.setAttribute('aria-sort', direction === 'desc' ? 'descending' : 'ascending');
-                targetHeader.title = direction === 'desc' ? 'Sorted: Newest to Oldest (Click to sort Oldest to Newest)' : 'Sorted: Oldest to Newest (Click to sort Newest to Oldest)';
+                targetHeader.title = sortType === 'date'
+                    ? (direction === 'desc' ? 'Sorted: Newest to Oldest' : 'Sorted: Oldest to Newest')
+                    : sortType === 'number'
+                        ? (direction === 'desc' ? 'Sorted: Highest to Lowest' : 'Sorted: Lowest to Highest')
+                        : (direction === 'asc' ? 'Sorted: A to Z' : 'Sorted: Z to A');
             }
 
             if (sortSelect.value !== String(columnIndex)) {
@@ -1105,42 +1174,55 @@ window.initAdminTablePagination = function(table) {
             }
             const orderIcon = orderLabel.querySelector('i');
             if (orderIcon) {
-                orderIcon.className = direction === 'desc' ? 'ri-time-line' : 'ri-history-line';
+                if (sortType === 'date') {
+                    orderIcon.className = direction === 'desc' ? 'ri-time-line' : 'ri-history-line';
+                } else {
+                    orderIcon.className = direction === 'desc' ? 'ri-sort-desc' : 'ri-sort-asc';
+                }
                 orderIcon.style.color = direction === 'desc' ? '#15803d' : '#0369a1';
             }
 
+            const numericPattern = /^[-+]?(?:₱|PHP|\$|€)?\s*[\d,]+(?:\.\d+)?%?$/i;
             const sortTargetRows = state ? state.rows : rows;
             sortTargetRows.sort((rowA, rowB) => {
-                const cellA = rowA.cells[columnIndex];
-                const cellB = rowB.cells[columnIndex];
-                const valueA = (cellA?.dataset.sortValue || cellA?.innerText || cellA?.textContent || '').trim();
-                const valueB = (cellB?.dataset.sortValue || cellB?.innerText || cellB?.textContent || '').trim();
-                const numericPattern = /^[-+]?[^\dA-Za-z]*[\d,]+(?:\.\d+)?%?$/;
+                const valueA = extractCellSortValue(rowA.cells[columnIndex]);
+                const valueB = extractCellSortValue(rowB.cells[columnIndex]);
                 let comparison;
-                if (numericPattern.test(valueA) && numericPattern.test(valueB)) {
-                    const numberA = Number(valueA.replace(/[^\d.+-]/g, '')) || 0;
-                    const numberB = Number(valueB.replace(/[^\d.+-]/g, '')) || 0;
-                    comparison = numberA - numberB;
+                if (sortType === 'number' || (numericPattern.test(valueA) && numericPattern.test(valueB))) {
+                    const numA = parseNumericSortValue(valueA);
+                    const numB = parseNumericSortValue(valueB);
+                    if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
+                        comparison = numA - numB;
+                    } else {
+                        comparison = valueA.localeCompare(valueB, undefined, { numeric: true, sensitivity: 'base' });
+                    }
+                } else if (sortType === 'date') {
+                    const dateA = parseFlexibleDateMs(valueA);
+                    const dateB = parseFlexibleDateMs(valueB);
+                    if (!Number.isNaN(dateA) && !Number.isNaN(dateB)) {
+                        comparison = dateA - dateB;
+                    } else {
+                        comparison = valueA.localeCompare(valueB, undefined, { numeric: true, sensitivity: 'base' });
+                    }
                 } else {
-                    const dateA = Date.parse(valueA);
-                    const dateB = Date.parse(valueB);
-                    comparison = Number.isNaN(dateA) || Number.isNaN(dateB)
-                        ? valueA.localeCompare(valueB, undefined, { numeric: true, sensitivity: 'base' })
-                        : dateA - dateB;
+                    comparison = valueA.localeCompare(valueB, undefined, { numeric: true, sensitivity: 'base' });
                 }
                 return direction === 'asc' ? comparison : -comparison;
             });
 
             const appendTargetRows = state ? state.rows : rows;
             appendTargetRows.forEach((row) => body.append(row));
-            emptyRows.forEach((row) => body.append(row));
+            (state.emptyRows || emptyRows).forEach((row) => body.append(row));
             if (state) state.page = 1;
             refreshAdminTablePagination();
         };
         state.applyTableSort = applyTableSort;
 
         sortSelect.addEventListener('change', () => {
-            applyTableSort(Number(sortSelect.value), orderSelect.value);
+            const colIdx = Number(sortSelect.value);
+            const colMeta = sortableHeaders.find(h => h.columnIndex === colIdx);
+            const nextDir = (colMeta && colMeta.sortType === 'text') ? 'asc' : 'desc';
+            applyTableSort(colIdx, nextDir);
         });
         orderSelect.addEventListener('change', () => {
             applyTableSort(Number(sortSelect.value), orderSelect.value);

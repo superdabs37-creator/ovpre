@@ -613,13 +613,18 @@
 
                 if (matchYear && matchCollege && matchTrack && matchStatus && matchSearch) {
                     r.style.display = '';
+                    r.dataset.localFilterMatch = 'true';
                     count++;
                 } else {
                     r.style.display = 'none';
+                    r.dataset.localFilterMatch = 'false';
                 }
             });
 
             document.getElementById('reportRowCount').textContent = `Showing ${count} Reports`;
+            if (typeof window.reloadAdminTablePagination === 'function') {
+                window.reloadAdminTablePagination(document.getElementById('reportTable'));
+            }
 
             const filteredRecords = allReportRecords.filter(item => {
                 const itemYear = String(item.date || '').slice(0, 4);
@@ -882,13 +887,13 @@
                             const fmtGrant = '₱' + item.grant.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                             return `
                                 <tr data-year="${itemYear}" data-track="${item.track}" data-college="${item.college}" data-status="${item.status}">
-                                    <td style="padding: 14px 12px;"><strong>${escapeHtml(item.title)}</strong><br><small style="color:#64748b;">${item.code}</small></td>
-                                    <td><span style="${trackStyle} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${item.track}</span></td>
-                                    <td>${item.college}</td>
-                                    <td>${escapeHtml(item.lead)}</td>
-                                    <td>${fmtDate}</td>
-                                    <td><span style="${stStyle} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${item.status}</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>${fmtGrant}</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
+                                    <td style="padding: 14px 12px;" data-sort-value="${escapeHtml(item.title)}"><strong>${escapeHtml(item.title)}</strong><br><small style="color:#64748b;">${item.code}</small></td>
+                                    <td data-sort-value="${escapeHtml(item.track)}"><span style="${trackStyle} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${item.track}</span></td>
+                                    <td data-sort-value="${escapeHtml(item.college)}">${escapeHtml(item.college)}</td>
+                                    <td data-sort-value="${escapeHtml(item.lead)}">${escapeHtml(item.lead)}</td>
+                                    <td data-sort-value="${escapeHtml(item.date)}">${fmtDate}</td>
+                                    <td data-sort-value="${escapeHtml(item.status)}"><span style="${stStyle} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${item.status}</span></td>
+                                    <td data-sort-value="${item.grant}"><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>${fmtGrant}</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
                                 </tr>
                             `;
                         }).join('');
@@ -957,11 +962,11 @@
         });
 
     </script>
-    <script src="assets/js/app.js"></script>
+    <script src="assets/js/app.js?v=20261203u"></script>
     <script src="assets/js/static-bridge.js"></script>
     <script src="assets/js/role-system.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261201"></script>
+    <script src="assets/js/supabase-client.js?v=20261203u"></script>
 </body>
 </html>
 
