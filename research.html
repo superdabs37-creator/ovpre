@@ -1531,9 +1531,28 @@
 
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
+                    if (action === 'approve' && !p.document_id && typeof OVPRE_SUPABASE.createDocument === 'function') {
+                        const docNameSafe = p.document_filename || (p.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
+                        const cd = await OVPRE_SUPABASE.createDocument({
+                            title: p.title,
+                            category_id: 1,
+                            description: p.abstract || '',
+                            author: p.researchers || 'Faculty Member',
+                            department: p.college || '',
+                            filename: p.document_url || ('research/' + docNameSafe),
+                            original_filename: docNameSafe,
+                            status: 'Approved',
+                            status_remarks: remarks
+                        });
+                        if (cd && cd.id) {
+                            p.document_id = cd.id;
+                            supabaseUpdates.document_id = cd.id;
+                            saveProjects(all);
+                        }
+                    }
                     await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
                     if (p.document_id && typeof OVPRE_SUPABASE.updateDocument === 'function') {
-                        await OVPRE_SUPABASE.updateDocument(p.document_id, { status: action === 'approve' ? 'Approved' : 'Declined' });
+                        await OVPRE_SUPABASE.updateDocument(p.document_id, { status: action === 'approve' ? 'Approved' : 'Declined', status_remarks: remarks });
                     }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] update error:', e);
@@ -1746,9 +1765,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203k"></script>
-    <script src="assets/js/app.js?v=20261203k"></script>
-    <script src="assets/js/static-bridge.js?v=20261203k"></script>
+    <script src="assets/js/supabase-client.js?v=20261203l"></script>
+    <script src="assets/js/app.js?v=20261203l"></script>
+    <script src="assets/js/static-bridge.js?v=20261203l"></script>
     <script src="assets/js/role-system.js?v=20261111-nofile"></script>
 </body>
 </html>

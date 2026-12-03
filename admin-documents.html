@@ -629,15 +629,54 @@
         let selectedDocForManage = null;
 
         function getDocs() {
+            let baseDocs = [];
             try {
-                const raw = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_admin_documents'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_admin_documents']) : null);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length) return parsed.map(d => ({ ...d, category_name: d.category_name || d.category || 'Submitted File', department_name: d.department_name || d.department || d.college || 'Institutional', original_filename: d.original_filename || d.filename || 'document.pdf', file_url: d.file_url || d.document_url || '' }));
+                const mem = window.__OVPRE_MEM_STORE__ || {};
+                if (Array.isArray(mem['ovpre_admin_documents'])) {
+                    baseDocs = mem['ovpre_admin_documents'].map(d => ({
+                        ...d,
+                        category_name: d.category_name || d.category || 'Submitted File',
+                        department_name: d.department_name || d.department || d.college || 'Institutional',
+                        original_filename: d.original_filename || d.filename || 'document.pdf',
+                        file_url: d.file_url || d.document_url || ''
+                    }));
                 }
+                const appendApprovedFrom = (list, typeLabel, catName) => {
+                    if (!Array.isArray(list)) return;
+                    list.forEach(p => {
+                        if (!p) return;
+                        const st = String(p.status || '').toLowerCase();
+                        if (st !== 'approved' && st !== 'completed') return;
+                        const matched = baseDocs.find(d => (p.document_id && String(d.id) === String(p.document_id)) || (d.title && p.title && d.title.trim().toLowerCase() === p.title.trim().toLowerCase()));
+                        if (matched) {
+                            matched.status = 'Approved';
+                            return;
+                        }
+                        const fname = p.document_filename || ((p.title || 'proposal').replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
+                        baseDocs.unshift({
+                            id: (typeLabel === 'Research' ? 'res-' : 'ext-') + p.id,
+                            title: p.title || (typeLabel + ' Proposal'),
+                            category_name: catName,
+                            description: p.abstract || p.description || '',
+                            author: p.researchers || p.coordinator || p.created_by || 'Faculty Member',
+                            department_name: p.college || 'Institutional',
+                            original_filename: fname,
+                            filename: fname,
+                            file_url: p.document_url || ('uploads/records/' + fname),
+                            document_url: p.document_url || ('uploads/records/' + fname),
+                            submission_date: p.executive_approved_at || p.created_at || new Date().toISOString().slice(0, 10),
+                            status: 'Approved',
+                            assignee: p.executive_name || p.director_name || 'Super Admin',
+                            uploader: p.created_by || p.researchers || p.coordinator || 'Faculty Member',
+                            archived: Boolean(p.archived),
+                            status_remarks: p.executive_remarks || p.director_remarks || ''
+                        });
+                    });
+                };
+                appendApprovedFrom(mem['ovpre_research_projects'], 'Research', 'Research Paper');
+                appendApprovedFrom(mem['ovpre_extension_projects'], 'Extension', 'Extension Project');
             } catch (e) {}
-            (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',initialDocuments);
-            return initialDocuments;
+            return baseDocs;
         }
 
         function saveDocs(list) {
@@ -835,7 +874,7 @@
                         <td data-sort-value="${OVPRE.h(doc.assignee)}">${OVPRE.h(doc.assignee || 'Unassigned')}</td>
                         <td data-sort-value="${OVPRE.h(doc.uploader)}">${OVPRE.h(doc.uploader || 'Administrator')}</td>
                         <td>
-                            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(${doc.id})">
+                            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal('${String(doc.id).replace(/'/g, "\\'")}')">
                                 <i class="ri-more-2-fill"></i><span>Manage</span>
                             </button>
                         </td>
@@ -869,7 +908,7 @@
         // --- MANAGE MODAL WORKFLOWS ---
         function openManageDocModal(docId) {
             const all = getDocs();
-            const doc = all.find(d => Number(d.id) === Number(docId));
+            const doc = all.find(d => String(d.id) === String(docId));
             if (!doc) return;
             selectedDocForManage = doc;
 
@@ -920,7 +959,7 @@
         // --- PREVIEW MODAL ---
         function openDocPreview(docId) {
             const all = getDocs();
-            const d = all.find(item => Number(item.id) === Number(docId));
+            const d = all.find(item => String(item.id) === String(docId));
             if (!d) return;
             document.getElementById('prevDocTitle').innerHTML = '<i class="ri-file-pdf-2-line" style="color: #dc2626;"></i> <span>' + OVPRE.h(d.title) + '</span>';
             const pdfUrl = d.file_url || ('uploads/records/' + d.original_filename);
@@ -996,7 +1035,7 @@
         // --- TIMELINE MODAL ---
         function openTimelineModal(docId) {
             const all = getDocs();
-            const d = all.find(item => Number(item.id) === Number(docId));
+            const d = all.find(item => String(item.id) === String(docId));
             if (!d) return;
 
             const listEl = document.getElementById('timelineListContent');
@@ -1023,7 +1062,7 @@
         // --- VERSIONS MODAL ---
         function openVersionsModal(docId) {
             const all = getDocs();
-            const d = all.find(item => Number(item.id) === Number(docId));
+            const d = all.find(item => String(item.id) === String(docId));
             if (!d) return;
 
             const listEl = document.getElementById('versionsListContent');
@@ -1049,7 +1088,7 @@
         // --- REVIEW MODAL ---
         function openReviewModal(docId) {
             const all = getDocs();
-            const d = all.find(item => Number(item.id) === Number(docId));
+            const d = all.find(item => String(item.id) === String(docId));
             if (!d) return;
             document.getElementById('revDocId').value = d.id;
             document.getElementById('revDocTitle').textContent = d.title;
@@ -1063,13 +1102,13 @@
 
         function handleSaveReview(event) {
             event.preventDefault();
-            const id = Number(document.getElementById('revDocId').value);
+            const id = document.getElementById('revDocId').value;
             const status = document.getElementById('revStatus').value;
             const assigneeEl = document.getElementById('revAssignee');
             const remarks = document.getElementById('revRemarks').value.trim();
 
             const all = getDocs();
-            const doc = all.find(d => Number(d.id) === id);
+            const doc = all.find(d => String(d.id) === String(id));
             if (doc) {
                 doc.status = status;
                 if (assigneeEl) {
@@ -1100,7 +1139,7 @@
         // --- ARCHIVE & RETRIEVE ---
         function toggleArchiveDoc(docId) {
             const all = getDocs();
-            const doc = all.find(d => Number(d.id) === Number(docId));
+            const doc = all.find(d => String(d.id) === String(docId));
             if (!doc) return;
 
             doc.archived = true;
@@ -1123,7 +1162,7 @@
 
         function openRestoreModal(docId) {
             const all = getDocs();
-            const doc = all.find(d => Number(d.id) === Number(docId));
+            const doc = all.find(d => String(d.id) === String(docId));
             if (!doc) return;
             document.getElementById('restoreDocId').value = doc.id;
             document.getElementById('restoreDocTitle').textContent = doc.title;
@@ -1132,9 +1171,9 @@
 
         function handleConfirmRestore(event) {
             event.preventDefault();
-            const id = Number(document.getElementById('restoreDocId').value);
+            const id = document.getElementById('restoreDocId').value;
             const all = getDocs();
-            const doc = all.find(d => Number(d.id) === id);
+            const doc = all.find(d => String(d.id) === String(id));
             if (doc) {
                 doc.archived = false;
                 doc.timeline = doc.timeline || [];
@@ -1673,9 +1712,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203f"></script>
-    <script src="assets/js/app.js?v=20261203f"></script>
-    <script src="assets/js/static-bridge.js?v=20261203f"></script>
+    <script src="assets/js/supabase-client.js?v=20261203l"></script>
+    <script src="assets/js/app.js?v=20261203l"></script>
+    <script src="assets/js/static-bridge.js?v=20261203l"></script>
     <script src="assets/js/role-system.js"></script>
 </body>
 </html>

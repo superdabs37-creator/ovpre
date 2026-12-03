@@ -575,6 +575,7 @@
                 const deptId = this.collegeToDeptId(doc.department_id || doc.department || doc.college) || (user.department_id ? Number(user.department_id) : null);
                 const payload = {
                     title: doc.title,
+                    ...(doc.category_id ? { category_id: Number(doc.category_id) } : {}),
                     description: doc.description || '',
                     author: doc.author || user.fullname || 'Faculty Member',
                     department_id: deptId || 1,
