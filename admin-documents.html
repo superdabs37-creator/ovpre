@@ -752,13 +752,13 @@
                 resBody.innerHTML = resList.length ? resList.map(p => `
                     <tr data-table-row>
                         <td class="table-checkbox-col"><input form="bulk-researchSubmissionTable" type="checkbox" name="ids[]" value="${p.id}" data-row-select="researchSubmissionTable"></td>
-                        <td><strong>${OVPRE.h(p.title)}</strong></td>
-                        <td><span class="dept-pill">${OVPRE.h(p.college || 'College')}</span></td>
-                        <td>${OVPRE.h(p.researchers || 'Faculty Researcher')}</td>
-                        <td>${OVPRE.h(p.researchers || 'Faculty Proponent')}</td>
-                        <td>${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}</td>
-                        <td><span class="status-pill status-${OVPRE.statusClass(p.status)}">${OVPRE.h(p.status || 'Pending')}</span></td>
-                        <td>${OVPRE.date(p.created_at)}</td>
+                        <td data-sort-value="${OVPRE.h(p.title)}"><strong>${OVPRE.h(p.title)}</strong></td>
+                        <td data-sort-value="${OVPRE.h(p.college || 'College')}"><span class="dept-pill">${OVPRE.h(p.college || 'College')}</span></td>
+                        <td data-sort-value="${OVPRE.h(p.researchers || 'Faculty Researcher')}">${OVPRE.h(p.researchers || 'Faculty Researcher')}</td>
+                        <td data-sort-value="${OVPRE.h(p.researchers || 'Faculty Proponent')}">${OVPRE.h(p.researchers || 'Faculty Proponent')}</td>
+                        <td data-sort-value="${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}">${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}</td>
+                        <td data-sort-value="${OVPRE.h(p.status || 'Pending')}"><span class="status-pill status-${OVPRE.statusClass(p.status)}">${OVPRE.h(p.status || 'Pending')}</span></td>
+                        <td data-sort-value="${OVPRE.h(p.created_at || '')}">${OVPRE.date(p.created_at)}</td>
                         <td><a class="ghost-btn action-btn" href="research.html?open_modal=1#proposal-${p.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
                     </tr>
                 `).join('') : '<tr data-pagination-empty><td colspan="9" style="text-align:center;padding:20px;color:#64748b;">No research submissions found.</td></tr>';
@@ -771,13 +771,13 @@
                 extBody.innerHTML = extList.length ? extList.map(p => `
                     <tr data-table-row>
                         <td class="table-checkbox-col"><input form="bulk-extensionSubmissionTable" type="checkbox" name="ids[]" value="${p.id}" data-row-select="extensionSubmissionTable"></td>
-                        <td><strong>${OVPRE.h(p.title)}</strong></td>
-                        <td><span class="dept-pill">${OVPRE.h(p.college || 'College')}</span></td>
-                        <td>${OVPRE.h(p.coordinator || 'Faculty Lead')}</td>
-                        <td>${OVPRE.h(p.partner || 'Community Partner')}</td>
-                        <td>PHP ${Number(p.approved_budget || p.budget || 0).toLocaleString()}</td>
-                        <td>${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}</td>
-                        <td><span class="status-pill status-${OVPRE.statusClass(p.status)}">${OVPRE.h(p.status || 'Pending')}</span></td>
+                        <td data-sort-value="${OVPRE.h(p.title)}"><strong>${OVPRE.h(p.title)}</strong></td>
+                        <td data-sort-value="${OVPRE.h(p.college || 'College')}"><span class="dept-pill">${OVPRE.h(p.college || 'College')}</span></td>
+                        <td data-sort-value="${OVPRE.h(p.coordinator || 'Faculty Lead')}">${OVPRE.h(p.coordinator || 'Faculty Lead')}</td>
+                        <td data-sort-value="${OVPRE.h(p.partner || 'Community Partner')}">${OVPRE.h(p.partner || 'Community Partner')}</td>
+                        <td data-sort-value="${Number(p.approved_budget || p.budget || 0)}">PHP ${Number(p.approved_budget || p.budget || 0).toLocaleString()}</td>
+                        <td data-sort-value="${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}">${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}</td>
+                        <td data-sort-value="${OVPRE.h(p.status || 'Pending')}"><span class="status-pill status-${OVPRE.statusClass(p.status)}">${OVPRE.h(p.status || 'Pending')}</span></td>
                         <td><a class="ghost-btn action-btn" href="extension.html?open_modal=1#project-${p.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
                     </tr>
                 `).join('') : '<tr data-pagination-empty><td colspan="9" style="text-align:center;padding:20px;color:#64748b;">No extension submissions found.</td></tr>';
@@ -790,15 +790,22 @@
                 actBody.innerHTML = actList.length ? actList.map(a => `
                     <tr data-table-row>
                         <td class="table-checkbox-col"><input form="bulk-activitySubmissionTable" type="checkbox" name="ids[]" value="${a.id}" data-row-select="activitySubmissionTable"></td>
-                        <td><strong>${OVPRE.h(a.title)}</strong></td>
-                        <td><span class="dept-pill">${OVPRE.h(a.college || a.department || 'Institutional')}</span></td>
-                        <td>${OVPRE.h(a.activity_type || a.type || 'Activity')}</td>
-                        <td>${OVPRE.h(a.venue || a.organizer || a.proponent || 'OVPRE')}</td>
-                        <td>${OVPRE.date(a.start_date || a.date)}</td>
-                        <td><span class="status-pill status-${OVPRE.statusClass(a.approval_status || a.status || 'Approved')}">${OVPRE.h(a.approval_status || a.status || 'Scheduled')}</span></td>
+                        <td data-sort-value="${OVPRE.h(a.title)}"><strong>${OVPRE.h(a.title)}</strong></td>
+                        <td data-sort-value="${OVPRE.h(a.college || a.department || 'Institutional')}"><span class="dept-pill">${OVPRE.h(a.college || a.department || 'Institutional')}</span></td>
+                        <td data-sort-value="${OVPRE.h(a.activity_type || a.type || 'Activity')}">${OVPRE.h(a.activity_type || a.type || 'Activity')}</td>
+                        <td data-sort-value="${OVPRE.h(a.venue || a.organizer || a.proponent || 'OVPRE')}">${OVPRE.h(a.venue || a.organizer || a.proponent || 'OVPRE')}</td>
+                        <td data-sort-value="${OVPRE.h(a.start_date || a.date || '')}">${OVPRE.date(a.start_date || a.date)}</td>
+                        <td data-sort-value="${OVPRE.h(a.approval_status || a.status || 'Scheduled')}"><span class="status-pill status-${OVPRE.statusClass(a.approval_status || a.status || 'Approved')}">${OVPRE.h(a.approval_status || a.status || 'Scheduled')}</span></td>
                         <td><a class="ghost-btn action-btn" href="activities.html?open_modal=1#activity-${a.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
                     </tr>
                 `).join('') : '<tr data-pagination-empty><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">No activity submissions found.</td></tr>';
+            }
+
+            if (typeof window.reloadAdminTablePagination === 'function') {
+                ['researchSubmissionTable', 'extensionSubmissionTable', 'activitySubmissionTable'].forEach(tid => {
+                    const tbl = document.getElementById(tid);
+                    if (tbl) window.reloadAdminTablePagination(tbl);
+                });
             }
         }
 
@@ -1630,8 +1637,8 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/supabase-client.js?v=20261203p"></script>
-    <script src="assets/js/app.js?v=20261203u"></script>
-    <script src="assets/js/static-bridge.js?v=20261203n"></script>
+    <script src="assets/js/app.js?v=20261203v"></script>
+    <script src="assets/js/static-bridge.js?v=20261203v"></script>
     <script src="assets/js/role-system.js"></script>
 </body>
 </html>

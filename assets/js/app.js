@@ -1007,7 +1007,8 @@ window.initAdminTablePagination = function(table) {
     };
     adminTablePages.set(table, state);
     lengthSelect.addEventListener('change', () => {
-        state.pageSize = lengthSelect.value === 'all' ? Math.max(rows.length, 1) : Number(lengthSelect.value);
+        const curRows = state ? state.rows : rows;
+        state.pageSize = lengthSelect.value === 'all' ? Math.max(curRows.length, 1) : Number(lengthSelect.value);
         state.page = 1;
         refreshAdminTablePagination();
     });
@@ -1080,7 +1081,7 @@ window.initAdminTablePagination = function(table) {
     const sortableHeaders = [];
     table.querySelectorAll('thead th').forEach((header, columnIndex) => {
         const text = header.textContent.replace(/\s+/g, ' ').trim();
-        if (!text || /^(manage|review|actions?|manage\s*\/\s*action|select\s*all|file|files|document|documents)$/i.test(text) || header.querySelector('[data-select-all]') || header.querySelector('input[type="checkbox"]') || header.classList.contains('table-checkbox-col')) return;
+        if (!text || /^(manage|review|details?|actions?|manage\s*\/\s*action|select\s*all|file|files|document|documents)$/i.test(text) || header.querySelector('[data-select-all]') || header.querySelector('input[type="checkbox"]') || header.classList.contains('table-checkbox-col')) return;
         sortableHeaders.push({ header, columnIndex, text, sortType: classifySortColumn(text) });
     });
 

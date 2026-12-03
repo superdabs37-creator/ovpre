@@ -356,6 +356,7 @@
                     OVPRE.store.set('ovpre_calendar_activities', mapped);
                     if (typeof window.renderActivities === 'function') window.renderActivities();
                     if (typeof window.renderCalendar === 'function') window.renderCalendar();
+                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
                     if (typeof window.renderUpcomingActivitiesModule === 'function') window.renderUpcomingActivitiesModule();
                     if (typeof window.renderDocuments === 'function') window.renderDocuments();
                 }
