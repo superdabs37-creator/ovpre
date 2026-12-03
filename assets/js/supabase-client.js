@@ -1622,6 +1622,7 @@
                 college: code,
                 department: deptName,
                 status: u.status || 'Active',
+                last_seen_at: u.last_seen_at || null,
                 created_at: u.created_at ? String(u.created_at).slice(0, 10) : new Date().toISOString().slice(0, 10),
                 profile_photo: u.profile_photo || '',
                 is_registered: true
@@ -1640,8 +1641,7 @@
                     .is('deleted_at', null)
                     .limit(1);
                 if (!error && data && data.length) {
-                    this.logAudit('Updated user account #' + id + (payload.status ? ' (status: ' + payload.status + ')' : (payload.role ? ' (role: ' + payload.role + ')' : '')));
-                return this.mapUserToLocal(data[0]);
+                    return this.mapUserToLocal(data[0]);
                 }
 
                 // Pre-login fallback via safe SECURITY DEFINER RPC (works even when anon SELECT is blocked by RLS)
@@ -1857,6 +1857,7 @@
                     this.lastError = 'No user row updated (verify Super Admin Supabase Auth session & permissions).';
                     return null;
                 }
+                this.logAudit('Updated user account #' + id + (payload.status ? ' (status: ' + payload.status + ')' : (payload.role ? ' (role: ' + payload.role + ')' : '')));
                 return this.mapUserToLocal(data[0]);
             } catch (err) {
                 this.lastError = err.message || 'Failed to update user';
@@ -1865,14 +1866,385 @@
             }
         },
 
+        pingPresence: async function () {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const { data, error } = await client.rpc('ping_my_presence');
+                if (!error && data) return data;
+                const user = getCurrentUser();
+                const numId = await this.resolveNumericUserId(user);
+                if (numId) {
+                    const ts = new Date().toISOString();
+                    await client.from('users').update({ last_seen_at: ts }).eq('id', numId);
+                    return ts;
+                }
+            } catch (err) {}
+            return null;
+        },
+
+        fetchOnlineDirectory: async function () {
+            if (!client) return [];
+            try {
+                await sessionReadyPromise;
+                const { data, error } = await client.rpc('get_visible_online_directory');
+                if (!error && Array.isArray(data)) {
+                    return data.map(u => {
+                        const deptId = u.department_id ? Number(u.department_id) : null;
+                        const code = (deptId && this._deptCodeById[deptId]) || 'Institutional';
+                        const deptName = (deptId && this._deptNameById[deptId]) || code;
+                        return {
+                            id: u.id,
+                            fullname: u.fullname || u.username || 'User',
+                            username: u.username || '',
+                            role: u.role || 'Researcher',
+                            department_id: deptId,
+                            college: code,
+                            department: deptName,
+                            status: u.status || 'Active',
+                            last_seen_at: u.last_seen_at || null
+                        };
+                    });
+                }
+            } catch (err) {}
+            try {
+                const fallbackUsers = await this.fetchUsers();
+                return Array.isArray(fallbackUsers) ? fallbackUsers.filter(u => String(u.status || 'Active').toLowerCase() === 'active') : [];
+            } catch (e) {
+                return [];
+            }
+        },
+
+        filterVisiblePresencePeers: function (peers, currentUser) {
+            const list = Array.isArray(peers) ? peers : [];
+            const cu = currentUser || getCurrentUser();
+            const normDept = (val) => {
+                const s = String(val || '').toLowerCase();
+                if (!s || s === 'institutional' || s === 'none') return '';
+                if (s.includes('ccst') || s.includes('computer')) return 'CCST';
+                if (s.includes('coe') || s.includes('engineering')) return 'COE';
+                if (s.includes('conahs') || s.includes('cnahs') || s.includes('nursing')) return 'CONAHS';
+                if (s.includes('cas') || s.includes('arts')) return 'CAS';
+                if (s.includes('cba') || s.includes('business')) return 'CBA';
+                if (s.includes('cte') || s.includes('teacher')) return 'CTE';
+                if (s.includes('cthm') || s.includes('tourism') || s.includes('hospitality')) return 'CTHM';
+                if (s.includes('cpag') || s.includes('public administration') || s.includes('governance')) return 'CPAG';
+                if (s.includes('coa') || s.includes('accountancy')) return 'COA';
+                if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CPE';
+                return s.trim().toUpperCase();
+            };
+            function normalizeRoleInner(r) {
+                const lower = String(r || '').trim().toLowerCase();
+                if (!lower) return '';
+                if (lower === 'super admin' || lower.includes('super')) return 'Super Admin';
+                if (lower.includes('ovpre') || lower.includes('secretariat')) return 'OVPRE Admin';
+                if (lower.includes('research') && lower.includes('director')) return 'Research Director';
+                if (lower.includes('extension') && lower.includes('director')) return 'Extension Director';
+                if (lower.includes('council') && lower.includes('research')) return 'COUNCIL Research';
+                if ((lower.includes('research') && lower.includes('coord')) || (lower.includes('riuh') && lower.includes('research'))) return 'Research Coordinator';
+                if ((lower.includes('extension') && lower.includes('coord')) || (lower.includes('riuh') && lower.includes('extension'))) return 'Extension Coordinator';
+                if (lower.includes('extension')) return 'Faculty Extensionist';
+                if (lower.includes('research') || lower.includes('faculty')) return 'Faculty Researcher';
+                return String(r || '').trim();
+            }
+
+            const viewerRole = normalizeRoleInner((cu && cu.role) || '');
+            const viewerDept = normDept((cu && (cu.college || cu.department)) || '');
+            const viewerId = cu && cu.id ? String(cu.id) : '';
+            const viewerUsername = String((cu && cu.username) || '').trim().toLowerCase();
+
+            return list.filter(p => {
+                if (!p) return false;
+                const pId = p.id !== undefined && p.id !== null ? String(p.id) : '';
+                const pUser = String(p.username || '').trim().toLowerCase();
+                if ((viewerId && pId && pId === viewerId) || (viewerUsername && pUser && pUser === viewerUsername)) {
+                    return true;
+                }
+                const peerRole = normalizeRoleInner(p.role || '');
+                const peerDept = normDept(p.college || p.department || '');
+                const isAdminPeer = (peerRole === 'Super Admin' || peerRole === 'OVPRE Admin');
+                const sameCollege = (!viewerDept || !peerDept || peerDept === 'INSTITUTIONAL' || peerDept === viewerDept);
+
+                if (viewerRole === 'Super Admin' || viewerRole === 'OVPRE Admin') {
+                    return true;
+                }
+                if (viewerRole === 'Research Director') {
+                    return isAdminPeer || peerRole === 'Research Director' || peerRole === 'COUNCIL Research' || peerRole === 'Research Coordinator' || peerRole === 'Faculty Researcher';
+                }
+                if (viewerRole === 'Extension Director') {
+                    return isAdminPeer || peerRole === 'Extension Director' || peerRole === 'Extension Coordinator' || peerRole === 'Faculty Extensionist';
+                }
+                if (viewerRole === 'Research Coordinator' || viewerRole === 'COUNCIL Research') {
+                    if (isAdminPeer || peerRole === 'Research Director') return true;
+                    if (peerRole === 'Research Coordinator' || peerRole === 'COUNCIL Research' || peerRole === 'Faculty Researcher') {
+                        return sameCollege;
+                    }
+                    return false;
+                }
+                if (viewerRole === 'Extension Coordinator') {
+                    if (isAdminPeer || peerRole === 'Extension Director') return true;
+                    if (peerRole === 'Extension Coordinator' || peerRole === 'Faculty Extensionist') {
+                        return sameCollege;
+                    }
+                    return false;
+                }
+                if (viewerRole === 'Faculty Researcher') {
+                    if (isAdminPeer || peerRole === 'Research Director') return true;
+                    if (peerRole === 'Research Coordinator' || peerRole === 'COUNCIL Research') {
+                        return sameCollege;
+                    }
+                    return false;
+                }
+                if (viewerRole === 'Faculty Extensionist') {
+                    if (isAdminPeer || peerRole === 'Extension Director') return true;
+                    if (peerRole === 'Extension Coordinator') {
+                        return sameCollege;
+                    }
+                    return false;
+                }
+                return isAdminPeer;
+            });
+        },
+
         renderRealtimeBadge: function () {
-            // Live Realtime badge disabled
             const badge = document.getElementById('ovpreRealtimeBadge');
             if (badge) badge.remove();
         }
     });
 
-    // Cleanup any lingering realtime UI elements
+    // Hybrid Online Presence Engine (Supabase Realtime Presence + last_seen_at Heartbeat)
+    (function initHybridPresence() {
+        const listeners = new Set();
+        let realtimeOnlineMap = new Map();
+        let directoryCache = [];
+        let presenceChannel = null;
+        let started = false;
+
+        function getPresenceKey(u) {
+            if (!u) return '';
+            if (u.id && /^\d+$/.test(String(u.id))) return 'uid:' + String(u.id);
+            if (u.username) return 'uname:' + String(u.username).trim().toLowerCase();
+            if (u.email) return 'email:' + String(u.email).trim().toLowerCase();
+            return 'role:' + String(u.fullname || u.role || 'user').trim().toLowerCase();
+        }
+
+        function isRecentTimestamp(ts, windowMs) {
+            if (!ts) return false;
+            const t = new Date(ts).getTime();
+            if (isNaN(t)) return false;
+            return (Date.now() - t) <= (windowMs || 90000);
+        }
+
+        function formatLastSeen(ts, isOnlineNow) {
+            if (isOnlineNow) return 'Online now';
+            if (!ts) return 'Offline';
+            const t = new Date(ts).getTime();
+            if (isNaN(t)) return 'Offline';
+            const sec = Math.max(0, Math.floor((Date.now() - t) / 1000));
+            if (sec < 90) return 'Online now';
+            if (sec < 3600) return 'Last seen ' + Math.floor(sec / 60) + 'm ago';
+            if (sec < 86400) return 'Last seen ' + Math.floor(sec / 3600) + 'h ago';
+            const dt = new Date(t);
+            return 'Last seen ' + dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+        }
+
+        function mergeDirectoryAndRealtime() {
+            const cu = getCurrentUser();
+            const map = new Map();
+
+            const upsert = (entry, fromRealtime) => {
+                if (!entry) return;
+                const key = getPresenceKey(entry);
+                if (!key) return;
+                const existing = map.get(key) || {};
+                const mergedLastSeen = fromRealtime
+                    ? new Date().toISOString()
+                    : (entry.last_seen_at || existing.last_seen_at || null);
+                const rtFlag = Boolean(fromRealtime || existing.realtimeOnline);
+                const online = Boolean(rtFlag || isRecentTimestamp(mergedLastSeen, 90000));
+                map.set(key, {
+                    id: entry.id || existing.id || null,
+                    fullname: entry.fullname || existing.fullname || 'Portal User',
+                    username: entry.username || existing.username || '',
+                    role: entry.role || existing.role || 'Researcher',
+                    college: entry.college || existing.college || 'Institutional',
+                    department: entry.department || existing.department || '',
+                    status: entry.status || existing.status || 'Active',
+                    last_seen_at: mergedLastSeen,
+                    realtimeOnline: rtFlag,
+                    isOnline: online
+                });
+            };
+
+            directoryCache.forEach(u => upsert(u, false));
+            realtimeOnlineMap.forEach(u => upsert(u, true));
+            if (cu && (cu.logged_in || cu.username || cu.role)) {
+                upsert(Object.assign({}, cu, { status: 'Active' }), true);
+            }
+
+            const arr = Array.from(map.values());
+            arr.sort((a, b) => {
+                if (a.isOnline !== b.isOnline) return a.isOnline ? -1 : 1;
+                const ta = a.last_seen_at ? new Date(a.last_seen_at).getTime() : 0;
+                const tb = b.last_seen_at ? new Date(b.last_seen_at).getTime() : 0;
+                if (tb !== ta) return tb - ta;
+                return String(a.fullname || '').localeCompare(String(b.fullname || ''));
+            });
+            return arr;
+        }
+
+        function notifyListeners() {
+            const all = mergeDirectoryAndRealtime();
+            const visible = OVPRE_SUPABASE.filterVisiblePresencePeers(all, getCurrentUser());
+            listeners.forEach(fn => {
+                try { fn({ all, visible }); } catch (e) {}
+            });
+        }
+
+        function syncRealtimeState() {
+            if (!presenceChannel || typeof presenceChannel.presenceState !== 'function') return;
+            const state = presenceChannel.presenceState() || {};
+            const nextMap = new Map();
+            Object.values(state).forEach(entries => {
+                if (!Array.isArray(entries)) return;
+                entries.forEach(item => {
+                    if (!item) return;
+                    const key = getPresenceKey(item);
+                    if (key) nextMap.set(key, item);
+                });
+            });
+            realtimeOnlineMap = nextMap;
+            notifyListeners();
+        }
+
+        async function refreshDirectory() {
+            const rows = await OVPRE_SUPABASE.fetchOnlineDirectory();
+            if (Array.isArray(rows) && rows.length) {
+                directoryCache = rows;
+            }
+            notifyListeners();
+        }
+
+        async function startEngine() {
+            if (started || !client) return;
+            const pathName = String(window.location.pathname || '').toLowerCase();
+            if (pathName.endsWith('/login') || pathName.includes('login.html') || pathName.endsWith('/register') || pathName.includes('register.html') || pathName.endsWith('/') || pathName.includes('landing') || pathName.includes('forgot-password') || pathName.includes('reset-password')) {
+                return;
+            }
+            started = true;
+
+            await sessionReadyPromise;
+            const cu = getCurrentUser();
+            if (cu && !/^\d+$/.test(String(cu.id || ''))) {
+                const numId = await OVPRE_SUPABASE.resolveNumericUserId(cu);
+                if (numId) {
+                    cu.id = numId;
+                    try { sessionStorage.setItem('irecord_user', JSON.stringify(cu)); } catch (e) {}
+                }
+            }
+
+            if (typeof client.channel === 'function') {
+                try {
+                    const key = getPresenceKey(cu) || ('anon_' + clientId);
+                    presenceChannel = client.channel('ovpre-online-presence', {
+                        config: { presence: { key: key } }
+                    });
+                    presenceChannel
+                        .on('presence', { event: 'sync' }, syncRealtimeState)
+                        .on('presence', { event: 'join' }, syncRealtimeState)
+                        .on('presence', { event: 'leave' }, syncRealtimeState)
+                        .subscribe(async (status) => {
+                            if (status === 'SUBSCRIBED' && cu) {
+                                try {
+                                    await presenceChannel.track({
+                                        id: cu.id || null,
+                                        fullname: cu.fullname || cu.username || 'Portal User',
+                                        username: cu.username || '',
+                                        role: cu.role || 'Researcher',
+                                        college: cu.college || cu.department || 'Institutional',
+                                        online_at: new Date().toISOString()
+                                    });
+                                } catch (e) {}
+                            }
+                        });
+                } catch (e) {}
+            }
+
+            // Initial ping + directory fetch
+            await OVPRE_SUPABASE.pingPresence();
+            await refreshDirectory();
+
+            // Periodic heartbeat (45s) and directory sync (30s) while tab is visible
+            window.setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    OVPRE_SUPABASE.pingPresence();
+                }
+            }, 45000);
+
+            window.setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    refreshDirectory();
+                }
+            }, 30000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    OVPRE_SUPABASE.pingPresence();
+                    refreshDirectory();
+                }
+            });
+        }
+
+        window.OVPRE_PRESENCE = {
+            getMergedUsers: mergeDirectoryAndRealtime,
+            getVisibleUsers: function () {
+                return OVPRE_SUPABASE.filterVisiblePresencePeers(mergeDirectoryAndRealtime(), getCurrentUser());
+            },
+            isUserOnline: function (u) {
+                if (!u) return false;
+                const all = mergeDirectoryAndRealtime();
+                const uid = u.id !== undefined && u.id !== null ? String(u.id) : '';
+                const uname = String(u.username || '').trim().toLowerCase();
+                const found = all.find(p => (uid && p.id && String(p.id) === uid) || (uname && p.username && String(p.username).toLowerCase() === uname));
+                if (found) return found.isOnline;
+                return isRecentTimestamp(u.last_seen_at, 90000);
+            },
+            getUserLastSeen: function (u) {
+                if (!u) return null;
+                const all = mergeDirectoryAndRealtime();
+                const uid = u.id !== undefined && u.id !== null ? String(u.id) : '';
+                const uname = String(u.username || '').trim().toLowerCase();
+                const found = all.find(p => (uid && p.id && String(p.id) === uid) || (uname && p.username && String(p.username).toLowerCase() === uname));
+                return found ? found.last_seen_at : (u.last_seen_at || null);
+            },
+            formatLastSeen: formatLastSeen,
+            subscribe: function (fn) {
+                if (typeof fn === 'function') {
+                    listeners.add(fn);
+                    try {
+                        fn({ all: mergeDirectoryAndRealtime(), visible: this.getVisibleUsers() });
+                    } catch (e) {}
+                }
+                return () => listeners.delete(fn);
+            },
+            refreshNow: async function () {
+                await OVPRE_SUPABASE.pingPresence();
+                await refreshDirectory();
+            }
+        };
+
+        try {
+            window.dispatchEvent(new CustomEvent('ovpre-presence-ready'));
+        } catch (e) {}
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startEngine);
+        } else {
+            startEngine();
+        }
+    })();
+
+    // Cleanup any legacy realtime badge elements
     function removeRealtimeElements() {
         const badge = document.getElementById('ovpreRealtimeBadge');
         if (badge) badge.remove();

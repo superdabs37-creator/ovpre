@@ -389,6 +389,182 @@
         if (document.getElementById('researchFolder') || document.getElementById('extensionFolder')) {
             adaptDocumentsPage(config, user);
         }
+
+        initTopbarOnlinePresenceUI(config, user);
+    }
+
+    function escapePresenceHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+    }
+
+    function getPresenceRoleDisplay(roleStr) {
+        if (roleStr === 'Research Coordinator') return 'RIUH/COORDINATOR Research';
+        if (roleStr === 'Extension Coordinator') return 'RIUH/COORDINATOR Extension';
+        return roleStr || 'Portal User';
+    }
+
+    function getPresenceScopeNote(config) {
+        const r = config && config.roleName ? config.roleName : '';
+        if (r === 'Super Admin' || r === 'OVPRE Admin') return 'All institutional portal accounts';
+        if (r === 'Research Director') return 'Research pipeline & Executive admins';
+        if (r === 'Extension Director') return 'Extension pipeline & Executive admins';
+        if (r === 'Research Coordinator' || r === 'COUNCIL Research') return 'Your college Research team, Director & Admins';
+        if (r === 'Extension Coordinator') return 'Your college Extension team, Director & Admins';
+        if (r === 'Faculty Researcher') return 'Your Research reviewers & Admins';
+        if (r === 'Faculty Extensionist') return 'Your Extension reviewers & Admins';
+        return 'Authorized accounts';
+    }
+
+    function initTopbarOnlinePresenceUI(config, user) {
+        const topbar = document.querySelector('.topbar');
+        if (!topbar || document.getElementById('ovprePresenceWrap')) return;
+
+        const notifBell = topbar.querySelector('.topbar-icon[href*="notifications"], .topbar-icon');
+        const profileWrap = topbar.querySelector('.profile-menu');
+
+        const wrap = document.createElement('div');
+        wrap.className = 'presence-wrapper';
+        wrap.id = 'ovprePresenceWrap';
+        wrap.innerHTML = `
+            <button type="button" class="presence-trigger-btn" id="ovprePresenceBtn" aria-expanded="false" title="Active &amp; Recently Online Accounts">
+                <span class="presence-status-dot"></span>
+                <span id="ovprePresenceCount">1</span>
+                <span class="presence-trigger-text-full">Online</span>
+                <i class="ri-arrow-down-s-line" style="font-size: 0.9rem; opacity: 0.75;"></i>
+            </button>
+            <div class="presence-popover" id="ovprePresencePopover" role="dialog" aria-label="Online Accounts Directory">
+                <div class="presence-popover-header">
+                    <div>
+                        <strong style="display: block; font-size: 0.88rem; color: #0f172a;">Active &amp; Online Accounts</strong>
+                        <small style="font-size: 0.73rem; color: #64748b;">${escapePresenceHtml(getPresenceScopeNote(config))}</small>
+                    </div>
+                    <button type="button" id="ovprePresenceRefreshBtn" title="Refresh status" style="border: 1px solid #cbd5e1; background: #ffffff; color: #334155; width: 28px; height: 28px; border-radius: 7px; cursor: pointer; display: inline-grid; place-items: center;">
+                        <i class="ri-refresh-line" style="font-size: 0.88rem;"></i>
+                    </button>
+                </div>
+                <div class="presence-popover-list" id="ovprePresenceList">
+                    <div style="padding: 18px; text-align: center; color: #64748b; font-size: 0.8rem;">Checking live status...</div>
+                </div>
+            </div>
+        `;
+
+        if (notifBell && notifBell.parentNode === topbar) {
+            topbar.insertBefore(wrap, notifBell);
+        } else if (profileWrap && profileWrap.parentNode === topbar) {
+            topbar.insertBefore(wrap, profileWrap);
+        } else {
+            topbar.appendChild(wrap);
+        }
+
+        const btn = document.getElementById('ovprePresenceBtn');
+        const popover = document.getElementById('ovprePresencePopover');
+        const refreshBtn = document.getElementById('ovprePresenceRefreshBtn');
+        const listEl = document.getElementById('ovprePresenceList');
+        const countEl = document.getElementById('ovprePresenceCount');
+
+        const togglePopover = (openState) => {
+            const next = typeof openState === 'boolean' ? openState : !popover.classList.contains('is-open');
+            popover.classList.toggle('is-open', next);
+            btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+        };
+
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePopover();
+        });
+
+        popover.addEventListener('click', (e) => e.stopPropagation());
+        document.addEventListener('click', () => togglePopover(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') togglePopover(false);
+        });
+
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', async () => {
+                if (window.OVPRE_PRESENCE && typeof window.OVPRE_PRESENCE.refreshNow === 'function') {
+                    await window.OVPRE_PRESENCE.refreshNow();
+                }
+            });
+        }
+
+        const myId = user && user.id ? String(user.id) : '';
+        const myUsername = String((user && user.username) || '').trim().toLowerCase();
+
+        const renderPresenceList = (visibleUsers) => {
+            const rows = Array.isArray(visibleUsers) ? visibleUsers : [];
+            const onlineRows = rows.filter(r => r.isOnline);
+            const offlineRows = rows.filter(r => !r.isOnline);
+            if (countEl) countEl.textContent = String(onlineRows.length || 1);
+
+            if (!rows.length) {
+                listEl.innerHTML = '<div style="padding: 18px; text-align: center; color: #64748b; font-size: 0.8rem;">No visible accounts right now.</div>';
+                return;
+            }
+
+            const renderRow = (u) => {
+                const isSelf = (myId && u.id && String(u.id) === myId) || (myUsername && u.username && String(u.username).toLowerCase() === myUsername);
+                const roleLabel = getPresenceRoleDisplay(u.role);
+                const deptLabel = u.college && u.college !== 'Institutional' ? u.college : '';
+                const seenText = window.OVPRE_PRESENCE && window.OVPRE_PRESENCE.formatLastSeen
+                    ? window.OVPRE_PRESENCE.formatLastSeen(u.last_seen_at, u.isOnline)
+                    : (u.isOnline ? 'Online now' : 'Offline');
+
+                return `
+                    <div class="presence-item">
+                        <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                            <span class="presence-item-dot ${u.isOnline ? 'is-online' : 'is-offline'}"></span>
+                            <div style="min-width: 0; flex: 1;">
+                                <div style="font-size: 0.82rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${escapePresenceHtml(u.fullname)}${isSelf ? ' <span style="font-size:0.7rem;color:#15803d;font-weight:700;">(You)</span>' : ''}
+                                </div>
+                                <div style="font-size: 0.72rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${escapePresenceHtml(roleLabel)}${deptLabel ? ' · ' + escapePresenceHtml(deptLabel) : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <span style="font-size: 0.7rem; font-weight: 700; white-space: nowrap; color: ${u.isOnline ? '#15803d' : '#64748b'};">
+                            ${escapePresenceHtml(seenText)}
+                        </span>
+                    </div>
+                `;
+            };
+
+            let html = '';
+            if (onlineRows.length) {
+                html += `<div class="presence-section-label">Online Now (${onlineRows.length})</div>`;
+                html += onlineRows.map(renderRow).join('');
+            }
+            if (offlineRows.length) {
+                html += `<div class="presence-section-label">Offline / Recently Active (${offlineRows.length})</div>`;
+                html += offlineRows.slice(0, 15).map(renderRow).join('');
+            }
+            listEl.innerHTML = html;
+        };
+
+        const bindPresenceSubscription = () => {
+            if (window.OVPRE_PRESENCE && typeof window.OVPRE_PRESENCE.subscribe === 'function') {
+                if (wrap.dataset.presenceBound === '1') return true;
+                wrap.dataset.presenceBound = '1';
+                window.OVPRE_PRESENCE.subscribe(({ visible }) => renderPresenceList(visible));
+                return true;
+            }
+            return false;
+        };
+
+        if (!bindPresenceSubscription()) {
+            renderPresenceList([{
+                id: myId,
+                fullname: (user && user.fullname) || 'Current User',
+                username: myUsername,
+                role: config.roleName,
+                college: (user && (user.college || user.department)) || '',
+                isOnline: true,
+                last_seen_at: new Date().toISOString()
+            }]);
+            window.addEventListener('ovpre-presence-ready', bindPresenceSubscription, { once: true });
+        }
     }
 
     function adaptDashboardPage(config, user) {
