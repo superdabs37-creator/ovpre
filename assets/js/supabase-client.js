@@ -708,6 +708,7 @@
                 };
                 const { data, error } = await client.from('activities').insert([payload]).select();
                 if (error) throw error;
+                if (data && data[0]) this.logAudit('Scheduled calendar activity (' + payload.approval_status + '): ' + payload.title);
                 return data ? data[0] : null;
             } catch (err) {
                 console.warn('[OVPRE Supabase] createActivity failed:', err.message);
@@ -797,6 +798,7 @@
                 };
                 const { data, error } = await client.from('documents').insert([payload]).select();
                 if (error) throw error;
+                if (data && data[0]) this.logAudit('Uploaded document record: ' + (doc.title || doc.original_filename || 'Document'));
                 return data ? data[0] : null;
             } catch (err) {
                 console.warn('[OVPRE Supabase] createDocument failed:', err.message); this.lastError = err.message;
@@ -1017,16 +1019,23 @@
             if (!client) return null;
             try {
                 await sessionReadyPromise;
-                const { data, error } = await client
+                let res = await client
                     .from('audit_logs')
-                    .select('*')
+                    .select('*, user:users!user_id(id, fullname, username, role)')
                     .order('id', { ascending: false })
                     .limit(limit || 100);
-                if (error) throw error;
-                return data;
+                if (res.error) {
+                    res = await client
+                        .from('audit_logs')
+                        .select('*')
+                        .order('id', { ascending: false })
+                        .limit(limit || 100);
+                }
+                if (res.error) throw res.error;
+                return res.data;
             } catch (err) {
                 console.warn('[OVPRE Supabase] fetchAuditLogs failed:', err.message);
-                return null;
+                return [];
             }
         },
 
@@ -1035,9 +1044,11 @@
             try {
                 await sessionReadyPromise;
                 const user = getCurrentUser();
+                const numId = await this.resolveNumericUserId(user);
                 const payload = {
-                    user_id: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
-                    action: String(action)
+                    user_id: numId,
+                    action: String(action).slice(0, 250),
+                    ip_address: 'Web Portal'
                 };
                 const { data, error } = await client.from('audit_logs').insert([payload]).select();
                 if (error) throw error;
@@ -1045,6 +1056,273 @@
             } catch (err) {
                 console.warn('[OVPRE Supabase] logAudit failed:', err.message);
                 return null;
+            }
+        },
+
+        fetchSystemActivityEvents: async function (limit) {
+            if (!client) return [];
+            try {
+                await sessionReadyPromise;
+                const [auditRows, loginRes, reviewRes, resRows, extRows, docRows, annRows, actRows, userRows] = await Promise.all([
+                    this.fetchAuditLogs(80),
+                    client.from('login_history').select('*').order('id', { ascending: false }).limit(40).then(r => (r && !r.error ? r.data : [])).catch(() => []),
+                    client.from('review_logs').select('*').order('id', { ascending: false }).limit(40).then(r => (r && !r.error ? r.data : [])).catch(() => []),
+                    this.fetchResearchProjects(),
+                    this.fetchExtensionProjects(),
+                    this.fetchDocuments(),
+                    this.fetchAnnouncements(),
+                    this.fetchActivities(),
+                    this.fetchUsers()
+                ]);
+
+                const userMap = {};
+                if (Array.isArray(userRows)) {
+                    userRows.forEach(u => {
+                        if (u && u.id !== undefined) userMap[String(u.id)] = u;
+                    });
+                }
+
+                const events = [];
+                const seenKeys = new Set();
+                const pushEvent = (evt) => {
+                    const ts = evt.timestamp ? new Date(evt.timestamp).getTime() : 0;
+                    const key = (evt.category || '') + '|' + (evt.action || '').toLowerCase() + '|' + (ts ? Math.floor(ts / 60000) : 0);
+                    if (seenKeys.has(key)) return;
+                    seenKeys.add(key);
+                    events.push({
+                        id: evt.id || key,
+                        userName: evt.userName || 'System User',
+                        userRole: evt.userRole || 'Institutional Account',
+                        action: evt.action || 'System action recorded',
+                        category: evt.category || 'Admin',
+                        ipAddress: evt.ipAddress || 'Web Portal',
+                        timestamp: evt.timestamp || new Date().toISOString()
+                    });
+                };
+
+                const inferCategory = (actStr, fallbackCat) => {
+                    if (fallbackCat) return fallbackCat;
+                    const s = String(actStr || '').toLowerCase();
+                    if (s.includes('research')) return 'Research';
+                    if (s.includes('extension')) return 'Extension';
+                    if (s.includes('login') || s.includes('signed in') || s.includes('sign-in') || s.includes('auth') || s.includes('user account')) return 'Auth';
+                    return 'Admin';
+                };
+
+                if (Array.isArray(auditRows)) {
+                    auditRows.forEach(log => {
+                        const uObj = (log.user && typeof log.user === 'object') ? log.user : (log.user_id ? userMap[String(log.user_id)] : null);
+                        pushEvent({
+                            id: 'audit-' + log.id,
+                            userName: (uObj && (uObj.fullname || uObj.username)) || (log.user_id ? 'User #' + log.user_id : 'System Administrator'),
+                            userRole: (uObj && uObj.role) || 'Audit Trail',
+                            action: log.action,
+                            category: inferCategory(log.action),
+                            ipAddress: log.ip_address || 'Web Portal',
+                            timestamp: log.created_at
+                        });
+                    });
+                }
+
+                if (Array.isArray(loginRes)) {
+                    loginRes.forEach(lh => {
+                        const uObj = lh.user_id ? userMap[String(lh.user_id)] : null;
+                        pushEvent({
+                            id: 'login-' + lh.id,
+                            userName: (uObj && (uObj.fullname || uObj.username)) || lh.username || 'Portal User',
+                            userRole: (uObj && uObj.role) || 'Session Auth',
+                            action: 'Session login (' + (lh.status || 'Success') + ')',
+                            category: 'Auth',
+                            ipAddress: lh.ip_address || 'Web Portal',
+                            timestamp: lh.created_at
+                        });
+                    });
+                }
+
+                if (Array.isArray(reviewRes)) {
+                    reviewRes.forEach(rv => {
+                        const uObj = rv.user_id ? userMap[String(rv.user_id)] : null;
+                        const isExt = String(rv.entity_type || '').toLowerCase().includes('extension');
+                        const isRes = String(rv.entity_type || '').toLowerCase().includes('research');
+                        pushEvent({
+                            id: 'rev-' + rv.id,
+                            userName: (uObj && (uObj.fullname || uObj.username)) || 'Reviewer',
+                            userRole: (uObj && uObj.role) || 'Evaluation Committee',
+                            action: (rv.action || 'Reviewed') + (rv.remarks ? ' - ' + String(rv.remarks).slice(0, 80) : ''),
+                            category: isExt ? 'Extension' : (isRes ? 'Research' : 'Admin'),
+                            ipAddress: 'Web Portal',
+                            timestamp: rv.created_at
+                        });
+                    });
+                }
+
+                if (Array.isArray(resRows)) {
+                    resRows.forEach(r => {
+                        const sub = (r.submitter && typeof r.submitter === 'object') ? r.submitter : (r.submitted_by ? userMap[String(r.submitted_by)] : null);
+                        const deptCode = (sub && sub.department_id && this._deptCodeById && this._deptCodeById[sub.department_id]) || '';
+                        pushEvent({
+                            id: 'res-sub-' + r.id,
+                            userName: (sub && sub.fullname) || r.researchers || 'Faculty Researcher',
+                            userRole: 'Faculty Researcher' + (deptCode ? ' (' + deptCode + ')' : ''),
+                            action: 'Submitted Research Proposal: ' + (r.title || 'Untitled Research'),
+                            category: 'Research',
+                            ipAddress: 'Cloud Sync',
+                            timestamp: r.created_at
+                        });
+                        if (r.coordinator_reviewed_at) {
+                            pushEvent({
+                                id: 'res-coord-' + r.id,
+                                userName: r.coordinator_name || ('RIUH/COORDINATOR' + (deptCode ? ' ' + deptCode : '')),
+                                userRole: 'Research Coordinator',
+                                action: 'Screened / Endorsed Research: ' + (r.title || ''),
+                                category: 'Research',
+                                ipAddress: 'Cloud Sync',
+                                timestamp: r.coordinator_reviewed_at
+                            });
+                        }
+                        if (r.council_reviewed_at) {
+                            pushEvent({
+                                id: 'res-council-' + r.id,
+                                userName: r.council_name || 'COUNCIL Research',
+                                userRole: 'COUNCIL Research',
+                                action: 'COUNCIL Research Endorsed: ' + (r.title || ''),
+                                category: 'Research',
+                                ipAddress: 'Cloud Sync',
+                                timestamp: r.council_reviewed_at
+                            });
+                        }
+                        if (r.director_reviewed_at) {
+                            pushEvent({
+                                id: 'res-dir-' + r.id,
+                                userName: r.director_name || 'Research Director',
+                                userRole: 'Research Director',
+                                action: 'Director Evaluation (' + (r.status || 'Reviewed') + '): ' + (r.title || ''),
+                                category: 'Research',
+                                ipAddress: 'Cloud Sync',
+                                timestamp: r.director_reviewed_at
+                            });
+                        }
+                        if (r.executive_approved_at) {
+                            pushEvent({
+                                id: 'res-exec-' + r.id,
+                                userName: r.executive_name || 'Super Administrator',
+                                userRole: 'Executive Approval',
+                                action: 'Executive Final Approval: ' + (r.title || ''),
+                                category: 'Research',
+                                ipAddress: 'Cloud Sync',
+                                timestamp: r.executive_approved_at
+                            });
+                        }
+                    });
+                }
+
+                if (Array.isArray(extRows)) {
+                    extRows.forEach(e => {
+                        const sub = (e.submitter && typeof e.submitter === 'object') ? e.submitter : (e.submitted_by ? userMap[String(e.submitted_by)] : null);
+                        const deptCode = (sub && sub.department_id && this._deptCodeById && this._deptCodeById[sub.department_id]) || '';
+                        const title = e.project_title || e.title || 'Untitled Extension Project';
+                        pushEvent({
+                            id: 'ext-sub-' + e.id,
+                            userName: (sub && sub.fullname) || e.coordinator || 'Faculty Extensionist',
+                            userRole: 'Faculty Extensionist' + (deptCode ? ' (' + deptCode + ')' : ''),
+                            action: 'Submitted Extension Project: ' + title,
+                            category: 'Extension',
+                            ipAddress: 'Cloud Sync',
+                            timestamp: e.created_at
+                        });
+                        if (e.coordinator_reviewed_at) {
+                            pushEvent({
+                                id: 'ext-coord-' + e.id,
+                                userName: e.coordinator_name || ('RIUH/COORDINATOR Extension' + (deptCode ? ' ' + deptCode : '')),
+                                userRole: 'Extension Coordinator',
+                                action: 'Screened / Endorsed Extension: ' + title,
+                                category: 'Extension',
+                                ipAddress: 'Cloud Sync',
+                                timestamp: e.coordinator_reviewed_at
+                            });
+                        }
+                        if (e.director_reviewed_at) {
+                            pushEvent({
+                                id: 'ext-dir-' + e.id,
+                                userName: e.director_name || 'Extension Director',
+                                userRole: 'Extension Director',
+                                action: 'Director Evaluation (' + (e.status || 'Reviewed') + '): ' + title,
+                                category: 'Extension',
+                                ipAddress: 'Cloud Sync',
+                                timestamp: e.director_reviewed_at
+                            });
+                        }
+                        if (e.executive_approved_at) {
+                            pushEvent({
+                                id: 'ext-exec-' + e.id,
+                                userName: e.executive_name || 'Super Administrator',
+                                userRole: 'Executive Approval',
+                                action: 'Executive Final Approval: ' + title,
+                                category: 'Extension',
+                                ipAddress: 'Cloud Sync',
+                                timestamp: e.executive_approved_at
+                            });
+                        }
+                    });
+                }
+
+                if (Array.isArray(docRows)) {
+                    docRows.forEach(d => {
+                        const uObj = d.uploaded_by ? userMap[String(d.uploaded_by)] : null;
+                        const catId = Number(d.category_id);
+                        const docCat = catId === 1 ? 'Research' : (catId === 3 ? 'Extension' : 'Admin');
+                        pushEvent({
+                            id: 'doc-' + d.id,
+                            userName: (uObj && uObj.fullname) || d.author || 'Repository User',
+                            userRole: (uObj && uObj.role) || 'Document Uploader',
+                            action: 'Filed Document Record (' + (d.status || 'Pending') + '): ' + (d.title || d.original_filename || 'Record'),
+                            category: docCat,
+                            ipAddress: 'Cloud Sync',
+                            timestamp: d.updated_at || d.created_at || d.submission_date
+                        });
+                    });
+                }
+
+                if (Array.isArray(annRows)) {
+                    annRows.forEach(a => {
+                        const uObj = a.posted_by ? userMap[String(a.posted_by)] : null;
+                        pushEvent({
+                            id: 'ann-' + a.id,
+                            userName: (uObj && uObj.fullname) || 'OVPRE Administration',
+                            userRole: (uObj && uObj.role) || 'Announcements',
+                            action: 'Published Announcement: ' + (a.title || 'Notice'),
+                            category: 'Admin',
+                            ipAddress: 'Cloud Sync',
+                            timestamp: a.updated_at || a.created_at
+                        });
+                    });
+                }
+
+                if (Array.isArray(actRows)) {
+                    actRows.forEach(act => {
+                        const uObj = act.created_by ? userMap[String(act.created_by)] : null;
+                        pushEvent({
+                            id: 'act-' + act.id,
+                            userName: (uObj && uObj.fullname) || 'Calendar Coordinator',
+                            userRole: (uObj && uObj.role) || 'Calendar of Activities',
+                            action: 'Activity (' + (act.approval_status || 'Approved') + '): ' + (act.title || 'Event'),
+                            category: 'Admin',
+                            ipAddress: 'Cloud Sync',
+                            timestamp: act.updated_at || act.created_at || act.date
+                        });
+                    });
+                }
+
+                events.sort((a, b) => {
+                    const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+                    const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+                    return tb - ta;
+                });
+
+                return events.slice(0, limit || 150);
+            } catch (err) {
+                console.warn('[OVPRE Supabase] fetchSystemActivityEvents failed:', err.message);
+                return [];
             }
         },
 
@@ -1076,9 +1354,16 @@
             }
         },
 
-        // Safe stub if called by any existing event triggers
-        broadcastChange: function () {
-            // Live Realtime broadcast disabled
+        // Persist high-level workflow actions to audit_logs automatically
+        broadcastChange: function (table, eventType, record, meta) {
+            try {
+                if (!meta || !meta.actionText) return;
+                const label = meta.title ? (meta.actionText + ': ' + meta.title) : meta.actionText;
+                const prefix = String(table || '').includes('research')
+                    ? '[Research] '
+                    : (String(table || '').includes('extension') ? '[Extension] ' : '');
+                this.logAudit(prefix + label);
+            } catch (e) {}
         },
 
         handleIncomingRealtimeEvent: function () {
@@ -1237,7 +1522,8 @@
                     .is('deleted_at', null)
                     .limit(1);
                 if (!error && data && data.length) {
-                    return this.mapUserToLocal(data[0]);
+                    this.logAudit('Updated user account #' + id + (payload.status ? ' (status: ' + payload.status + ')' : (payload.role ? ' (role: ' + payload.role + ')' : '')));
+                return this.mapUserToLocal(data[0]);
                 }
 
                 // Pre-login fallback via safe SECURITY DEFINER RPC (works even when anon SELECT is blocked by RLS)

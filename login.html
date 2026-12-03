@@ -65,7 +65,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203h"></script>
+    <script src="assets/js/supabase-client.js?v=20261203s"></script>
     <script>
         (() => {
             // If running on a live web server (XAMPP / Apache / PHP), redirect to the real secure PHP login
@@ -262,6 +262,9 @@
                             noticeBox.style.background = '#f0fdf4';
                             noticeBox.style.border = '1px solid #86efac';
                             noticeBox.style.color = '#166534';
+                            if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.logAudit === 'function') {
+                                OVPRE_SUPABASE.logAudit('Signed in to I-Record Portal (' + (userSession.role || 'User') + ')');
+                            }
                             noticeBox.innerHTML = '<i class="ri-checkbox-circle-line" style="font-size: 1.25rem;"></i> Sign-in successful! Redirecting to dashboard...';
 
                             setTimeout(() => {

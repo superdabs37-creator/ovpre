@@ -123,46 +123,85 @@
     </div>
 
     <script>
+        let allAuditLogs = [];
+        let filteredAuditLogs = [];
+
+        function escapeAuditHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getCategoryBadgeStyle(cat) {
+            if (cat === 'Research') return 'background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;';
+            if (cat === 'Extension') return 'background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe;';
+            if (cat === 'Auth') return 'background: #fffbeb; color: #b45309; border: 1px solid #fde68a;';
+            return 'background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;';
+        }
+
+        function renderAuditRows(list) {
+            const tbody = document.getElementById('activityBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (!Array.isArray(list) || !list.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="padding: 24px 14px; text-align: center; color: #64748b;">No matching system activity events found.</td></tr>';
+            } else {
+                list.forEach(item => {
+                    const dt = item.timestamp ? new Date(item.timestamp) : new Date();
+                    const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+                    const dateStr = validDt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                    const timeStr = validDt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    const tr = document.createElement('tr');
+                    tr.setAttribute('data-category', item.category || 'Admin');
+                    tr.innerHTML = `
+                        <td style="padding: 13px 12px;"><strong>${escapeAuditHtml(item.userName)}</strong><br><small style="color: #64748b;">${escapeAuditHtml(item.userRole)}</small></td>
+                        <td style="padding: 13px 12px;"><i class="ri-history-line" style="color: #15803d; margin-right: 4px;"></i> ${escapeAuditHtml(item.action)}</td>
+                        <td style="padding: 13px 12px;"><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 0.74rem; ${getCategoryBadgeStyle(item.category)}">${escapeAuditHtml(item.category)}</span></td>
+                        <td style="padding: 13px 12px; font-family: monospace; font-size: 0.84rem; color: #475569;">${escapeAuditHtml(item.ipAddress || 'Web Portal')}</td>
+                        <td style="padding: 13px 12px; color: #475569; white-space: nowrap;">${dateStr}</td>
+                        <td style="padding: 13px 12px; color: #64748b; white-space: nowrap;">${timeStr}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            const badge = document.getElementById('logCountBadge');
+            if (badge) badge.textContent = `Showing ${list ? list.length : 0} Recent Events`;
+
+            if (typeof window.reloadAdminTablePagination === 'function') {
+                window.reloadAdminTablePagination(document.getElementById('activityTable'));
+            }
+        }
+
         function filterActivity() {
-            const query = document.getElementById('activitySearch').value.toLowerCase();
-            const cat = document.getElementById('actionFilter').value;
-            const rows = document.querySelectorAll('#activityBody tr');
-            let count = 0;
+            const searchEl = document.getElementById('activitySearch') || document.querySelector('#activityTable_wrapper .table-search-control input, .table-search-control input');
+            const query = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();
+            const filterEl = document.getElementById('actionFilter');
+            const cat = filterEl ? filterEl.value : 'All';
 
-            rows.forEach(r => {
-                const text = r.textContent.toLowerCase();
-                const rCat = r.getAttribute('data-category');
-
-                const matchQ = text.includes(query);
-                const matchCat = (cat === 'All' || rCat === cat);
-
-                if (matchQ && matchCat) {
-                    r.style.display = '';
-                    count++;
-                } else {
-                    r.style.display = 'none';
-                }
+            filteredAuditLogs = allAuditLogs.filter(item => {
+                const matchCat = (cat === 'All' || item.category === cat);
+                const text = `${item.userName} ${item.userRole} ${item.action} ${item.category} ${item.ipAddress}`.toLowerCase();
+                const matchQ = !query || text.includes(query);
+                return matchCat && matchQ;
             });
 
-            document.getElementById('logCountBadge').textContent = `Showing ${count} Recent Events`;
+            renderAuditRows(filteredAuditLogs);
         }
 
         function exportAuditLog() {
             let csv = "User,Role,Action,Category,IP Address,Date,Time\n";
-            const rows = document.querySelectorAll('#activityBody tr');
-            rows.forEach(r => {
-                if (r.style.display !== 'none') {
-                    const cols = r.querySelectorAll('td');
-                    const userParts = cols[0].innerText.split('\n');
-                    const userName = userParts[0].trim();
-                    const userRole = userParts[1] ? userParts[1].trim() : '';
-                    const action = cols[1].innerText.trim();
-                    const cat = cols[2].innerText.trim();
-                    const ip = cols[3].innerText.trim();
-                    const date = cols[4].innerText.trim();
-                    const time = cols[5].innerText.trim();
-                    csv += `"${userName}","${userRole}","${action.replace(/"/g, '""')}","${cat}","${ip}","${date}","${time}"\n`;
-                }
+            const sourceList = filteredAuditLogs.length ? filteredAuditLogs : allAuditLogs;
+            sourceList.forEach(item => {
+                const dt = item.timestamp ? new Date(item.timestamp) : new Date();
+                const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+                const dateStr = validDt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                const timeStr = validDt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                const q = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+                csv += [q(item.userName), q(item.userRole), q(item.action), q(item.category), q(item.ipAddress || 'Web Portal'), q(dateStr), q(timeStr)].join(',') + '\n';
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
@@ -174,43 +213,24 @@
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
-            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) return;
-            const logs = await OVPRE_SUPABASE.fetchAuditLogs(50);
-            if (Array.isArray(logs) && logs.length) {
-                const tbody = document.getElementById('activityBody');
-                if (!tbody) return;
-                tbody.innerHTML = '';
-                logs.forEach(log => {
-                    const dt = log.created_at ? new Date(log.created_at) : new Date();
-                    const dateStr = dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
-                    const timeStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-                    const act = String(log.action || '');
-                    const cat = act.toLowerCase().includes('research') ? 'Research'
-                        : act.toLowerCase().includes('extension') ? 'Extension'
-                        : act.toLowerCase().includes('login') || act.toLowerCase().includes('user') ? 'Auth'
-                        : 'Admin';
-                    const tr = document.createElement('tr');
-                    tr.setAttribute('data-category', cat);
-                    tr.innerHTML = `
-                        <td style="padding: 14px 12px;"><strong>User #${log.user_id || 'System'}</strong><br><small style="color: #64748b;">Cloud Log</small></td>
-                        <td style="padding: 14px 12px;"><i class="ri-history-line" style="color: #15803d;"></i> ${act}</td>
-                        <td><span style="background: #f0fdf4; color: #15803d; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.74rem;">${cat}</span></td>
-                        <td style="padding: 14px 12px; font-family: monospace; font-size: 0.86rem; color: #475569;">${log.ip_address || 'Cloud'}</td>
-                        <td style="padding: 14px 12px; color: #475569;">${dateStr}</td>
-                        <td style="padding: 14px 12px; color: #64748b;">${timeStr}</td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-                const badge = document.getElementById('logCountBadge');
-                if (badge) badge.textContent = `Showing ${logs.length} Recent Events`;
+            const tbody = document.getElementById('activityBody');
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="6" style="padding: 24px 14px; text-align: center; color: #64748b;"><i class="ri-loader-4-line ri-spin"></i> Loading system activity &amp; audit trail...</td></tr>';
             }
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) {
+                renderAuditRows([]);
+                return;
+            }
+            const events = await OVPRE_SUPABASE.fetchSystemActivityEvents(150);
+            allAuditLogs = Array.isArray(events) ? events : [];
+            filterActivity();
         });
 
     </script>
-    <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/app.js?v=20261203s"></script>
+    <script src="assets/js/static-bridge.js?v=20261203s"></script>
+    <script src="assets/js/role-system.js?v=20261203s"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261201"></script>
+    <script src="assets/js/supabase-client.js?v=20261203s"></script>
 </body>
 </html>
