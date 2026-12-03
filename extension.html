@@ -430,7 +430,7 @@
                 const raw = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length && parsed.some(item => item.title === initialSeed[0].title)) {
+                    if (Array.isArray(parsed) && parsed.length) {
                         let mutated = false;
                         const filtered = parsed.filter(item => {
                             const title = (item.title || '').trim().toUpperCase();
@@ -523,8 +523,9 @@
             if (s.includes('cba') || s.includes('business')) return 'CBA';
             if (s.includes('cte') || s.includes('teacher education')) return 'CTE';
             if (s.includes('cthm') || s.includes('tourism') || s.includes('hospitality')) return 'CTHM';
-            if (s.includes('cpag') || s.includes('public administration') || s.includes('governance') || s.includes('coa') || s.includes('accountancy')) return 'CPAG';
-            if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CPE';
+            if (s.includes('coa') || s.includes('accountancy')) return 'COA';
+            if (s.includes('cpag') || s.includes('public administration') || s.includes('governance')) return 'CPAG';
+            if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CHK';
             return s.trim().toUpperCase();
         }
 
@@ -568,8 +569,8 @@
             { value: 'College of Arts and Sciences', code: 'CAS' },
             { value: 'College of Teacher Education', code: 'CTE' },
             { value: 'College of Tourism and Hospitality Management', code: 'CTHM' },
-            { value: 'College of Public Administration and Governance', code: 'CPAG' },
-            { value: 'College of Physical Education', code: 'CPE' },
+            { value: 'College of Accountancy', code: 'COA' },
+            { value: 'College of Human Kinetics', code: 'CHK' },
             { value: 'Office of the Vice President for Research and Extension', code: 'OVPRE' }
         ];
 
