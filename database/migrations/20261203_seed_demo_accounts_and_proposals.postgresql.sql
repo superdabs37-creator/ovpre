@@ -47,8 +47,7 @@ WITH desired_accounts AS (
         ('Faculty Extensionist',  'fe_', 'Faculty Extensionist'),
         ('Research Coordinator',  'rc_', 'RIUH/COORDINATOR Research'),
         ('Extension Coordinator', 'ec_', 'RIUH/COORDINATOR Extension'),
-        ('COUNCIL Research',      'cr_', 'COUNCIL Research'),
-        ('COUNCIL Extension',     'ce_', 'COUNCIL Extension')
+        ('COUNCIL Research',      'cr_', 'COUNCIL Research')
     ) AS r(role_name, prefix, label)
 )
 INSERT INTO auth.users (
@@ -88,7 +87,7 @@ WITH desired_emails AS (
     UNION ALL
     SELECT REPLACE(r.prefix, '_', '.') || d.code_lower || '@plsp.edu.ph'
     FROM (VALUES ('ccst'),('coe'),('conahs'),('cas'),('cba'),('chk'),('cte'),('cthm'),('coa')) AS d(code_lower)
-    CROSS JOIN (VALUES ('fr_'),('fe_'),('rc_'),('ec_'),('cr_'),('ce_')) AS r(prefix)
+    CROSS JOIN (VALUES ('fr_'),('fe_'),('rc_'),('ec_'),('cr_')) AS r(prefix)
 )
 INSERT INTO auth.identities (
     id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
@@ -125,8 +124,7 @@ WITH desired_accounts AS (
         ('Faculty Extensionist',  'fe_', 'Faculty Extensionist'),
         ('Research Coordinator',  'rc_', 'RIUH/COORDINATOR Research'),
         ('Extension Coordinator', 'ec_', 'RIUH/COORDINATOR Extension'),
-        ('COUNCIL Research',      'cr_', 'COUNCIL Research'),
-        ('COUNCIL Extension',     'ce_', 'COUNCIL Extension')
+        ('COUNCIL Research',      'cr_', 'COUNCIL Research')
     ) AS r(role_name, prefix, label)
 )
 INSERT INTO public.users (auth_user_id, fullname, username, email, role, department_id, status)
@@ -355,7 +353,7 @@ FROM colleges c
 WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL)
   AND NOT EXISTS (SELECT 1 FROM public.extension_projects ep WHERE ep.project_title = c.code_upper || ' Community Outreach & Capacity Building Program');
 
--- 6b. Stage 2: Pending Council Review (COE, CHK)
+-- 6b. Stage 2: Pending Director Review (COE, CHK)
 WITH colleges AS (
     SELECT * FROM (VALUES (2, 'COE'), (6, 'CHK')) AS c(dept_id, code_upper)
 )
@@ -370,8 +368,8 @@ SELECT
     'Planning',
     (SELECT d.id FROM public.documents d WHERE d.title = c.code_upper || ' Community Outreach & Capacity Building Program' ORDER BY d.id DESC LIMIT 1),
     (SELECT u.id FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL ORDER BY u.id ASC LIMIT 1),
-    'Pending Council Review',
-    'Stage 2: Council Review'
+    'Pending Director Review',
+    'Stage 2: Director Evaluation'
 FROM colleges c
 WHERE EXISTS (SELECT 1 FROM public.users u WHERE u.department_id = c.dept_id AND u.role = 'Faculty Extensionist' AND u.status = 'Active' AND u.deleted_at IS NULL)
   AND NOT EXISTS (SELECT 1 FROM public.extension_projects ep WHERE ep.project_title = c.code_upper || ' Community Outreach & Capacity Building Program');

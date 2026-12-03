@@ -249,7 +249,7 @@
                 if (Array.isArray(a)) actList = a.filter(x => !x.archived_at);
             }
 
-            const execRecipients = users.filter(u => (u.status || 'Active') === 'Active' && ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director', 'Research Coordinator', 'Extension Coordinator', 'COUNCIL Research', 'COUNCIL Extension'].includes(u.role));
+            const execRecipients = users.filter(u => (u.status || 'Active') === 'Active' && ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director', 'Research Coordinator', 'Extension Coordinator', 'COUNCIL Research'].includes(u.role));
             const recTitle = document.getElementById('digestDeliveredTitle');
             if (recTitle) {
                 recTitle.textContent = `Prepared for ${execRecipients.length} Executive / Coordinator Recipient${execRecipients.length === 1 ? '' : 's'}`;

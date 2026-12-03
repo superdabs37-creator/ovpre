@@ -941,7 +941,7 @@
                         <div class="account-type-radio"></div>
                     </div>
 
-                    <!-- 2. Council Research / Council Extension -->
+                    <!-- 2. Council Research -->
                     <div class="account-type-card" data-type="council" onclick="handleCardClick('council', this)">
                         <div class="account-type-icon"><i class="ri-government-line"></i></div>
                         <div class="account-type-info" style="flex: 1;">
@@ -949,7 +949,7 @@
                                 <h4 style="margin: 0;">COUNCIL</h4>
                                 <span class="selected-subrole-badge" id="councilBadge"><i class="ri-flask-line"></i> Council Research</span>
                             </div>
-                            <p style="margin-top: 4px;">Council Research and Council Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCouncilModal();"><i class="ri-edit-line"></i> Change Track</span></p>
+                            <p style="margin-top: 4px;">Council Research.</p>
                         </div>
                         <div class="account-type-radio"></div>
                     </div>
@@ -1357,7 +1357,7 @@
         <div class="role-modal-header">
             <div>
                 <h3 id="modalCouncilTitle"><i class="ri-government-line" style="color: var(--reg-green);"></i> Select COUNCIL Track</h3>
-                <p>Choose your designated COUNCIL track: Research or Extension.</p>
+                <p>COUNCIL Research track.</p>
             </div>
             <button type="button" class="role-modal-close" onclick="closeCouncilModal()" aria-label="Close modal">
                 <i class="ri-close-line"></i>
@@ -1369,15 +1369,6 @@
                 <div class="role-option-icon"><i class="ri-flask-line"></i></div>
                 <div class="role-option-content">
                     <h4>COUNCIL Research <span class="role-pill pill-research">Research Track</span></h4>
-                </div>
-                <div class="role-option-radio"></div>
-            </div>
-
-            <!-- Option 2: COUNCIL Extension -->
-            <div class="role-option-item" data-role="COUNCIL Extension" onclick="selectSpecificRole('COUNCIL Extension', this)">
-                <div class="role-option-icon"><i class="ri-community-line"></i></div>
-                <div class="role-option-content">
-                    <h4>COUNCIL Extension <span class="role-pill pill-extension">Extension Track</span></h4>
                 </div>
                 <div class="role-option-radio"></div>
             </div>
@@ -1551,7 +1542,7 @@
                 roleInput.value = 'Researcher';
             }
         } else if (type === 'council') {
-            if (!['COUNCIL Research', 'COUNCIL Extension'].includes(roleInput.value)) {
+            if (roleInput.value !== 'COUNCIL Research') {
                 roleInput.value = 'COUNCIL Research';
             }
         }
@@ -1698,8 +1689,8 @@
 
     // 4. COUNCIL Modal
     function openCouncilModal() {
-        let currentRole = document.getElementById('specificRoleInput')?.value || 'COUNCIL Research';
-        if (!['COUNCIL Research', 'COUNCIL Extension'].includes(currentRole)) {
+        let currentRole = 'COUNCIL Research';
+        if (currentRole !== 'COUNCIL Research') {
             currentRole = 'COUNCIL Research';
         }
         tempSelectedRole = currentRole;
@@ -1728,7 +1719,7 @@
         }
         const badge = document.getElementById('councilBadge');
         if (badge) {
-            let icon = tempSelectedRole === 'COUNCIL Extension' ? 'ri-community-line' : 'ri-flask-line';
+            let icon = 'ri-flask-line';
             badge.innerHTML = `<i class="${icon}"></i> ${tempSelectedRole}`;
         }
         closeCouncilModal();
@@ -2117,7 +2108,7 @@
         } else if (accountType === 'child') {
             finalRole = specificRole;
         } else if (accountType === 'council') {
-            finalRole = specificRole === 'COUNCIL Extension' ? 'COUNCIL Extension' : 'COUNCIL Research';
+            finalRole = 'COUNCIL Research';
         } else if (accountType === 'work') {
             finalRole = specificRole === 'Faculty Extensionist' ? 'Faculty Extensionist' : 'Faculty Researcher';
         }

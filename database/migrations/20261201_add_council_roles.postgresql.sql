@@ -4,7 +4,7 @@ BEGIN;
 ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_role_allowed_check;
 ALTER TABLE public.users ADD CONSTRAINT users_role_allowed_check CHECK (role IN (
     'Super Admin', 'OVPRE Admin', 'Research Coordinator', 'Extension Coordinator',
-    'COUNCIL Research', 'COUNCIL Extension',
+    'COUNCIL Research',
     'Faculty Extensionist', 'Faculty Researcher', 'Researcher',
     'Research Director', 'Extension Director', 'Director for Research and Creative Works', 'OVPRE Secretariat'
 ));
@@ -17,7 +17,6 @@ AS $$
         WHEN 'Director for Research and Creative Works' THEN 'Research Coordinator'
         WHEN 'COUNCIL Research' THEN 'Research Coordinator'
         WHEN 'Extension Director' THEN 'Extension Coordinator'
-        WHEN 'COUNCIL Extension' THEN 'Extension Coordinator'
         WHEN 'OVPRE Secretariat' THEN 'OVPRE Admin'
         ELSE role
     END

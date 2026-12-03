@@ -667,7 +667,7 @@
                 const role = String(u.role || '').toLowerCase();
                 const isAdmin = role.includes('super admin') || role.includes('ovpre admin');
                 const isResearchReviewer = isAdmin || role.includes('research director') || role.includes('research coordinator') || role.includes('council research');
-                const isExtensionReviewer = isAdmin || role.includes('extension director') || role.includes('extension coordinator') || role.includes('council extension');
+                const isExtensionReviewer = isAdmin || role.includes('extension director') || role.includes('extension coordinator');
                 const isReviewer = isResearchReviewer || isExtensionReviewer;
                 const readKeys = this.getReadNotificationKeys(uid);
 

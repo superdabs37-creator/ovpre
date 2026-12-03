@@ -30,7 +30,6 @@ AS $$
     SELECT CASE role
         WHEN 'COUNCIL Research' THEN 'Research Coordinator'
         WHEN 'Faculty Researcher' THEN 'Researcher'
-        WHEN 'COUNCIL Extension' THEN 'Extension Coordinator'
         WHEN 'OVPRE Secretariat' THEN 'OVPRE Admin'
         ELSE role
     END

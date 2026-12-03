@@ -19,7 +19,7 @@ WITH CHECK (
         OR owner_id = auth.uid()::text
         OR public.app_current_role() IN (
             'Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director',
-            'Research Coordinator', 'Extension Coordinator', 'COUNCIL Research', 'COUNCIL Extension',
+            'Research Coordinator', 'Extension Coordinator', 'COUNCIL Research',
             'Faculty Researcher', 'Faculty Extensionist', 'Researcher'
         )
     )
