@@ -224,7 +224,6 @@
                     parsed.fullname = ROLE_DEMO_NAMES[parsed.role] || 'User';
                 }
                 sessionStorage.setItem('irecord_user', JSON.stringify(parsed));
-                sessionStorage.setItem('irecord_user', JSON.stringify(parsed));
                 return parsed;
             }
         } catch (e) {}
@@ -237,7 +236,6 @@
             department: '',
             logged_in: true
         };
-        sessionStorage.setItem('irecord_user', JSON.stringify(defaultUser));
         sessionStorage.setItem('irecord_user', JSON.stringify(defaultUser));
         return defaultUser;
     }
@@ -252,144 +250,12 @@
         if (s.includes('cba') || s.includes('business')) return 'CBA';
         if (s.includes('cte') || s.includes('teacher education')) return 'CTE';
         if (s.includes('cthm') || s.includes('tourism') || s.includes('hospitality')) return 'CTHM';
-        if (s.includes('cpag') || s.includes('public administration') || s.includes('governance') || s.includes('coa') || s.includes('accountancy')) return 'CPAG';
-        if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CPE';
+        if (s.includes('coa') || s.includes('accountancy')) return 'COA';
+        if (s.includes('cpag') || s.includes('public administration') || s.includes('governance')) return 'CPAG';
+        if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CHK';
         return s.trim().toUpperCase();
     }
     window.OVPRE_normalizeDeptCode = normalizeDeptCode;
-
-    const DEPARTMENT_COORDINATOR_ACCOUNTS = [
-        // Research Coordinators by Department
-        { id: 'rc_ccst', username: 'rc_ccst', fullname: 'Prof. Engr. Mark Santos', role: 'Research Coordinator', email: 'rc.ccst@plsp.edu.ph', department: 'College of Computer Studies and Technology (CCST)', college: 'CCST', status: 'Active', is_registered: true },
-        { id: 'rc_coe', username: 'rc_coe', fullname: 'Engr. Paolo Mendoza', role: 'Research Coordinator', email: 'rc.coe@plsp.edu.ph', department: 'College of Engineering (COE)', college: 'COE', status: 'Active', is_registered: true },
-        { id: 'rc_conahs', username: 'rc_conahs', fullname: 'Prof. Lorna De Guzman', role: 'Research Coordinator', email: 'rc.conahs@plsp.edu.ph', department: 'College of Nursing and Allied Health Sciences (CONAHS)', college: 'CONAHS', status: 'Active', is_registered: true },
-        { id: 'rc_cba', username: 'rc_cba', fullname: 'Prof. Noel Villanueva', role: 'Research Coordinator', email: 'rc.cba@plsp.edu.ph', department: 'College of Business Administration (CBA)', college: 'CBA', status: 'Active', is_registered: true },
-        { id: 'rc_cas', username: 'rc_cas', fullname: 'Dr. Clara Soriano', role: 'Research Coordinator', email: 'rc.cas@plsp.edu.ph', department: 'College of Arts and Sciences (CAS)', college: 'CAS', status: 'Active', is_registered: true },
-        { id: 'rc_cte', username: 'rc_cte', fullname: 'Prof. Evelyn Salazar', role: 'Research Coordinator', email: 'rc.cte@plsp.edu.ph', department: 'College of Teacher Education (CTE)', college: 'CTE', status: 'Active', is_registered: true },
-        { id: 'rc_cthm', username: 'rc_cthm', fullname: 'Prof. Marco Reyes', role: 'Research Coordinator', email: 'rc.cthm@plsp.edu.ph', department: 'College of Tourism and Hospitality Management (CTHM)', college: 'CTHM', status: 'Active', is_registered: true },
-        { id: 'rc_cpag', username: 'rc_cpag', fullname: 'Prof. Diana Lim', role: 'Research Coordinator', email: 'rc.cpag@plsp.edu.ph', department: 'College of Public Administration and Governance (CPAG)', college: 'CPAG', status: 'Active', is_registered: true },
-        { id: 'rc_chk', username: 'rc_chk', fullname: 'Prof. Rico Fernandez', role: 'Research Coordinator', email: 'rc.chk@plsp.edu.ph', department: 'College of Physical Education (CPE)', college: 'CPE', status: 'Active', is_registered: true },
-
-        // Extension Coordinators by Department
-        { id: 'ec_ccst', username: 'ec_ccst', fullname: 'Prof. Kevin Navarro', role: 'Extension Coordinator', email: 'ec.ccst@plsp.edu.ph', department: 'College of Computer Studies and Technology (CCST)', college: 'CCST', status: 'Active', is_registered: true },
-        { id: 'ec_coe', username: 'ec_coe', fullname: 'Engr. Dennis Ramos', role: 'Extension Coordinator', email: 'ec.coe@plsp.edu.ph', department: 'College of Engineering (COE)', college: 'COE', status: 'Active', is_registered: true },
-        { id: 'ec_conahs', username: 'ec_conahs', fullname: 'Prof. Grace Aquino', role: 'Extension Coordinator', email: 'ec.conahs@plsp.edu.ph', department: 'College of Nursing and Allied Health Sciences (CONAHS)', college: 'CONAHS', status: 'Active', is_registered: true },
-        { id: 'ec_cba', username: 'ec_cba', fullname: 'Prof. Elena Cruz', role: 'Extension Coordinator', email: 'ec.cba@plsp.edu.ph', department: 'College of Business Administration (CBA)', college: 'CBA', status: 'Active', is_registered: true },
-        { id: 'ec_cas', username: 'ec_cas', fullname: 'Prof. Teresa Bautista', role: 'Extension Coordinator', email: 'ec.cas@plsp.edu.ph', department: 'College of Arts and Sciences (CAS)', college: 'CAS', status: 'Active', is_registered: true },
-        { id: 'ec_cte', username: 'ec_cte', fullname: 'Prof. Alma Mercado', role: 'Extension Coordinator', email: 'ec.cte@plsp.edu.ph', department: 'College of Teacher Education (CTE)', college: 'CTE', status: 'Active', is_registered: true },
-        { id: 'ec_cthm', username: 'ec_cthm', fullname: 'Prof. Sheila Dizon', role: 'Extension Coordinator', email: 'ec.cthm@plsp.edu.ph', department: 'College of Tourism and Hospitality Management (CTHM)', college: 'CTHM', status: 'Active', is_registered: true },
-        { id: 'ec_cpag', username: 'ec_cpag', fullname: 'Prof. Carlo Tan', role: 'Extension Coordinator', email: 'ec.cpag@plsp.edu.ph', department: 'College of Public Administration and Governance (CPAG)', college: 'CPAG', status: 'Active', is_registered: true },
-        { id: 'ec_chk', username: 'ec_chk', fullname: 'Prof. Allan Castillo', role: 'Extension Coordinator', email: 'ec.chk@plsp.edu.ph', department: 'College of Physical Education (CPE)', college: 'CPE', status: 'Active', is_registered: true }
-    ];
-
-    const ZYRUS_DEFAULT_ACCOUNT = {
-        id: 'usr_zyrus',
-        username: 'zyrus',
-        fullname: 'Zyrus',
-        role: 'Faculty Researcher',
-        email: 'zyrus@plsp.edu.ph',
-        department: 'College of Computer Studies and Technology (CCST)',
-        college: 'CCST',
-        status: 'Active',
-        is_registered: true,
-        is_demo: false,
-        logged_in: true
-    };
-
-    function ensureZyrusInRegisteredUsers() {
-        try {
-            let list = JSON.parse('[]' || '[]');
-            if (!Array.isArray(list)) list = [];
-            let changed = false;
-
-            const hasZyrus = list.some(u =>
-                (u.username && String(u.username).toLowerCase().includes('zyrus')) ||
-                (u.fullname && String(u.fullname).toLowerCase().includes('zyrus'))
-            );
-            if (!hasZyrus) {
-                list.push({ ...ZYRUS_DEFAULT_ACCOUNT });
-                changed = true;
-            }
-
-            DEPARTMENT_COORDINATOR_ACCOUNTS.forEach(coordAcc => {
-                const exists = list.some(u => u && u.username && String(u.username).toLowerCase() === coordAcc.username.toLowerCase());
-                if (!exists) {
-                    list.push({ ...coordAcc });
-                    changed = true;
-                }
-            });
-
-            if (changed) {
-                
-            }
-            return list;
-        } catch (e) {
-            return [{ ...ZYRUS_DEFAULT_ACCOUNT }, ...DEPARTMENT_COORDINATOR_ACCOUNTS];
-        }
-    }
-
-    function getCustomFacultyAccounts() {
-        const list = ensureZyrusInRegisteredUsers();
-        const defaultUsernames = [
-            'admin', 'aramos_rd', 'mgomez_ed', 'msantos_ccst', 'ecruz_cba', 'jdelacruz', 'mbautista', 'lbautista',
-            ...DEPARTMENT_COORDINATOR_ACCOUNTS.map(a => a.username.toLowerCase())
-        ];
-        return list.filter(u => {
-            if (!u || !u.username) return false;
-            const uname = String(u.username).toLowerCase();
-            if (defaultUsernames.includes(uname)) return false;
-            const r = normalizeRole(u.role || 'Faculty Researcher');
-            return r === 'Faculty Researcher' || r === 'Faculty Extensionist';
-        });
-    }
-
-    function getDepartmentCoordinators(targetRole) {
-        const list = ensureZyrusInRegisteredUsers();
-        return list.filter(u => u && normalizeRole(u.role || '') === targetRole && normalizeDeptCode(u.department || u.college));
-    }
-
-    window.switchAccount = function (identifier) {
-        const list = ensureZyrusInRegisteredUsers();
-        const key = String(identifier || '').toLowerCase();
-        const target = list.find(u =>
-            String(u.id).toLowerCase() === key ||
-            (u.username && String(u.username).toLowerCase() === key) ||
-            (u.fullname && String(u.fullname).toLowerCase().includes(key))
-        ) || DEPARTMENT_COORDINATOR_ACCOUNTS.find(u => u.username.toLowerCase() === key) || ZYRUS_DEFAULT_ACCOUNT;
-
-        const normalized = normalizeRole(target.role || 'Faculty Researcher');
-        const nextUser = {
-            id: target.id || ('usr_' + (target.username || 'zyrus').toLowerCase()),
-            username: target.username || 'zyrus',
-            fullname: target.fullname || 'Zyrus',
-            role: normalized,
-            email: target.email || 'zyrus@plsp.edu.ph',
-            phone: target.phone || '',
-            birthday: target.birthday || '',
-            gender: target.gender || '',
-            photo: target.photo || '',
-            department: target.department || target.college || ROLE_DEMO_DEPARTMENTS[normalized] || '',
-            college: normalizeDeptCode(target.department || target.college || ''),
-            is_registered: true,
-            is_demo: false,
-            logged_in: true
-        };
-
-        sessionStorage.setItem('irecord_user', JSON.stringify(nextUser));
-        sessionStorage.setItem('irecord_user', JSON.stringify(nextUser));
-
-        const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
-        const roleConf = ROLE_PORTALS[normalized] || ROLE_PORTALS['Faculty Researcher'];
-        if (currentPage === 'admin-settings.html' && !roleConf.canAccessSettings) {
-            window.location.href = 'dashboard.html';
-            return;
-        }
-        if (currentPage === 'admin-documents.html' && !roleConf.canAccessRecords) {
-            window.location.href = 'dashboard.html';
-            return;
-        }
-        window.location.reload();
-    };
 
     window.switchRole = function (targetRole) {
         const normalized = normalizeRole(targetRole);
@@ -407,7 +273,6 @@
         currentUser.is_registered = false;
         delete currentUser.photo;
 
-        sessionStorage.setItem('irecord_user', JSON.stringify(currentUser));
         sessionStorage.setItem('irecord_user', JSON.stringify(currentUser));
 
         // Re-route appropriately if page is restricted
@@ -437,7 +302,6 @@
     }
 
     function initRoleUI() {
-        ensureZyrusInRegisteredUsers();
         const user = getCurrentUser();
         const roleKey = user.role;
         const config = ROLE_PORTALS[roleKey] || ROLE_PORTALS['Super Admin'];

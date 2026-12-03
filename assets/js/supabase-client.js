@@ -767,14 +767,14 @@
                 if (Array.isArray(acts)) {
                     acts.forEach(function (act) {
                         if (!act || act.archived_at) return;
-                        const endOrStart = String(act.end_date || act.start_date || act.activity_date || '').slice(0, 10);
+                        const endOrStart = String(act.date_to || act.date || act.end_date || act.start_date || act.activity_date || '').slice(0, 10);
                         if (endOrStart && endOrStart < todayStr) return;
                         const key = 'act-' + act.id;
                         items.push({
                             id: key,
                             message: 'Upcoming activity: "' + (act.title || 'Scheduled Activity') + '"' + (endOrStart ? ' (' + endOrStart + ')' : ''),
                             link: 'activities.html',
-                            time: act.start_date ? String(act.start_date).slice(0, 10) : (act.created_at ? String(act.created_at).slice(0, 10) : 'Upcoming'),
+                            time: act.date ? String(act.date).slice(0, 10) : (act.start_date ? String(act.start_date).slice(0, 10) : (act.created_at ? String(act.created_at).slice(0, 10) : 'Upcoming')),
                             status: readKeys.has(key) ? 'Read' : 'Unread',
                             isSynthetic: true
                         });
@@ -974,7 +974,7 @@
         collegeToDeptId: function (val) {
             if (!val) return null;
             if (/^\d+$/.test(String(val).trim())) return Number(val);
-            const upper = String(val).toUpperCase();
+            const upper = String(val).toUpperCase(); if (upper.includes('CPE') || upper.includes('PHYSICAL EDUCATION') || upper.includes('HUMAN KINETICS')) return 6;
             for (const [id, code] of Object.entries(this._deptCodeById)) {
                 if (upper.includes(code)) return Number(id);
             }
