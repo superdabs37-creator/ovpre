@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Record Management | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261030-searchable-select">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203k">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -682,9 +682,9 @@
             })();
             const _role = (_currentUser && _currentUser.role) ? _currentUser.role : '';
             if (sfSub) {
-                if (_role === 'Research Director') {
+                if (_role === 'Research Director' || _role === 'Research Coordinator' || _role === 'COUNCIL Research') {
                     sfSub.textContent = isArchived ? 'Archived research and activity submissions' : 'Research and activity submissions';
-                } else if (_role === 'Extension Director') {
+                } else if (_role === 'Extension Director' || _role === 'Extension Coordinator') {
                     sfSub.textContent = isArchived ? 'Archived extension and activity submissions' : 'Extension and activity submissions';
                 } else {
                     sfSub.textContent = isArchived ? 'Archived research, extension, and activity submissions' : 'Research, extension, and activity submissions';
@@ -1639,6 +1639,6 @@
     <script src="assets/js/supabase-client.js?v=20261203p"></script>
     <script src="assets/js/app.js?v=20261203v"></script>
     <script src="assets/js/static-bridge.js?v=20261203v"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/role-system.js?v=20261203k"></script>
 </body>
 </html>

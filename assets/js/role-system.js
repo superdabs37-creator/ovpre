@@ -259,8 +259,14 @@
 
         sessionStorage.setItem('irecord_user', JSON.stringify(currentUser));
 
+        function normalizePageNameLocal(raw) {
+            const clean = String(raw || '').split('?')[0].split('#')[0].split('/').pop() || 'dashboard.html';
+            const lower = clean.toLowerCase();
+            return lower.endsWith('.html') ? lower : (lower + '.html');
+        }
+
         // Re-route appropriately if page is restricted
-        const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+        const currentPage = normalizePageNameLocal(window.location.pathname);
         const roleConf = ROLE_PORTALS[normalized];
 
         if (currentPage === 'admin-settings.html' && !roleConf.canAccessSettings) {
@@ -334,27 +340,44 @@
             }
         }
 
+        const navMap = {
+            'dashboard.html': 'dashboard',
+            'admin-documents.html': 'records',
+            'research.html': 'research',
+            'extension.html': 'extension',
+            'admin-reports.html': 'reports',
+            'admin-users.html': 'users',
+            'system-activity.html': 'activity',
+            'system-backup.html': 'backup',
+            'announcements.html': 'announcements',
+            'activities.html': 'activities',
+            'admin-settings.html': 'settings'
+        };
+        const normalizePathSegment = (raw) => {
+            const seg = String(raw || '').split('?')[0].split('#')[0].split('/').pop() || 'dashboard.html';
+            const lower = seg.toLowerCase();
+            return lower.endsWith('.html') ? lower : (lower + '.html');
+        };
+        const currentPath = normalizePathSegment(window.location.pathname);
+
+        // Enforce module-level access on direct URL navigation (e.g., clean URLs /extension, /admin-users)
+        if (currentPath === 'admin-documents.html' && !config.canAccessRecords) {
+            window.location.replace('dashboard.html');
+            return;
+        }
+        const currentPermissionKey = navMap[currentPath];
+        if (currentPermissionKey && currentPermissionKey !== 'settings' && !config.nav.includes(currentPermissionKey)) {
+            window.location.replace('dashboard.html');
+            return;
+        }
+
         // 2. Role Switcher removed for production Supabase Auth
         // 3. Filter Sidebar Navigation according to Role Permissions
         const sidebarNav = document.querySelector('.sidebar-nav');
         if (sidebarNav) {
-            const navMap = {
-                'dashboard.html': 'dashboard',
-                'admin-documents.html': 'records',
-                'research.html': 'research',
-                'extension.html': 'extension',
-                'admin-reports.html': 'reports',
-                'admin-users.html': 'users',
-                'system-activity.html': 'activity',
-                'system-backup.html': 'backup',
-                'announcements.html': 'announcements',
-                'activities.html': 'activities',
-                'admin-settings.html': 'settings'
-            };
-
             sidebarNav.querySelectorAll('a').forEach(link => {
                 const href = link.getAttribute('href') || '';
-                const baseHref = href.split('?')[0];
+                const baseHref = normalizePathSegment(href);
                 const permissionKey = navMap[baseHref];
 
                 if (permissionKey) {
@@ -378,7 +401,6 @@
         }
 
         // 5. Page-Specific Adaptations
-        const currentPath = window.location.pathname.split('/').pop() || 'dashboard.html';
 
         if (currentPath === 'dashboard.html') {
             adaptDashboardPage(config, user);
@@ -434,15 +456,16 @@
             `;
         }
 
-        // Specific customizations when viewing as Research Director, Research Coordinator, or Faculty Researcher
-        if (config.roleName === 'Research Director' || config.roleName === 'Research Coordinator' || config.roleName === 'Faculty Researcher') {
+        // Specific customizations when viewing as Research Director, Research Coordinator, COUNCIL Research, or Faculty Researcher
+        if (config.roleName === 'Research Director' || config.roleName === 'Research Coordinator' || config.roleName === 'COUNCIL Research' || config.roleName === 'Faculty Researcher') {
             let roleClass = 'role-research-director';
             if (config.roleName === 'Research Coordinator') roleClass = 'role-research-coordinator';
+            else if (config.roleName === 'COUNCIL Research') roleClass = 'role-council-research';
             else if (config.roleName === 'Faculty Researcher') roleClass = 'role-faculty-researcher';
 
             document.documentElement.classList.add(roleClass);
             document.body.classList.add(roleClass);
-            ['role-research-director', 'role-research-coordinator', 'role-faculty-researcher'].forEach(c => {
+            ['role-research-director', 'role-research-coordinator', 'role-council-research', 'role-faculty-researcher'].forEach(c => {
                 if (c !== roleClass) {
                     document.documentElement.classList.remove(c);
                     document.body.classList.remove(c);
@@ -455,13 +478,13 @@
             document.documentElement.classList.remove('role-faculty-extensionist');
             document.body.classList.remove('role-faculty-extensionist');
 
-            // 1. Hide extension initiatives, registered users, and academic records KPI cards
+            // 1. Hide extension initiatives, registered users, and academic records KPI cards (override .kpi-solid-card !important)
             const extCard = document.getElementById('kpiExtensionCard');
-            if (extCard) extCard.style.display = 'none';
+            if (extCard) extCard.style.setProperty('display', 'none', 'important');
             const usersCard = document.getElementById('kpiUsersCard');
-            if (usersCard) usersCard.style.display = 'none';
+            if (usersCard) usersCard.style.setProperty('display', 'none', 'important');
             const academicCard = document.getElementById('kpiAcademicRecordsCard');
-            if (academicCard) academicCard.style.display = 'none';
+            if (academicCard) academicCard.style.setProperty('display', 'none', 'important');
 
             // 2. Update Academic Records KPI card
             const recCount = document.getElementById('kpiAcademicRecordsCount');
@@ -516,6 +539,8 @@
                     queueSub.textContent = 'Research proposals endorsed by College Coordinators and Research Director awaiting Final Executive Grant Release & Activation.';
                 } else if (config.roleName === 'Research Coordinator') {
                     queueSub.textContent = 'Research proposals awaiting College Coordinator endorsement and Executive Grant Release.';
+                } else if (config.roleName === 'COUNCIL Research') {
+                    queueSub.textContent = 'Research proposals endorsed by College Coordinators awaiting COUNCIL Research review and Executive Grant Release.';
                 } else {
                     queueSub.textContent = 'Faculty research proposals undergoing institutional review, coordinator endorsement, and executive grant approval.';
                 }
@@ -642,6 +667,8 @@
             document.body.classList.remove('role-research-director');
             document.documentElement.classList.remove('role-research-coordinator');
             document.body.classList.remove('role-research-coordinator');
+            document.documentElement.classList.remove('role-council-research');
+            document.body.classList.remove('role-council-research');
             document.documentElement.classList.remove('role-faculty-researcher');
             document.body.classList.remove('role-faculty-researcher');
             document.documentElement.classList.remove('role-extension-director');
@@ -663,11 +690,13 @@
             if (kpiAcc) kpiAcc.textContent = '45';
             const usersCard = document.getElementById('kpiUsersCard');
             if (usersCard) {
-                usersCard.style.display = (config.roleName === 'Super Admin') ? '' : 'none';
+                if (config.roleName === 'Super Admin') usersCard.style.removeProperty('display');
+                else usersCard.style.setProperty('display', 'none', 'important');
             }
             const academicCard = document.getElementById('kpiAcademicRecordsCard');
             if (academicCard) {
-                academicCard.style.display = (config.roleName === 'Super Admin') ? '' : 'none';
+                if (config.roleName === 'Super Admin') academicCard.style.removeProperty('display');
+                else academicCard.style.setProperty('display', 'none', 'important');
             }
         }
     }
@@ -686,7 +715,11 @@
             } else if (config.roleName === 'Research Coordinator') {
                 const badgeLabel = deptBadge ? `${deptBadge} Coordinator Screening` : 'Coordinator Screening';
                 if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #15803d; background: #f0fdf4; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">${badgeLabel}</span>`;
-                if (sub) sub.textContent = `Stage 1 (${deptBadge || 'Department'} Exclusive): Screen proposals submitted by ${deptBadge || 'your college'} faculty, endorse to Research Director, or return for revision.`;
+                if (sub) sub.textContent = `Stage 1 (${deptBadge || 'Department'} Exclusive): Screen proposals submitted by ${deptBadge || 'your college'} faculty, endorse to COUNCIL Research, or return for revision.`;
+            } else if (config.roleName === 'COUNCIL Research') {
+                const badgeLabel = deptBadge ? `${deptBadge} COUNCIL Review` : 'COUNCIL Review';
+                if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #0f766e; background: #f0fdfa; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">${badgeLabel}</span>`;
+                if (sub) sub.textContent = `Stage 2 (${deptBadge || 'Department'} COUNCIL): Review Coordinator-endorsed research proposals, endorse to Research Director, or decline.`;
             } else if (config.roleName === 'Research Director') {
                 if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #1d4ed8; background: #eff6ff; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">Director Review &amp; Approval</span>`;
                 if (sub) sub.textContent = `Stage 2: Evaluate Coordinator-endorsed research proposals from faculty across all colleges, enter evaluation rating and budget allocation, and endorse to Executive VP.`;
@@ -749,7 +782,7 @@
     }
 
     function adaptDocumentsPage(config, user) {
-        const isResearchDir = (config.roleName === 'Research Director' || config.roleName === 'Research Coordinator');
+        const isResearchDir = (config.roleName === 'Research Director' || config.roleName === 'Research Coordinator' || config.roleName === 'COUNCIL Research');
         const isExtensionDir = (config.roleName === 'Extension Director' || config.roleName === 'Extension Coordinator');
 
         const researchFolder = document.getElementById('researchFolder');

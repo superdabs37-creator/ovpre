@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Dashboard | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261109-fixed">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203k">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,6 +15,7 @@
     <style>
         .role-research-director .hide-for-research-director,
         .role-research-coordinator .hide-for-research-director,
+        .role-council-research .hide-for-research-director,
         .role-faculty-researcher .hide-for-research-director {
             display: none !important;
         }
@@ -25,6 +26,7 @@
         }
         .role-research-director .super-admin-only,
         .role-research-coordinator .super-admin-only,
+        .role-council-research .super-admin-only,
         .role-faculty-researcher .super-admin-only,
         .role-extension-director .super-admin-only,
         .role-extension-coordinator .super-admin-only,
@@ -32,6 +34,7 @@
         .role-ovpre-admin .super-admin-only,
         .role-research-director .hide-for-faculty-coor-director,
         .role-research-coordinator .hide-for-faculty-coor-director,
+        .role-council-research .hide-for-faculty-coor-director,
         .role-faculty-researcher .hide-for-faculty-coor-director,
         .role-extension-director .hide-for-faculty-coor-director,
         .role-extension-coordinator .hide-for-faculty-coor-director,
@@ -40,6 +43,7 @@
         }
         .role-research-director .kpi-capsules-grid,
         .role-research-coordinator .kpi-capsules-grid,
+        .role-council-research .kpi-capsules-grid,
         .role-faculty-researcher .kpi-capsules-grid,
         .role-extension-director .kpi-capsules-grid,
         .role-extension-coordinator .kpi-capsules-grid,
@@ -68,6 +72,8 @@
                         document.documentElement.classList.add('role-research-director');
                     } else if (u.role === 'Research Coordinator') {
                         document.documentElement.classList.add('role-research-coordinator');
+                    } else if (u.role === 'COUNCIL Research') {
+                        document.documentElement.classList.add('role-council-research');
                     } else if (u.role === 'Faculty Researcher') {
                         document.documentElement.classList.add('role-faculty-researcher');
                     } else if (u.role === 'Extension Director') {
@@ -885,22 +891,27 @@
         const isSuperAdmin = currentUserRole === 'Super Admin';
         const isResearchDirector = currentUserRole === 'Research Director';
         const isResearchCoordinator = currentUserRole === 'Research Coordinator';
+        const isCouncilResearch = currentUserRole === 'COUNCIL Research';
         const isFacultyResearcher = currentUserRole === 'Faculty Researcher' || currentUserRole === 'Researcher';
-        const isResearchOnlyRole = isResearchDirector || isResearchCoordinator || isFacultyResearcher;
+        const isResearchOnlyRole = isResearchDirector || isResearchCoordinator || isCouncilResearch || isFacultyResearcher;
         const isExtensionDirector = currentUserRole === 'Extension Director';
         const isExtensionCoordinator = currentUserRole === 'Extension Coordinator';
         const isFacultyExtensionist = currentUserRole === 'Faculty Extensionist';
         const isExtensionOnlyRole = isExtensionDirector || isExtensionCoordinator || isFacultyExtensionist;
-        const isDeptScopedRole = isFacultyResearcher || isFacultyExtensionist || isResearchCoordinator || isExtensionCoordinator;
+        const isDeptScopedRole = isFacultyResearcher || isFacultyExtensionist || isResearchCoordinator || isExtensionCoordinator || isCouncilResearch;
 
-        // Registered Users & Academic Records KPI capsules are exclusive to Super Admin
+        // Registered Users & Academic Records KPI capsules are exclusive to Super Admin (must override .kpi-solid-card !important)
         const kpiUsersCard = document.getElementById('kpiUsersCard');
         if (kpiUsersCard && !isSuperAdmin) {
-            kpiUsersCard.style.display = 'none';
+            kpiUsersCard.style.setProperty('display', 'none', 'important');
         }
         const kpiAcademicRecordsCard = document.getElementById('kpiAcademicRecordsCard');
         if (kpiAcademicRecordsCard && !isSuperAdmin) {
-            kpiAcademicRecordsCard.style.display = 'none';
+            kpiAcademicRecordsCard.style.setProperty('display', 'none', 'important');
+        }
+        const kpiExtensionCardEarly = document.getElementById('kpiExtensionCard');
+        if (kpiExtensionCardEarly && isResearchOnlyRole) {
+            kpiExtensionCardEarly.style.setProperty('display', 'none', 'important');
         }
 
         function getCurrentDashboardUser() {
@@ -1056,7 +1067,7 @@
                 if (resCount) resCount.innerHTML = `${myRes.length} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">submitted</span>`;
                 if (resSub) resSub.textContent = `Routed to ${userDeptCode || 'College'} RIUH/COORDINATOR`;
                 if (resMyPill) resMyPill.style.display = 'none';
-            } else if (isResearchCoordinator && userDeptCode) {
+            } else if ((isResearchCoordinator || isCouncilResearch) && userDeptCode) {
                 const { deptRes } = getDashboardDeptSubmissions(userDeptCode);
                 if (resTitle) resTitle.textContent = `${userDeptCode} Research Proposals`;
                 if (resCount && deptRes.length) {
@@ -3208,6 +3219,6 @@
     <script src="assets/js/supabase-client.js?v=20261203p"></script>
     <script src="assets/js/app.js?v=20261203u"></script>
     <script src="assets/js/static-bridge.js?v=20261203j"></script>
-    <script src="assets/js/role-system.js?v=20261203j"></script>
+    <script src="assets/js/role-system.js?v=20261203k"></script>
 </body>
 </html>

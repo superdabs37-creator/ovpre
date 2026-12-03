@@ -6749,9 +6749,10 @@ mark.global-search-hit {
 #personPerformanceTable th:nth-child(5) { width: 10%; }
 #personPerformanceTable th:nth-child(6) { width: 14%; }
 
-/* 5-column role views (Research Director, Research Coordinator, Faculty Researcher, Extension Director, Extension Coordinator & Faculty Extensionist) */
+/* 5-column role views (Research Director, Research Coordinator, COUNCIL Research, Faculty Researcher, Extension Director, Extension Coordinator & Faculty Extensionist) */
 .role-research-director #personPerformanceTable th:nth-child(1),
 .role-research-coordinator #personPerformanceTable th:nth-child(1),
+.role-council-research #personPerformanceTable th:nth-child(1),
 .role-faculty-researcher #personPerformanceTable th:nth-child(1),
 .role-extension-director #personPerformanceTable th:nth-child(1),
 .role-extension-coordinator #personPerformanceTable th:nth-child(1),
@@ -6761,6 +6762,7 @@ mark.global-search-hit {
 
 .role-research-director #personPerformanceTable th:nth-child(2),
 .role-research-coordinator #personPerformanceTable th:nth-child(2),
+.role-council-research #personPerformanceTable th:nth-child(2),
 .role-faculty-researcher #personPerformanceTable th:nth-child(2),
 .role-extension-director #personPerformanceTable th:nth-child(2),
 .role-extension-coordinator #personPerformanceTable th:nth-child(2),
@@ -6770,6 +6772,7 @@ mark.global-search-hit {
 
 .role-research-director #personPerformanceTable th#thPersonResearch,
 .role-research-coordinator #personPerformanceTable th#thPersonResearch,
+.role-council-research #personPerformanceTable th#thPersonResearch,
 .role-faculty-researcher #personPerformanceTable th#thPersonResearch,
 .role-extension-director #personPerformanceTable th#thPersonExtension,
 .role-extension-coordinator #personPerformanceTable th#thPersonExtension,
@@ -6780,6 +6783,7 @@ mark.global-search-hit {
 
 .role-research-director #personPerformanceTable th:nth-child(5),
 .role-research-coordinator #personPerformanceTable th:nth-child(5),
+.role-council-research #personPerformanceTable th:nth-child(5),
 .role-faculty-researcher #personPerformanceTable th:nth-child(5),
 .role-extension-director #personPerformanceTable th:nth-child(5),
 .role-extension-coordinator #personPerformanceTable th:nth-child(5),
@@ -6790,6 +6794,7 @@ mark.global-search-hit {
 
 .role-research-director #personPerformanceTable th:nth-child(6),
 .role-research-coordinator #personPerformanceTable th:nth-child(6),
+.role-council-research #personPerformanceTable th:nth-child(6),
 .role-faculty-researcher #personPerformanceTable th:nth-child(6),
 .role-extension-director #personPerformanceTable th:nth-child(6),
 .role-extension-coordinator #personPerformanceTable th:nth-child(6),
@@ -6988,6 +6993,7 @@ body.register-body .stepper-nav {
 
 .role-research-director .super-admin-only,
 .role-research-coordinator .super-admin-only,
+.role-council-research .super-admin-only,
 .role-faculty-researcher .super-admin-only,
 .role-extension-director .super-admin-only,
 .role-extension-coordinator .super-admin-only,
@@ -6995,6 +7001,7 @@ body.register-body .stepper-nav {
 .role-ovpre-admin .super-admin-only,
 .role-research-director .hide-for-faculty-coor-director,
 .role-research-coordinator .hide-for-faculty-coor-director,
+.role-council-research .hide-for-faculty-coor-director,
 .role-faculty-researcher .hide-for-faculty-coor-director,
 .role-extension-director .hide-for-faculty-coor-director,
 .role-extension-coordinator .hide-for-faculty-coor-director,
@@ -9195,7 +9202,8 @@ MODERN REVIEW ACTION BUTTONS (MODALS)
    ========================================================================== */
 /* Submission Folders role-based visibility */
 .role-research-director #extensionFolder,
-.role-research-coordinator #extensionFolder {
+.role-research-coordinator #extensionFolder,
+.role-council-research #extensionFolder {
     display: none !important;
 }
 
@@ -9206,6 +9214,7 @@ MODERN REVIEW ACTION BUTTONS (MODALS)
 
 .role-research-director .submission-folders,
 .role-research-coordinator .submission-folders,
+.role-council-research .submission-folders,
 .role-extension-director .submission-folders,
 .role-extension-coordinator .submission-folders {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
