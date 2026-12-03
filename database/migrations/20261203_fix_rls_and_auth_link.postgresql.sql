@@ -70,4 +70,38 @@ WITH CHECK (
     )
 );
 
+-- 5. Auto-fill submitted_by / uploaded_by from app_current_profile_id() on INSERT
+CREATE OR REPLACE FUNCTION public.auto_set_submitted_by()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth
+AS $$
+DECLARE
+    prof_id BIGINT;
+BEGIN
+    prof_id := public.app_current_profile_id();
+    IF prof_id IS NOT NULL THEN
+        IF TG_TABLE_NAME = 'documents' THEN
+            NEW.uploaded_by := prof_id;
+        ELSE
+            NEW.submitted_by := prof_id;
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_research_auto_submitted_by ON public.research_projects;
+CREATE TRIGGER trg_research_auto_submitted_by
+BEFORE INSERT ON public.research_projects
+FOR EACH ROW EXECUTE FUNCTION public.auto_set_submitted_by();
+
+DROP TRIGGER IF EXISTS trg_extension_auto_submitted_by ON public.extension_projects;
+CREATE TRIGGER trg_extension_auto_submitted_by
+BEFORE INSERT ON public.extension_projects
+FOR EACH ROW EXECUTE FUNCTION public.auto_set_submitted_by();
+
+DROP TRIGGER IF EXISTS trg_documents_auto_uploaded_by ON public.documents;
+CREATE TRIGGER trg_documents_auto_uploaded_by
+BEFORE INSERT ON public.documents
+FOR EACH ROW EXECUTE FUNCTION public.auto_set_submitted_by();
+
 COMMIT;

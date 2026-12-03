@@ -178,6 +178,14 @@
         },
 
         resolveNumericUserId: async function (user) {
+            if (client && client.auth && typeof client.auth.getSession === 'function') {
+                try {
+                    const s = await client.auth.getSession();
+                    if (!s || !s.data || !s.data.session) {
+                        this.lastError = 'No active Supabase Auth session. Please log out and sign in again with your email & password.';
+                    }
+                } catch (e) {}
+            }
             if (user && /^\d+$/.test(String(user.id))) return Number(user.id);
             try {
                 const ident = (user && (user.email || user.username)) || null;
