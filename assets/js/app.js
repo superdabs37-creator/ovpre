@@ -675,7 +675,7 @@ function initTableSelectionEngine() {
             if (openSelected) {
                 openSelected.addEventListener('click', () => {
                     const ids = rowCheckboxes().filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value);
-                    if (ids.length) window.location.href = `research.html?ids=${encodeURIComponent(ids.join(','))}`;
+                    if (ids.length) window.location.href = `research.html?open_modal=1&ids=${encodeURIComponent(ids.join(','))}#proposal-${encodeURIComponent(ids[0])}`;
                 });
             }
             toolbar.querySelectorAll('[data-confirm-delete]').forEach((button) => {
@@ -1746,7 +1746,10 @@ function handleLocationHashTarget() {
     const urlParams = new URLSearchParams(window.location.search);
     const rawHash = window.location.hash ? window.location.hash.substring(1) : '';
 
-    let targetId = urlParams.get('highlight') || urlParams.get('proposal') || urlParams.get('project') || urlParams.get('id') || '';
+    let targetId = urlParams.get('highlight') || urlParams.get('proposal') || urlParams.get('project') || urlParams.get('activity') || urlParams.get('id') || '';
+    if (!targetId && urlParams.get('ids')) {
+        targetId = urlParams.get('ids').split(',').map(s => s.trim()).find(Boolean) || '';
+    }
     let targetType = '';
 
     if (!targetId && rawHash) {
@@ -1756,6 +1759,9 @@ function handleLocationHashTarget() {
         } else if (rawHash.startsWith('project-')) {
             targetId = rawHash.replace('project-', '');
             targetType = 'extension';
+        } else if (rawHash.startsWith('activity-')) {
+            targetId = rawHash.replace('activity-', '');
+            targetType = 'activity';
         } else if (rawHash.startsWith('research-project-')) {
             targetId = rawHash.replace('research-project-', '');
             targetType = 'research';
@@ -1775,6 +1781,7 @@ function handleLocationHashTarget() {
         selectors.push(
             `#proposal-${targetId}`,
             `#project-${targetId}`,
+            `#activity-${targetId}`,
             `#research-project-${targetId}`,
             `#ext-project-${targetId}`,
             `tr[data-id="${targetId}"]`,
@@ -1798,7 +1805,16 @@ function handleLocationHashTarget() {
         } catch (e) {}
     }
 
-    if (!targetRow) return;
+    if (!targetRow) {
+        if ((urlParams.get('open_modal') === '1' || urlParams.get('modal') === '1') && targetId && typeof window.openDetailsModal === 'function') {
+            const openKey = `${window.location.pathname}|${targetId}|${rawHash}`;
+            if (window.__ovpreAutoOpenedHash !== openKey) {
+                window.__ovpreAutoOpenedHash = openKey;
+                setTimeout(() => window.openDetailsModal(Number(targetId)), 150);
+            }
+        }
+        return;
+    }
 
     // If row is inside an archived/inactive tab pane, switch tab if available
     const tabPane = targetRow.closest('.tab-pane, [data-tab-content]');
@@ -1954,15 +1970,19 @@ function handleLocationHashTarget() {
 
     // Optional modal auto-open if explicitly requested in URL query
     if (urlParams.get('open_modal') === '1' || urlParams.get('modal') === '1') {
-        setTimeout(() => {
-            if (typeof window.openDetailsModal === 'function' && targetId) {
-                window.openDetailsModal(Number(targetId));
-            } else if (modal) {
-                modal.classList.add('open');
-                modal.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
-            }
-        }, 500);
+        const openKey = `${window.location.pathname}|${targetId}|${rawHash}`;
+        if (window.__ovpreAutoOpenedHash !== openKey) {
+            window.__ovpreAutoOpenedHash = openKey;
+            setTimeout(() => {
+                if (typeof window.openDetailsModal === 'function' && targetId) {
+                    window.openDetailsModal(Number(targetId));
+                } else if (modal) {
+                    modal.classList.add('open');
+                    modal.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                }
+            }, 250);
+        }
     }
 }
 

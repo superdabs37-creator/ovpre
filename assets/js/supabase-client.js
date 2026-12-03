@@ -724,7 +724,7 @@
                         items.push({
                             id: key,
                             message: (isResearchReviewer ? 'Research proposal submitted: "' : 'Research proposal update: "') + (p.title || 'Untitled Research') + '" (' + (p.status || 'Pending') + ')',
-                            link: 'research.html',
+                            link: 'research.html?open_modal=1#proposal-' + p.id,
                             time: p.created_at ? String(p.created_at).slice(0, 10) : 'Recent',
                             status: readKeys.has(key) ? 'Read' : 'Unread',
                             isSynthetic: true
@@ -743,7 +743,7 @@
                         items.push({
                             id: key,
                             message: (isExtensionReviewer ? 'Extension proposal submitted: "' : 'Extension proposal update: "') + (e.project_title || e.title || 'Untitled Extension') + '" (' + (e.status || 'Pending') + ')',
-                            link: 'extension.html',
+                            link: 'extension.html?open_modal=1#project-' + e.id,
                             time: e.created_at ? String(e.created_at).slice(0, 10) : 'Recent',
                             status: readKeys.has(key) ? 'Read' : 'Unread',
                             isSynthetic: true
@@ -776,7 +776,7 @@
                         items.push({
                             id: key,
                             message: 'Upcoming activity: "' + (act.title || 'Scheduled Activity') + '"' + (endOrStart ? ' (' + endOrStart + ')' : ''),
-                            link: 'activities.html',
+                            link: 'activities.html?open_modal=1#activity-' + act.id,
                             time: act.date ? String(act.date).slice(0, 10) : (act.start_date ? String(act.start_date).slice(0, 10) : (act.created_at ? String(act.created_at).slice(0, 10) : 'Upcoming')),
                             status: readKeys.has(key) ? 'Read' : 'Unread',
                             isSynthetic: true

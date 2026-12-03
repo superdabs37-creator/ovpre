@@ -543,7 +543,7 @@
                     '</div>';
                 }
 
-                return '<tr>' +
+                return '<tr id="activity-' + activity.id + '" data-id="' + activity.id + '">' +
                     '<td class="table-checkbox-col">' +
                         '<input form="bulk-activitiesTable" type="checkbox" name="ids[]" aria-label="Select activity ' + activity.id + '" value="' + activity.id + '" data-row-select="activitiesTable">' +
                     '</td>' +
@@ -558,7 +558,7 @@
             }).join('');
 
             if (typeof window.reloadAdminTablePagination === 'function') {
-                window.reloadAdminTablePagination(document.getElementById('activitiesTable'));
+                window.reloadAdminTablePagination(document.getElementById('activitiesTable')); if (typeof window.handleLocationHashTarget === 'function') { setTimeout(window.handleLocationHashTarget, 60); }
             }
         }
 
@@ -568,6 +568,16 @@
             renderUpcomingList(activities);
             renderActivitiesTable(activities);
         }
+
+        window.renderActivities = renderAll;
+        window.openDetailsModal = function(id) {
+            if (typeof openActivityEditor === 'function' && typeof activityById === 'function') {
+                const act = activityById(String(id));
+                if (act) { openActivityEditor(act); return; }
+            }
+            const item = loadActivities().find(function(a) { return String(a.id) === String(id); });
+            if (item && typeof openActivityEditor === 'function') { openActivityEditor(toCalendarEvent(item)); }
+        };
 
         window.switchActivitiesTab = function(tab) {
             currentTab = tab;
@@ -845,9 +855,9 @@
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261112"></script>
-    <script src="assets/js/app.js?v=20261109-fixed"></script>
-    <script src="assets/js/static-bridge.js"></script>
+    <script src="assets/js/supabase-client.js?v=20261203f"></script>
+    <script src="assets/js/app.js?v=20261203f"></script>
+    <script src="assets/js/static-bridge.js?v=20261203f"></script>
     <script src="assets/js/role-system.js"></script>
 </body>
 </html>

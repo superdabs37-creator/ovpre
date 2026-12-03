@@ -749,7 +749,7 @@
                         <td>${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}</td>
                         <td><span class="status-pill status-${OVPRE.statusClass(p.status)}">${OVPRE.h(p.status || 'Pending')}</span></td>
                         <td>${OVPRE.date(p.created_at)}</td>
-                        <td><a class="ghost-btn action-btn" href="research.html#proposal-${p.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
+                        <td><a class="ghost-btn action-btn" href="research.html?open_modal=1#proposal-${p.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
                     </tr>
                 `).join('') : '<tr data-pagination-empty><td colspan="9" style="text-align:center;padding:20px;color:#64748b;">No research submissions found.</td></tr>';
             }
@@ -768,7 +768,7 @@
                         <td>PHP ${Number(p.approved_budget || p.budget || 0).toLocaleString()}</td>
                         <td>${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}</td>
                         <td><span class="status-pill status-${OVPRE.statusClass(p.status)}">${OVPRE.h(p.status || 'Pending')}</span></td>
-                        <td><a class="ghost-btn action-btn" href="extension.html#project-${p.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
+                        <td><a class="ghost-btn action-btn" href="extension.html?open_modal=1#project-${p.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
                     </tr>
                 `).join('') : '<tr data-pagination-empty><td colspan="9" style="text-align:center;padding:20px;color:#64748b;">No extension submissions found.</td></tr>';
             }
@@ -783,10 +783,10 @@
                         <td><strong>${OVPRE.h(a.title)}</strong></td>
                         <td><span class="dept-pill">${OVPRE.h(a.college || a.department || 'Institutional')}</span></td>
                         <td>${OVPRE.h(a.activity_type || a.type || 'Activity')}</td>
-                        <td>${OVPRE.h(a.organizer || a.proponent || 'OVPRE')}</td>
+                        <td>${OVPRE.h(a.venue || a.organizer || a.proponent || 'OVPRE')}</td>
                         <td>${OVPRE.date(a.start_date || a.date)}</td>
-                        <td><span class="status-pill status-${OVPRE.statusClass(a.status || 'Approved')}">${OVPRE.h(a.status || 'Scheduled')}</span></td>
-                        <td><a class="ghost-btn action-btn" href="activities.html"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
+                        <td><span class="status-pill status-${OVPRE.statusClass(a.approval_status || a.status || 'Approved')}">${OVPRE.h(a.approval_status || a.status || 'Scheduled')}</span></td>
+                        <td><a class="ghost-btn action-btn" href="activities.html?open_modal=1#activity-${a.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
                     </tr>
                 `).join('') : '<tr data-pagination-empty><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">No activity submissions found.</td></tr>';
             }
@@ -1471,8 +1471,8 @@
 
             const subId = encodeURIComponent(sub.id || '');
             const targetUrl = isResearch
-                ? `research.html?highlight=${subId}#proposal-${subId}`
-                : `extension.html?highlight=${subId}#project-${subId}`;
+                ? `research.html?open_modal=1&highlight=${subId}#proposal-${subId}`
+                : `extension.html?open_modal=1&highlight=${subId}#project-${subId}`;
             const fileUrl = sub.file_url || sub.document_url || targetUrl;
             const fileName = sub.file_name || (sub.title ? sub.title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32) + '-Report.pdf' : 'Academic-Document.pdf');
 
@@ -1673,9 +1673,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203e"></script>
-    <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js?v=20261203e"></script>
+    <script src="assets/js/supabase-client.js?v=20261203f"></script>
+    <script src="assets/js/app.js?v=20261203f"></script>
+    <script src="assets/js/static-bridge.js?v=20261203f"></script>
     <script src="assets/js/role-system.js"></script>
 </body>
 </html>

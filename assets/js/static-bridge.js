@@ -338,6 +338,9 @@
                     if (typeof window.renderDocuments === 'function') window.renderDocuments();
                 }
             }
+            if (typeof window.handleLocationHashTarget === 'function') {
+                setTimeout(window.handleLocationHashTarget, 80);
+            }
 
             if (isDocuments && typeof OVPRE_SUPABASE.fetchDocuments === 'function') {
                 const docs = await OVPRE_SUPABASE.fetchDocuments();
