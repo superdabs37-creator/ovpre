@@ -363,16 +363,48 @@
             };
         },
 
+        computeAnnouncementExpiry: function (priority, refDate) {
+            const base = refDate ? new Date(refDate) : new Date();
+            const d = isNaN(base.getTime()) ? new Date() : base;
+            const fmtDate = (dt) => dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+            const fmtTime = (dt) => dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            if (priority === 'Urgent') {
+                const exp = new Date(d.getTime() + 60 * 60 * 1000);
+                return fmtDate(exp) + ' · ' + fmtTime(exp) + ' (1 hr)';
+            } else if (priority === 'High') {
+                return fmtDate(d) + ' · 11:59 PM (Today)';
+            } else if (priority === 'Medium') {
+                const exp = new Date(d.getTime() + 3 * 24 * 60 * 60 * 1000);
+                return fmtDate(exp) + ' (3 Days)';
+            }
+            const exp = new Date(d.getTime() + 7 * 24 * 60 * 60 * 1000);
+            return fmtDate(exp) + ' (7 Days)';
+        },
+
+        mapAnnouncementAudienceEnum: function (aud) {
+            const s = String(aud || 'All').trim();
+            const allowed = ['All', 'Faculty', 'Researchers', 'Staff', 'Directors', 'Coordinators', 'Faculty Extensionists', 'OVPRE Staff', 'Other Authorized Users'];
+            if (allowed.includes(s)) return s;
+            const low = s.toLowerCase();
+            if (low.includes('all faculty')) return 'Faculty';
+            if (low.includes('faculty research')) return 'Researchers';
+            if (low.includes('faculty extension')) return 'Faculty Extensionists';
+            if (low.includes('director')) return 'Directors';
+            if (low.includes('coordinator')) return 'Coordinators';
+            if (low.includes('council')) return 'Other Authorized Users';
+            return 'All';
+        },
+
         mapAnnouncementToLocal: function (a) {
+            const pr = a.priority || 'Normal';
             return {
                 id: a.id,
                 title: a.title,
                 content: a.content || '',
-                category: a.category || 'General Notice',
-                audience: a.audience || 'All Faculty',
-                priority: a.priority || 'Normal',
+                audience: a.audience || 'All',
+                priority: pr,
                 date: a.created_at ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Nov 11, 2026',
-                expiry: a.expiry_date || '',
+                expiry: a.expiry_date || this.computeAnnouncementExpiry(pr, a.created_at),
                 archived: a.status === 'Archived' || Boolean(a.archived_at)
             };
         },
@@ -600,18 +632,35 @@
         createAnnouncement: async function (ann) {
             if (!client) return null;
             try {
-                const payload = {
+                await sessionReadyPromise;
+                const user = getCurrentUser();
+                const postedBy = (await this.resolveNumericUserId(user)) || 1;
+                const priority = ann.priority || 'Normal';
+                const expiryDate = ann.expiry || ann.expiry_date || this.computeAnnouncementExpiry(priority);
+                const fullPayload = {
                     title: ann.title,
                     content: ann.content,
                     audience: ann.audience || 'All',
+                    priority: priority,
+                    expiry_date: expiryDate,
                     status: ann.status || 'Published',
+                    posted_by: postedBy,
                     archived_at: ann.archived ? new Date().toISOString() : null
                 };
-                const { data, error } = await client
-                    .from('announcements')
-                    .insert([payload])
-                    .select();
-                if (error) throw error;
+                let res = await client.from('announcements').insert([fullPayload]).select();
+                if (res.error) {
+                    const fallbackPayload = {
+                        title: ann.title,
+                        content: ann.content,
+                        audience: this.mapAnnouncementAudienceEnum(ann.audience),
+                        status: ann.status || 'Published',
+                        posted_by: postedBy,
+                        archived_at: ann.archived ? new Date().toISOString() : null
+                    };
+                    res = await client.from('announcements').insert([fallbackPayload]).select();
+                }
+                if (res.error) throw res.error;
+                const data = res.data;
                 const created = data ? data[0] : null;
                 if (created) {
                     OVPRE_SUPABASE.broadcastChange('announcements', 'INSERT', created, {

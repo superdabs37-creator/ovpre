@@ -122,9 +122,6 @@
                                     <th style="padding: 13px 14px; color: #14532d; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; vertical-align: middle;" onclick="sortAnnTable('title')">
                                         ANNOUNCEMENT TITLE
                                     </th>
-                                    <th style="padding: 13px 14px; color: #14532d; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; vertical-align: middle;" onclick="sortAnnTable('category')">
-                                        CATEGORY
-                                    </th>
                                     <th style="padding: 13px 14px; color: #14532d; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; vertical-align: middle;" onclick="sortAnnTable('audience')">
                                         AUDIENCE
                                     </th>
@@ -153,9 +150,6 @@
             <p style="margin: 4px 0 0; font-size: 0.8rem; color: #64748b; line-height: 1.4;">The Office of the Vice President for Research and Extension invites full-time faculty members to submit a...</p>
         </td>
         <td style="padding: 14px 14px; vertical-align: middle;">
-            <span style="display: inline-block; padding: 4px 11px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-size: 0.76rem; font-weight: 600;">Research Call</span>
-        </td>
-        <td style="padding: 14px 14px; vertical-align: middle;">
             <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; background: #f0fdf4; border: 1px solid #dcfce7; color: #166534; font-size: 0.76rem; font-weight: 600;"><i class="ri-user-line" style="font-size: 0.75rem;"></i> All Faculty</span>
         </td>
         <td style="padding: 14px 14px; text-align: center; vertical-align: middle;">
@@ -178,9 +172,6 @@
         <td style="padding: 14px 14px; min-width: 260px; max-width: 360px; vertical-align: middle;">
             <strong style="color: #0f172a; font-size: 0.92rem; display: block; line-height: 1.35; cursor: pointer;" onclick="openViewAnnouncementModal(2)">Guidelines on Extension Program Liquidation and Impact Reporting</strong>
             <p style="margin: 4px 0 0; font-size: 0.8rem; color: #64748b; line-height: 1.4;">All College Extension Coordinators and project heads must submit complete liquidation reports and communi...</p>
-        </td>
-        <td style="padding: 14px 14px; vertical-align: middle;">
-            <span style="display: inline-block; padding: 4px 11px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-size: 0.76rem; font-weight: 600;">Policy</span>
         </td>
         <td style="padding: 14px 14px; vertical-align: middle;">
             <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; background: #f0fdf4; border: 1px solid #dcfce7; color: #166534; font-size: 0.76rem; font-weight: 600;"><i class="ri-user-line" style="font-size: 0.75rem;"></i> Extension Coordinators</span>
@@ -207,9 +198,6 @@
             <p style="margin: 4px 0 0; font-size: 0.8rem; color: #64748b; line-height: 1.4;">The 8th Annual Research Colloquium will be held on December 10, 2026. Oral and poster presentations are w...</p>
         </td>
         <td style="padding: 14px 14px; vertical-align: middle;">
-            <span style="display: inline-block; padding: 4px 11px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-size: 0.76rem; font-weight: 600;">Event</span>
-        </td>
-        <td style="padding: 14px 14px; vertical-align: middle;">
             <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; background: #f0fdf4; border: 1px solid #dcfce7; color: #166534; font-size: 0.76rem; font-weight: 600;"><i class="ri-user-line" style="font-size: 0.75rem;"></i> All Faculty</span>
         </td>
         <td style="padding: 14px 14px; text-align: center; vertical-align: middle;">
@@ -232,9 +220,6 @@
         <td style="padding: 14px 14px; min-width: 260px; max-width: 360px; vertical-align: middle;">
             <strong style="color: #0f172a; font-size: 0.92rem; display: block; line-height: 1.35; cursor: pointer;" onclick="openViewAnnouncementModal(4)">Quarterly Submission Window for Community Extension Proposals</strong>
             <p style="margin: 4px 0 0; font-size: 0.8rem; color: #64748b; line-height: 1.4;">The fourth quarter submission window for community extension proposals will officially close on November ...</p>
-        </td>
-        <td style="padding: 14px 14px; vertical-align: middle;">
-            <span style="display: inline-block; padding: 4px 11px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-size: 0.76rem; font-weight: 600;">Extension Call</span>
         </td>
         <td style="padding: 14px 14px; vertical-align: middle;">
             <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; background: #f0fdf4; border: 1px solid #dcfce7; color: #166534; font-size: 0.76rem; font-weight: 600;"><i class="ri-user-line" style="font-size: 0.75rem;"></i> Faculty Extensionists</span>
@@ -288,22 +273,13 @@
                     <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Announcement Title</label>
                     <input type="text" id="annTitle" required placeholder="Subject or announcement heading" style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem;">
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
-                    <div>
-                        <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Category</label>
-                        <select id="annCategory" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff;">
-                            <option value="Research Call">Research Call</option>
-                            <option value="Extension Call">Extension Call</option>
-                            <option value="Policy">Policy</option>
-                            <option value="Event">Event</option>
-                            <option value="General">General</option>
-                        </select>
-                    </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
                     <div>
                         <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Target Audience</label>
                         <select id="annAudience" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff;">
                             <option value="All">All</option>
                             <option value="All Faculty">All Faculty</option>
+                            <option value="COUNCIL">COUNCIL</option>
                             <option value="Research Director">Research Director</option>
                             <option value="Extension Director">Extension Director</option>
                             <option value="Research Coordinators">RIUH/COORDINATOR Research</option>
@@ -314,17 +290,17 @@
                     </div>
                     <div>
                         <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Priority</label>
-                        <select id="annPriority" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff;">
-                            <option value="Normal">Normal</option>
-                            <option value="Medium">Medium</option>
-                            <option value="High">High</option>
-                            <option value="Urgent">Urgent</option>
+                        <select id="annPriority" onchange="updateExpiryFromPriority()" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff;">
+                            <option value="Normal">Normal (7 Days)</option>
+                            <option value="Medium">Medium (3 Days)</option>
+                            <option value="High">High (Within This Day)</option>
+                            <option value="Urgent">Urgent (Within 1 Hour)</option>
                         </select>
                     </div>
                 </div>
                 <div>
-                    <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Expiry Date</label>
-                    <input type="text" id="annExpiry" placeholder="e.g. Dec 15, 2026" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem;">
+                    <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Expiry Schedule (Auto-set by Priority)</label>
+                    <input type="text" id="annExpiry" readonly placeholder="Auto-calculated based on priority" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #f8fafc; color: #334155; cursor: default;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;">Announcement Message / Body</label>
@@ -344,7 +320,7 @@
         <article class="modal-card" style="max-width: 620px;">
             <button class="modal-close" type="button" data-close-modal onclick="closeModal('announcementViewModal')" aria-label="Close modal"><i class="ri-close-line"></i></button>
             <div style="margin-bottom: 12px;">
-                <span class="category-badge" id="viewAnnCategory" style="background: #dcfce7; color: #166534; font-weight: 700; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem;">Announcement</span>
+                <span class="category-badge" style="background: #dcfce7; color: #166534; font-weight: 700; padding: 3px 10px; border-radius: 6px; font-size: 0.78rem;">Official Announcement</span>
                 <h2 id="viewAnnTitle" style="margin: 8px 0 4px; font-size: 1.3rem; color: #0f172a; line-height: 1.35;"></h2>
                 <div style="font-size: 0.84rem; color: #64748b; margin-top: 4px;">
                     <span>Audience: <strong id="viewAnnAudience" style="color: #334155;"></strong></span> &bull; 
@@ -510,15 +486,42 @@
             renderAnnouncements();
         }
 
+        function computeExpiryFromPriority(priority, baseDate) {
+            const now = baseDate ? new Date(baseDate) : new Date();
+            const d = isNaN(now.getTime()) ? new Date() : now;
+            const fmtDate = (dt) => dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+            const fmtTime = (dt) => dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            if (priority === 'Urgent') {
+                const exp = new Date(d.getTime() + 60 * 60 * 1000);
+                return fmtDate(exp) + ' · ' + fmtTime(exp) + ' (1 hr)';
+            } else if (priority === 'High') {
+                return fmtDate(d) + ' · 11:59 PM (Today)';
+            } else if (priority === 'Medium') {
+                const exp = new Date(d.getTime() + 3 * 24 * 60 * 60 * 1000);
+                return fmtDate(exp) + ' (3 Days)';
+            } else {
+                const exp = new Date(d.getTime() + 7 * 24 * 60 * 60 * 1000);
+                return fmtDate(exp) + ' (7 Days)';
+            }
+        }
+
+        function updateExpiryFromPriority() {
+            const prEl = document.getElementById('annPriority');
+            const expEl = document.getElementById('annExpiry');
+            if (prEl && expEl) {
+                expEl.value = computeExpiryFromPriority(prEl.value);
+            }
+        }
+
         function getPriorityHtml(priority) {
             if (priority === 'High') {
-                return '<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;"><i class="ri-alert-fill" style="font-size: 0.8rem;"></i> High</span>';
+                return '<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;"><i class="ri-alert-fill" style="font-size: 0.8rem;"></i> High (Today)</span>';
             } else if (priority === 'Urgent') {
-                return '<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;"><i class="ri-error-warning-fill" style="font-size: 0.8rem;"></i> Urgent</span>';
+                return '<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;"><i class="ri-error-warning-fill" style="font-size: 0.8rem;"></i> Urgent (1 hr)</span>';
             } else if (priority === 'Medium') {
-                return '<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;"><i class="ri-information-fill" style="font-size: 0.8rem;"></i> Medium</span>';
+                return '<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;"><i class="ri-information-fill" style="font-size: 0.8rem;"></i> Medium (3d)</span>';
             } else {
-                return '<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;"><i class="ri-checkbox-circle-fill" style="font-size: 0.8rem;"></i> Normal</span>';
+                return '<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;"><i class="ri-checkbox-circle-fill" style="font-size: 0.8rem;"></i> Normal (7d)</span>';
             }
         }
 
@@ -536,7 +539,6 @@
             if (q) {
                 filtered = filtered.filter(a => 
                     (a.title || '').toLowerCase().includes(q) ||
-                    (a.category || '').toLowerCase().includes(q) ||
                     (a.audience || '').toLowerCase().includes(q) ||
                     (a.content || '').toLowerCase().includes(q) ||
                     (a.priority || '').toLowerCase().includes(q)
@@ -561,7 +563,7 @@
 
             if (!pageItems.length) {
                 const tr = document.createElement('tr');
-                tr.innerHTML = '<td colspan="8" style="text-align: center; padding: 36px 16px; color: #64748b;"><i class="ri-inbox-line" style="font-size: 2.2rem; display: block; margin-bottom: 8px; color: #94a3b8;"></i> No ' + (currentAnnTab === 'active' ? 'published' : 'archived') + ' announcements found.</td>';
+                tr.innerHTML = '<td colspan="7" style="text-align: center; padding: 36px 16px; color: #64748b;"><i class="ri-inbox-line" style="font-size: 2.2rem; display: block; margin-bottom: 8px; color: #94a3b8;"></i> No ' + (currentAnnTab === 'active' ? 'published' : 'archived') + ' announcements found.</td>';
                 tbody.appendChild(tr);
             } else {
                 pageItems.forEach(a => {
@@ -583,9 +585,6 @@
                         <td style="padding: 14px 14px; min-width: 260px; max-width: 360px; vertical-align: middle;">
                             <strong style="color: #0f172a; font-size: 0.92rem; display: block; line-height: 1.35; cursor: pointer; transition: color 0.15s ease;" onmouseover="this.style.color='#15803d'" onmouseout="this.style.color='#0f172a'" onclick="openViewAnnouncementModal('${safeIdAttr}')">${OVPRE.h(a.title)}</strong>
                             <p style="margin: 4px 0 0; font-size: 0.8rem; color: #64748b; line-height: 1.4;">${OVPRE.h(a.content.slice(0, 95))}...</p>
-                        </td>
-                        <td style="padding: 14px 14px; vertical-align: middle;">
-                            <span style="display: inline-block; padding: 4px 11px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-size: 0.76rem; font-weight: 600;">${OVPRE.h(a.category)}</span>
                         </td>
                         <td style="padding: 14px 14px; vertical-align: middle;">
                             <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; background: #f0fdf4; border: 1px solid #dcfce7; color: #166534; font-size: 0.76rem; font-weight: 600;"><i class="ri-user-line" style="font-size: 0.75rem;"></i> ${OVPRE.h(a.audience)}</span>
@@ -676,10 +675,9 @@
             document.getElementById('annModalTitle').innerHTML = '<i class="ri-megaphone-line" style="color: #15803d;"></i> <span>Publish Announcement</span>';
             document.getElementById('annSubmitBtn').textContent = 'Publish Now';
             document.getElementById('annTitle').value = '';
-            document.getElementById('annCategory').value = 'Research Call';
-            document.getElementById('annAudience').value = 'All Faculty';
-            document.getElementById('annPriority').value = 'High';
-            document.getElementById('annExpiry').value = '';
+            document.getElementById('annAudience').value = 'All';
+            document.getElementById('annPriority').value = 'Normal';
+            updateExpiryFromPriority();
             document.getElementById('annContent').value = '';
             openModal('announcementEditorModal');
         }
@@ -692,10 +690,9 @@
             document.getElementById('annModalTitle').innerHTML = '<i class="ri-edit-line" style="color: #15803d;"></i> <span>Edit Announcement</span>';
             document.getElementById('annSubmitBtn').textContent = 'Update Announcement';
             document.getElementById('annTitle').value = a.title;
-            document.getElementById('annCategory').value = a.category;
             document.getElementById('annAudience').value = a.audience;
-            document.getElementById('annPriority').value = a.priority;
-            document.getElementById('annExpiry').value = a.expiry || '';
+            document.getElementById('annPriority').value = a.priority || 'Normal';
+            document.getElementById('annExpiry').value = a.expiry || computeExpiryFromPriority(a.priority || 'Normal');
             document.getElementById('annContent').value = a.content;
             openModal('announcementEditorModal');
         }
@@ -704,12 +701,11 @@
             const all = getStoredAnnouncements();
             const a = all.find(item => String(item.id) === String(id));
             if (!a) return;
-            document.getElementById('viewAnnCategory').textContent = a.category;
             document.getElementById('viewAnnTitle').textContent = a.title;
             document.getElementById('viewAnnAudience').textContent = a.audience;
-            document.getElementById('viewAnnPriority').innerHTML = getPriorityHtml(a.priority);
+            document.getElementById('viewAnnPriority').innerHTML = getPriorityHtml(a.priority || 'Normal');
             document.getElementById('viewAnnDate').textContent = a.date;
-            document.getElementById('viewAnnExpiry').textContent = a.expiry ? ('Valid until ' + a.expiry) : 'No expiration date';
+            document.getElementById('viewAnnExpiry').textContent = a.expiry ? ('Valid until ' + a.expiry) : ('Valid until ' + computeExpiryFromPriority(a.priority || 'Normal'));
             document.getElementById('viewAnnContent').textContent = a.content;
             openModal('announcementViewModal');
         }
@@ -718,30 +714,28 @@
             e.preventDefault();
             const id = document.getElementById('editAnnId').value;
             const title = document.getElementById('annTitle').value.trim();
-            const category = document.getElementById('annCategory').value;
             const audience = document.getElementById('annAudience').value;
             const priority = document.getElementById('annPriority').value;
-            const expiry = document.getElementById('annExpiry').value.trim();
+            const expiry = document.getElementById('annExpiry').value.trim() || computeExpiryFromPriority(priority);
             const content = document.getElementById('annContent').value.trim();
 
             const all = getStoredAnnouncements();
             if (id) {
-                const item = all.find(a => a.id === Number(id));
+                const item = all.find(a => String(a.id) === String(id));
                 if (item) {
                     item.title = title;
-                    item.category = category;
                     item.audience = audience;
                     item.priority = priority;
                     item.expiry = expiry;
                     item.content = content;
                     saveAnnouncements(all);
                     if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                        OVPRE_SUPABASE.updateAnnouncement(item.id, { title, content, audience });
+                        OVPRE_SUPABASE.updateAnnouncement(item.id, { title, content, audience, priority, expiry_date: expiry });
                     }
                     showToast('Announcement updated successfully.', 'success');
                 }
             } else {
-                const newId = (all.reduce((max, a) => Math.max(max, a.id || 0), 0)) + 1;
+                const newId = (all.reduce((max, a) => Math.max(max, Number(a.id) || 0), 0)) + 1;
                 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                 const now = new Date();
                 const dateStr = months[now.getMonth()] + ' ' + String(now.getDate()).padStart(2, '0') + ', ' + now.getFullYear();
@@ -750,17 +744,22 @@
                     id: newId,
                     title,
                     content,
-                    category,
                     audience,
                     priority,
                     date: dateStr,
-                    expiry: expiry || 'Dec 31, 2026',
+                    expiry: expiry,
                     archived: false
                 };
                 all.unshift(newAnn);
                 saveAnnouncements(all);
                 if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                    OVPRE_SUPABASE.createAnnouncement(newAnn);
+                    OVPRE_SUPABASE.createAnnouncement(newAnn).then(created => {
+                        if (created && created.id) {
+                            newAnn.id = created.id;
+                            saveAnnouncements(all);
+                            renderAnnouncements();
+                        }
+                    });
                 }
                 showToast('Announcement published successfully.', 'success');
             }
@@ -785,11 +784,10 @@
         function exportAnnouncementsCSV() {
             const all = getStoredAnnouncements();
             const list = currentAnnTab === 'active' ? all.filter(a => !a.archived) : all.filter(a => a.archived);
-            const headers = ['ID', 'Title', 'Category', 'Audience', 'Priority', 'Published Date', 'Expiry Date', 'Content'];
+            const headers = ['ID', 'Title', 'Audience', 'Priority', 'Published Date', 'Expiry Date', 'Content'];
             const rows = list.map(a => [
                 a.id,
                 '"' + (a.title || '').replace(/"/g, '""') + '"',
-                '"' + (a.category || '').replace(/"/g, '""') + '"',
                 '"' + (a.audience || '').replace(/"/g, '""') + '"',
                 '"' + (a.priority || '').replace(/"/g, '""') + '"',
                 '"' + (a.date || '').replace(/"/g, '""') + '"',
@@ -857,9 +855,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203g"></script>
+    <script src="assets/js/supabase-client.js?v=20261203t"></script>
     <script src="assets/js/app.js?v=20261203g"></script>
-    <script src="assets/js/static-bridge.js?v=20261203g"></script>
+    <script src="assets/js/static-bridge.js?v=20261203t"></script>
     <script src="assets/js/role-system.js?v=20261203g"></script>
 </body>
 </html>

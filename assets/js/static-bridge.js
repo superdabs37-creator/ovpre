@@ -329,17 +329,20 @@
             if (isAnnouncements) {
                 const anns = await OVPRE_SUPABASE.fetchAnnouncements();
                 if (Array.isArray(anns) && anns.length) {
-                    const mapped = anns.map(a => ({
-                        id: a.id,
-                        title: a.title,
-                        category: a.category || 'Announcement',
-                        audience: a.audience || 'All',
-                        priority: a.priority || 'Normal',
-                        date: a.created_at ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) : 'Nov 01, 2026',
-                        expiry: a.expiry_date || 'Dec 31, 2026',
-                        content: a.content || '',
-                        status: a.status || 'Published'
-                    }));
+                    const mapped = anns.map(a => (
+                        OVPRE_SUPABASE.mapAnnouncementToLocal
+                            ? OVPRE_SUPABASE.mapAnnouncementToLocal(a)
+                            : {
+                                id: a.id,
+                                title: a.title,
+                                audience: a.audience || 'All',
+                                priority: a.priority || 'Normal',
+                                date: a.created_at ? new Date(a.created_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) : 'Nov 01, 2026',
+                                expiry: a.expiry_date || '',
+                                content: a.content || '',
+                                status: a.status || 'Published'
+                            }
+                    ));
                     OVPRE.store.set('ovpre_announcements', mapped);
                     if (typeof window.renderAnnouncements === 'function') window.renderAnnouncements();
                 }
