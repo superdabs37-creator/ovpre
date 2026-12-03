@@ -1335,8 +1335,9 @@ function openActivityEditor(eventData) {
     const allowManage = appCanManageActivities();
     const props = eventData.extendedProps || {};
     const approvalStatus = props.approvalStatus || 'Approved';
+    const canEditFields = allowApprove || allowManage || approvalStatus === 'Pending';
     document.getElementById('activityModalMode').textContent = props.type || 'Activity';
-    document.getElementById('activityModalTitle').textContent = allowManage ? 'Edit Activity' : 'Activity Details';
+    document.getElementById('activityModalTitle').textContent = canEditFields ? 'Edit Activity' : 'Activity Details';
     document.getElementById('activityAction').value = 'update';
     document.getElementById('activityId').value = eventData.id || '';
     document.getElementById('activityTitle').value = eventData.title || '';
@@ -1357,12 +1358,12 @@ function openActivityEditor(eventData) {
     document.getElementById('activityDescription').value = props.description || '';
     ['activityTitle', 'activityType', 'activityDateFrom', 'activityDateTo', 'activityStartTime', 'activityEndTime', 'activityVenue', 'activityDescription'].forEach((fid) => {
         const el = document.getElementById(fid);
-        if (el) el.disabled = !allowManage;
+        if (el) el.disabled = !canEditFields;
     });
     const cancelButton = document.getElementById('cancelActivityButton');
-    if (cancelButton) cancelButton.textContent = allowManage ? 'Cancel' : 'Close';
+    if (cancelButton) cancelButton.textContent = canEditFields ? 'Cancel' : 'Close';
     document.getElementById('createActivityButton').style.display = 'none';
-    document.getElementById('saveActivityButton').style.display = allowManage ? 'inline-flex' : 'none';
+    document.getElementById('saveActivityButton').style.display = canEditFields ? 'inline-flex' : 'none';
     const approveButton = document.getElementById('approveActivityButton');
     const rejectButton = document.getElementById('rejectActivityButton');
     const archiveButton = document.getElementById('archiveActivityButton');
@@ -1413,7 +1414,6 @@ function openActivityEditor(eventData) {
 
 function openActivityCreator(dateStr) {
     if (!activityModal || !activityForm) return;
-    if (!appCanManageActivities()) return;
     ['activityTitle', 'activityType', 'activityDateFrom', 'activityDateTo', 'activityStartTime', 'activityEndTime', 'activityVenue', 'activityDescription'].forEach((fid) => {
         const el = document.getElementById(fid);
         if (el) el.disabled = false;
@@ -1476,7 +1476,7 @@ if (activityCalendarEl && window.FullCalendar) {
         initialView: 'dayGridMonth',
         height: 'auto',
         editable: appCanManageActivities(),
-        selectable: appCanManageActivities(),
+        selectable: true,
         dayMaxEvents: true,
         nowIndicator: true,
         events: window.activityCalendarEvents || [],

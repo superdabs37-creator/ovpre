@@ -503,7 +503,7 @@
             const allowManage = canManageActivities();
             const allowApprove = canApproveActivities();
             document.querySelectorAll('[data-create-activity]').forEach(function(btn) {
-                btn.style.display = allowManage ? '' : 'none';
+                btn.style.display = '';
             });
             const archTab = document.getElementById('tabArchivedBtn');
             if (archTab) archTab.style.display = allowApprove ? '' : 'none';
@@ -512,14 +512,14 @@
             if (headerSpan) {
                 headerSpan.textContent = allowManage
                     ? 'View activities by month, week, day, or list. Click an event to edit it, or drag it to reschedule.'
-                    : 'View approved institutional research and extension schedules by month, week, day, or list.';
+                    : 'View institutional schedules and submit activity proposals for Admin/Director approval.';
             }
             document.querySelectorAll('#activitiesTable .table-checkbox-col').forEach(function(col) {
                 col.style.display = allowApprove ? '' : 'none';
             });
             if (window.activityCalendarInstance && typeof window.activityCalendarInstance.setOption === 'function') {
                 window.activityCalendarInstance.setOption('editable', allowManage);
-                window.activityCalendarInstance.setOption('selectable', allowManage);
+                window.activityCalendarInstance.setOption('selectable', true);
             }
         }
 
@@ -533,18 +533,11 @@
 
             const isArchived = allowApprove && currentTab === 'archived';
             const filtered = activities.filter(function(a) {
-                if (isArchived) return !!a.archived_at;
-                if (a.archived_at) return false;
-                if (!allowApprove && a.approval_status && a.approval_status !== 'Approved') return false;
-                return true;
+                return isArchived ? !!a.archived_at : !a.archived_at;
             });
             filtered.sort(function(a, b) { return b.date.localeCompare(a.date); });
 
-            const activeCount = activities.filter(function(a) {
-                if (a.archived_at) return false;
-                if (!allowApprove && a.approval_status && a.approval_status !== 'Approved') return false;
-                return true;
-            }).length;
+            const activeCount = activities.filter(function(a) { return !a.archived_at; }).length;
             const archivedCount = activities.filter(function(a) { return !!a.archived_at; }).length;
 
             const schedBadge = document.getElementById('scheduledCountBadge');
@@ -599,10 +592,14 @@
                     '</div>';
                 } else {
                     const isPending = (activity.approval_status === 'Pending');
-                    if (allowManage) {
+                    if (allowApprove) {
                         actionButtons = '<div class="archive-record-actions">' +
                             '<button class="ghost-btn action-btn" type="button" data-edit-activity="' + activity.id + '" title="Edit Activity"><i class="ri-edit-line"></i><span>Edit</span></button>' +
-                            (allowApprove && isPending ? '<button class="primary-btn action-btn" type="button" data-approve-activity="' + activity.id + '" title="Approve Activity"><i class="ri-check-line"></i><span>Approve</span></button>' : '') +
+                            (isPending ? '<button class="primary-btn action-btn" type="button" data-approve-activity="' + activity.id + '" title="Approve Activity"><i class="ri-check-line"></i><span>Approve</span></button>' : '') +
+                        '</div>';
+                    } else if (allowManage || isPending) {
+                        actionButtons = '<div class="archive-record-actions">' +
+                            '<button class="ghost-btn action-btn" type="button" data-edit-activity="' + activity.id + '" title="Edit Activity"><i class="ri-edit-line"></i><span>Edit</span></button>' +
                         '</div>';
                     } else {
                         actionButtons = '<div class="archive-record-actions">' +
@@ -670,13 +667,11 @@
 
         window.handleActivityFormSubmit = function(e) {
             e.preventDefault();
-            if (!canManageActivities()) {
-                showNotice('error', 'Read-only access: Only authorized staff and administrators can modify calendar activities.');
-                return;
-            }
             const action = document.getElementById('activityAction').value;
             const idVal = document.getElementById('activityId').value;
             const activities = loadActivities();
+            const allowApprove = canApproveActivities();
+            const allowManage = canManageActivities();
 
             const title = (document.getElementById('activityTitle').value || '').trim();
             const type = document.getElementById('activityType').value;
@@ -697,6 +692,12 @@
             }
 
             if (action === 'create') {
+                let creatorName = 'System User';
+                try {
+                    const u = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
+                    creatorName = (u && (u.fullname || u.role || u.username)) || 'System User';
+                } catch (err) {}
+                const initialStatus = allowApprove ? 'Approved' : 'Pending';
                 const newAct = {
                     id: Date.now(),
                     title: title,
@@ -707,8 +708,8 @@
                     end_time: endTime || null,
                     venue: venue,
                     description: description,
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
+                    approval_status: initialStatus,
+                    created_by: creatorName,
                     archived_at: null
                 };
                 activities.unshift(newAct);
@@ -724,10 +725,14 @@
                 }
                 renderAll();
                 closeActivityModal();
-                showNotice('success', 'Activity saved.');
+                showNotice('success', allowApprove ? 'Activity saved and added to the calendar.' : 'Activity submitted and pending Admin/Director approval.');
             } else {
                 const item = activities.find(function(a) { return String(a.id) === String(idVal); });
                 if (item) {
+                    if (!allowApprove && !allowManage && item.approval_status !== 'Pending') {
+                        showNotice('error', 'Approved calendar activities can only be modified by authorized administrators.');
+                        return;
+                    }
                     item.title = title;
                     item.activity_type = type;
                     item.date = dateFrom;
@@ -943,9 +948,9 @@
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203g"></script>
-    <script src="assets/js/app.js?v=20261203q"></script>
+    <script src="assets/js/supabase-client.js?v=20261203r"></script>
+    <script src="assets/js/app.js?v=20261203r"></script>
     <script src="assets/js/static-bridge.js?v=20261203g"></script>
-    <script src="assets/js/role-system.js?v=20261203q"></script>
+    <script src="assets/js/role-system.js?v=20261203r"></script>
 </body>
 </html>

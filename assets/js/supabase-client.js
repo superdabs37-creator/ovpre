@@ -703,7 +703,7 @@
                     venue: act.venue || '',
                     description: act.description || '',
                     approval_status: act.approval_status || 'Pending',
-                    created_by: /^\d+$/.test(String(user.id)) ? Number(user.id) : null,
+                    created_by: await this.resolveNumericUserId(user),
                     archived_at: act.archived ? new Date().toISOString() : null
                 };
                 const { data, error } = await client.from('activities').insert([payload]).select();
