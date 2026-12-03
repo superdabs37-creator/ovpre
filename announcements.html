@@ -84,7 +84,7 @@
                             <button type="button" class="portal-table-tab active" id="tabActiveBtn" onclick="switchAnnounceTab('active')" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; border: none; background: #15803d; color: #ffffff; cursor: pointer; box-shadow: 0 2px 6px rgba(21, 128, 61, 0.2); transition: all 0.2s ease;">
                                 <i class="ri-checkbox-circle-line"></i>
                                 <span>Published</span>
-                                <span class="tab-count" id="activeBadge" style="background: rgba(255,255,255,0.25); color: #ffffff; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem;">4</span>
+                                <span class="tab-count" id="activeBadge" style="background: rgba(255,255,255,0.25); color: #ffffff; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem;">9</span>
                             </button>
                             <button type="button" class="portal-table-tab" id="tabArchivedBtn" onclick="switchAnnounceTab('archived')" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569; cursor: pointer; transition: all 0.2s ease;">
                                 <i class="ri-archive-line"></i>
@@ -380,7 +380,108 @@
         window.OVPRE.h = escapeHtml;
         window.OVPRE.toast = showToast;
 
-        const initialAnnouncements = [];
+        const initialAnnouncements = [
+            {
+                id: 1,
+                title: 'Urgent System Maintenance & Submission Cut-Off Notice',
+                content: 'All I-Record users are advised of a scheduled portal synchronization window today. Please save and finalize any pending research or extension uploads within the hour to avoid interruption.',
+                audience: 'All',
+                priority: 'Urgent',
+                date: 'Dec 03, 2026',
+                expiry: '',
+                archived: false
+            },
+            {
+                id: 2,
+                title: 'Call for FY 2026 Institutional Research & Extension Seed Grants',
+                content: 'The Office of the Vice President for Research and Extension invites all full-time faculty members to submit initial research and community extension concept papers before 11:59 PM today.',
+                audience: 'All Faculty',
+                priority: 'High',
+                date: 'Dec 03, 2026',
+                expiry: '',
+                archived: false
+            },
+            {
+                id: 3,
+                title: 'COUNCIL Research Deliberation & Endorsement Docket Review',
+                content: 'COUNCIL Research reviewers are requested to complete technical endorsement evaluations for endorsed college proposals in the queue within the day ahead of the Director review.',
+                audience: 'COUNCIL',
+                priority: 'High',
+                date: 'Dec 03, 2026',
+                expiry: '',
+                archived: false
+            },
+            {
+                id: 4,
+                title: 'Director Endorsement Queue: Q4 Institutional Research Proposals',
+                content: 'The Research Director is kindly requested to review and act on COUNCIL-endorsed research proposals awaiting Director-level approval within the next 3 days.',
+                audience: 'Research Director',
+                priority: 'Medium',
+                date: 'Dec 02, 2026',
+                expiry: '',
+                archived: false
+            },
+            {
+                id: 5,
+                title: 'Extension Director Review: Barangay Partnership & MOA Approvals',
+                content: 'Newly endorsed community extension proposals and barangay MOA drafts are now queued for Extension Director evaluation and clearance within 3 days.',
+                audience: 'Extension Director',
+                priority: 'Medium',
+                date: 'Dec 02, 2026',
+                expiry: '',
+                archived: false
+            },
+            {
+                id: 6,
+                title: 'RIUH/COORDINATOR Research: Immediate Screening of New Submissions',
+                content: 'College RIUH/COORDINATOR Research focal persons are requested to screen newly submitted faculty proposals for completeness and ethics compliance within the hour.',
+                audience: 'Research Coordinators',
+                priority: 'Urgent',
+                date: 'Dec 03, 2026',
+                expiry: '',
+                archived: false
+            },
+            {
+                id: 7,
+                title: 'Quarterly Extension Accomplishment & Beneficiary Verification Guidelines',
+                content: 'All Extension Coordinators are reminded to consolidate college community outreach attendance logs and impact metrics for the quarterly OVPRE monitoring report within 7 days.',
+                audience: 'Extension Coordinators',
+                priority: 'Normal',
+                date: 'Dec 01, 2026',
+                expiry: '',
+                archived: false
+            },
+            {
+                id: 8,
+                title: 'Updated OVPRE Research Proposal Formatting & Publication Guidelines',
+                content: 'Faculty Researchers preparing new manuscripts or institutional research proposals should adopt the revised OVPRE Form 1A template and ethics checklist available in the repository.',
+                audience: 'Faculty Researchers',
+                priority: 'Normal',
+                date: 'Nov 30, 2026',
+                expiry: '',
+                archived: false
+            },
+            {
+                id: 9,
+                title: 'Community Extension Field Documentation & Terminal Report Reminder',
+                content: 'Faculty Extensionists leading active barangay projects are advised to upload signed activity photos, terminal accomplishment reports, and partner feedback forms within 3 days.',
+                audience: 'Faculty Extensionists',
+                priority: 'Medium',
+                date: 'Dec 01, 2026',
+                expiry: '',
+                archived: false
+            },
+            {
+                id: 10,
+                title: 'FY 2025 Annual Research & Extension Year-End Inventory (Archived)',
+                content: 'Archived circular from the previous fiscal year covering year-end clearance and terminal report submission schedules across all academic colleges.',
+                audience: 'All',
+                priority: 'Normal',
+                date: 'Oct 19, 2026',
+                expiry: '',
+                archived: true
+            }
+        ];
 
         let currentAnnTab = 'active';
         let annPage = 1;
@@ -506,6 +607,15 @@
             }
         }
 
+        function formatAudienceLabel(audience) {
+            const raw = String(audience || 'All').trim();
+            const low = raw.toLowerCase();
+            if (low === 'research coordinators' || low === 'research coordinator') {
+                return 'RIUH/COORDINATOR Research';
+            }
+            return raw || 'All';
+        }
+
         function getPriorityHtml(priority) {
             if (priority === 'High') {
                 return '<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;"><i class="ri-alert-fill" style="font-size: 0.8rem;"></i> High (Today)</span>';
@@ -619,7 +729,7 @@
                             <p style="margin: 4px 0 0; font-size: 0.8rem; color: #64748b; line-height: 1.4;">${OVPRE.h(a.content.slice(0, 95))}...</p>
                         </td>
                         <td style="padding: 14px 14px; vertical-align: middle;">
-                            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; background: #f0fdf4; border: 1px solid #dcfce7; color: #166534; font-size: 0.76rem; font-weight: 600;"><i class="ri-user-line" style="font-size: 0.75rem;"></i> ${OVPRE.h(a.audience)}</span>
+                            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border-radius: 999px; background: #f0fdf4; border: 1px solid #dcfce7; color: #166534; font-size: 0.76rem; font-weight: 600;"><i class="ri-user-line" style="font-size: 0.75rem;"></i> ${OVPRE.h(formatAudienceLabel(a.audience))}</span>
                         </td>
                         <td style="padding: 14px 14px; text-align: center; vertical-align: middle;">${getPriorityHtml(a.priority)}</td>
                         <td style="padding: 14px 14px; color: #475569; font-size: 0.88rem; white-space: nowrap; text-align: center; vertical-align: middle;">${OVPRE.h(a.date)}</td>
@@ -733,7 +843,7 @@
             const a = all.find(item => String(item.id) === String(id));
             if (!a) return;
             document.getElementById('viewAnnTitle').textContent = a.title;
-            document.getElementById('viewAnnAudience').textContent = a.audience;
+            document.getElementById('viewAnnAudience').textContent = formatAudienceLabel(a.audience);
             document.getElementById('viewAnnPriority').innerHTML = getPriorityHtml(a.priority || 'Normal');
             document.getElementById('viewAnnDate').textContent = a.date;
             document.getElementById('viewAnnExpiry').textContent = a.expiry ? ('Valid until ' + a.expiry) : ('Valid until ' + computeExpiryFromPriority(a.priority || 'Normal'));
