@@ -212,7 +212,7 @@
                         <input type="hidden" name="researchers" id="createResearchers" required>
                     </div>
 
-                    <label class="field"><span>College / Department</span>
+                    <label class="field" style="grid-column: 1 / -1;"><span>College / Department</span>
                         <select name="college" id="createCollege" required>
                             <option value="College of Computer Studies and Technology">College of Computer Studies and Technology</option>
                             <option value="College of Nursing and Allied Health Sciences">College of Nursing and Allied Health Sciences</option>
@@ -226,7 +226,7 @@
                             <option value="Office of the Vice President for Research and Extension">Office of the Vice President for Research and Extension</option>
                         </select>
                     </label>
-                    <label class="field"><span>Target Funding Source</span><input name="funding_source" id="createFunding" value="Institutional Research Grant"></label>
+
                 </div>
                 <label class="field"><span>Abstract</span><textarea rows="5" name="abstract" id="createAbstract" required placeholder="State research problem, objectives, methodology, and expected institutional outcomes..."></textarea></label>
                 <label class="field"><span>Research Document (PDF, DOC, DOCX up to 15 MB)</span><input type="file" id="createFile" accept=".pdf,.doc,.docx,.zip"></label>
@@ -254,7 +254,7 @@
                 <div class="form-grid">
                     <label class="field"><span>Title</span><input name="title" id="resubmitTitle" maxlength="220" required></label>
                     <label class="field"><span>Researchers</span><input name="researchers" id="resubmitResearchers" required></label>
-                    <label class="field"><span>College / Department</span>
+                    <label class="field" style="grid-column: 1 / -1;"><span>College / Department</span>
                         <select name="college" id="resubmitCollege" required>
                             <option value="College of Computer Studies and Technology">College of Computer Studies and Technology</option>
                             <option value="College of Nursing and Allied Health Sciences">College of Nursing and Allied Health Sciences</option>
@@ -991,7 +991,8 @@
                 return;
             }
             const college = document.getElementById('createCollege').value;
-            const funding = document.getElementById('createFunding').value.trim();
+            const createFundingInput = document.getElementById('createFunding');
+            const funding = createFundingInput ? createFundingInput.value.trim() : '';
             const budgetInput = document.getElementById('createBudget');
             const budget = budgetInput ? (parseFloat(budgetInput.value) || 0) : 0;
             const abstract = document.getElementById('createAbstract').value.trim();
