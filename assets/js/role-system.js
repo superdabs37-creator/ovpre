@@ -241,45 +241,7 @@
     }
     window.OVPRE_normalizeDeptCode = normalizeDeptCode;
 
-    window.switchRole = function (targetRole) {
-        const normalized = normalizeRole(targetRole);
-        const currentUser = getCurrentUser();
-        currentUser.id = 'demo_' + normalized.toLowerCase().replace(/\s+/g, '_');
-        currentUser.username = normalized.toLowerCase().replace(/\s+/g, '_');
-        currentUser.email = normalized.toLowerCase().replace(/\s+/g, '.') + '@plsp.edu.ph';
-        currentUser.role = normalized;
-        currentUser.fullname = ROLE_DEMO_NAMES[normalized] || (normalized + ' User');
-        currentUser.department = ROLE_DEMO_DEPARTMENTS[normalized] !== undefined
-            ? ROLE_DEMO_DEPARTMENTS[normalized]
-            : '';
-        currentUser.college = normalizeDeptCode(currentUser.department);
-        currentUser.is_demo = true;
-        currentUser.is_registered = false;
-        delete currentUser.photo;
-
-        sessionStorage.setItem('irecord_user', JSON.stringify(currentUser));
-
-        function normalizePageNameLocal(raw) {
-            const clean = String(raw || '').split('?')[0].split('#')[0].split('/').pop() || 'dashboard.html';
-            const lower = clean.toLowerCase();
-            return lower.endsWith('.html') ? lower : (lower + '.html');
-        }
-
-        // Re-route appropriately if page is restricted
-        const currentPage = normalizePageNameLocal(window.location.pathname);
-        const roleConf = ROLE_PORTALS[normalized];
-
-        if (currentPage === 'admin-settings.html' && !roleConf.canAccessSettings) {
-            window.location.href = 'dashboard.html';
-            return;
-        }
-        if (currentPage === 'admin-documents.html' && !roleConf.canAccessRecords) {
-            window.location.href = 'dashboard.html';
-            return;
-        }
-
-        window.location.reload();
-    };
+    // Demo role switcher intentionally disabled in production to prevent privilege escalation.
 
     function computeUserInitials(name, fallback) {
         const clean = String(name || '').trim().replace(/^(prof\.|dr\.|engr\.)\s+/i, '');
@@ -389,6 +351,14 @@
                 }
             });
         }
+
+        // Hide System Settings link inside topbar profile dropdown for roles without settings access
+        document.querySelectorAll('.profile-dropdown-menu a, .profile-menu a').forEach(link => {
+            const href = (link.getAttribute('href') || '').toLowerCase();
+            if (href.includes('admin-settings')) {
+                link.style.display = config.canAccessSettings ? '' : 'none';
+            }
+        });
 
         // 4. Update Sidebar Footer Title
         const sidebarFooter = document.querySelector('.sidebar-footer');
@@ -771,9 +741,6 @@
                             <a href="dashboard.html" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 10px; background: #15803d; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
                                 <i class="ri-arrow-left-line"></i> Return to Dashboard
                             </a>
-                            <button type="button" onclick="window.switchRole('Super Admin')" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 10px; background: #facc15; color: #0f172a; border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer;">
-                                <i class="ri-shield-star-line"></i> Switch to Super Admin View
-                            </button>
                         </div>
                     </div>
                 `;
