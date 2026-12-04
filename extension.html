@@ -187,12 +187,13 @@
                             <option value="College of Nursing and Allied Health Sciences">College of Nursing and Allied Health Sciences</option>
                             <option value="College of Business Administration">College of Business Administration</option>
                             <option value="College of Engineering">College of Engineering</option>
-                            <option value="College of Computer Studies">College of Computer Studies</option>
+                            <option value="College of Computer Studies and Technology">College of Computer Studies and Technology</option>
                             <option value="College of Arts and Sciences">College of Arts and Sciences</option>
                             <option value="College of Teacher Education">College of Teacher Education</option>
                             <option value="College of Tourism and Hospitality Management">College of Tourism and Hospitality Management</option>
+                            <option value="College of Accountancy">College of Accountancy</option>
+                            <option value="College of Human Kinetics">College of Human Kinetics</option>
                             <option value="College of Public Administration and Governance">College of Public Administration and Governance</option>
-                            <option value="College of Physical Education">College of Physical Education</option>
                             <option value="Office of the Vice President for Research and Extension">Office of the Vice President for Research and Extension</option>
                         </select>
                     </label>
@@ -236,10 +237,13 @@
                             <option value="College of Nursing and Allied Health Sciences">College of Nursing and Allied Health Sciences</option>
                             <option value="College of Business Administration">College of Business Administration</option>
                             <option value="College of Engineering">College of Engineering</option>
+                            <option value="College of Computer Studies and Technology">College of Computer Studies and Technology</option>
                             <option value="College of Computer Studies">College of Computer Studies</option>
                             <option value="College of Arts and Sciences">College of Arts and Sciences</option>
                             <option value="College of Teacher Education">College of Teacher Education</option>
                             <option value="College of Tourism and Hospitality Management">College of Tourism and Hospitality Management</option>
+                            <option value="College of Accountancy">College of Accountancy</option>
+                            <option value="College of Human Kinetics">College of Human Kinetics</option>
                             <option value="College of Public Administration and Governance">College of Public Administration and Governance</option>
                             <option value="College of Physical Education">College of Physical Education</option>
                             <option value="Office of the Vice President for Research and Extension">Office of the Vice President for Research and Extension</option>
@@ -453,8 +457,8 @@
         }
 
         const ALL_COLLEGES_MAP_EXT = [
-            { value: 'College of Computer Studies', code: 'CCST' },
             { value: 'College of Computer Studies and Technology', code: 'CCST' },
+            { value: 'College of Computer Studies', code: 'CCST' },
             { value: 'College of Nursing and Allied Health Sciences', code: 'CONAHS' },
             { value: 'College of Business Administration', code: 'CBA' },
             { value: 'College of Engineering', code: 'COE' },
@@ -547,6 +551,22 @@
             const createdBy = (p.created_by || '').toLowerCase();
             if (myName && (coord.includes(myName) || createdBy.includes(myName))) return true;
             if ((myName === 'prof. maria bautista' || myName.includes('santos')) && [2, 6].includes(Number(p.id))) return true;
+            return false;
+        }
+
+        function canModifyExtensionArchive(p) {
+            if (!p) return false;
+            const userRole = getCurrentUserRole();
+            if (userRole === 'Super Admin' || userRole === 'OVPRE Admin' || userRole === 'Extension Director') {
+                return true;
+            }
+            if (userRole === 'Extension Coordinator') {
+                return isSameDepartment(p, getCurrentUserObj()) || isMyExtension(p);
+            }
+            if (userRole === 'Faculty Extensionist' || userRole === 'Extensionist') {
+                const st = String(p.status || 'Pending Coordinator Review');
+                return isMyExtension(p) && ['Draft', 'Pending Coordinator Review', 'Needs Revision'].includes(st);
+            }
             return false;
         }
 
@@ -699,9 +719,10 @@
                             </div>
                         `;
                     } else {
+                        const allowRestore = canModifyExtensionArchive(p);
                         actionsHtml = `
                             <div style="display: flex; gap: 6px; align-items: center; justify-content: center;">
-                                <button class="ghost-btn action-btn" type="button" onclick="restoreProject(${p.id})"><i class="ri-arrow-go-back-line"></i><span>Restore</span></button>
+                                ${allowRestore ? `<button class="ghost-btn action-btn" type="button" onclick="restoreProject(${p.id})"><i class="ri-arrow-go-back-line"></i><span>Restore</span></button>` : ''}
                                 <button type="button" onclick="openDetailsModal(${p.id})" style="height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);" onmouseover="this.style.borderColor='#15803d'; this.style.color='#15803d'; this.style.background='#f0fdf4';" onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='#334155'; this.style.background='#ffffff';"><i class="ri-eye-line" style="font-size: 0.88rem;"></i><span>Details</span></button>
                             </div>
                         `;
@@ -763,7 +784,7 @@
             }
         }
 
-        window.handleBulkExtensionSubmit = function(e) {
+        window.handleBulkExtensionSubmit = async function(e) {
             e.preventDefault();
             const checkedBoxes = Array.from(document.querySelectorAll('#extensionProjectsTable [data-row-select]:checked'));
             const ids = checkedBoxes.map(c => Number(c.value));
@@ -776,27 +797,40 @@
             const all = getProjects();
 
             if (action === 'delete') {
+                const userRole = getCurrentUserRole();
+                if (userRole !== 'Super Admin' && userRole !== 'OVPRE Admin') {
+                    OVPRE.toast('Only OVPRE Executive Admins can permanently delete extension projects.', 'error');
+                    return;
+                }
                 const remaining = all.filter(p => !ids.includes(Number(p.id)));
                 saveProjects(remaining);
-                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                    ids.forEach(id => {
-                        try { if (OVPRE_SUPABASE.deleteExtensionProject) OVPRE_SUPABASE.deleteExtensionProject(id); } catch (err) {}
-                    });
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && OVPRE_SUPABASE.deleteExtensionProject) {
+                    await Promise.all(ids.map(id => OVPRE_SUPABASE.deleteExtensionProject(id).catch(() => null)));
                 }
                 OVPRE.toast(`${ids.length} project(s) permanently deleted.`, 'success');
                 renderTable();
                 return;
             }
 
-            ids.forEach(id => {
+            const targetArchived = (action === 'archive');
+            let updatedCount = 0;
+            let firstError = '';
+            for (const id of ids) {
                 const item = all.find(p => p.id === id);
-                if (item) item.archived = (action === 'archive');
-                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                    OVPRE_SUPABASE.archiveExtensionProject(id, action === 'archive');
+                const res = await persistExtensionArchiveFlag(item, targetArchived);
+                if (res.ok) {
+                    updatedCount++;
+                } else if (!firstError && res.message) {
+                    firstError = res.message;
                 }
-            });
+            }
             saveProjects(all);
-            OVPRE.toast(action === 'archive' ? `${ids.length} project(s) archived successfully.` : `${ids.length} project(s) restored to active projects.`, 'success');
+            if (updatedCount > 0) {
+                const msg = action === 'archive' ? `${updatedCount} project(s) archived successfully.` : `${updatedCount} project(s) restored to active projects.`;
+                OVPRE.toast(firstError ? `${msg} Some selected items were skipped.` : msg, firstError ? 'warning' : 'success');
+            } else if (firstError) {
+                OVPRE.toast(firstError, 'error');
+            }
             renderTable();
         };
 
@@ -918,7 +952,18 @@
             document.getElementById('resubmitExtCoordinator').value = p.coordinator || '';
             document.getElementById('resubmitExtPartner').value = p.partner || '';
             document.getElementById('resubmitExtLocation').value = p.location || '';
-            document.getElementById('resubmitExtCollege').value = p.college || 'College of Computer Studies';
+            const resCollegeEl = document.getElementById('resubmitExtCollege');
+            if (resCollegeEl) {
+                const targetVal = p.college || 'College of Computer Studies and Technology';
+                const hasExact = Array.from(resCollegeEl.options || []).some(opt => opt.value === targetVal);
+                if (!hasExact && targetVal && typeof document.createElement === 'function') {
+                    const opt = document.createElement('option');
+                    opt.value = targetVal;
+                    opt.textContent = targetVal;
+                    resCollegeEl.appendChild(opt);
+                }
+                resCollegeEl.value = targetVal;
+            }
             document.getElementById('resubmitExtBudget').value = p.budget || '';
             document.getElementById('resubmitExtStartDate').value = p.start_date || '';
             document.getElementById('resubmitExtEndDate').value = p.end_date || '';
@@ -935,8 +980,8 @@
         async function handleResubmitExtensionProject(event) {
             event.preventDefault();
             const userRole = getCurrentUserRole();
-            if (userRole !== 'Faculty Extensionist' && userRole !== 'Extensionist') {
-                OVPRE.toast('Access Denied: Only faculty proponents can resubmit proposals.', 'error');
+            if (userRole !== 'Faculty Extensionist' && userRole !== 'Extensionist' && userRole !== 'Extension Coordinator') {
+                OVPRE.toast('Access Denied: Only proponents can resubmit proposals.', 'error');
                 return;
             }
 
@@ -984,6 +1029,7 @@
                 }
             }
 
+            const prevSnapshot = Object.assign({}, p);
             p.title = title;
             p.coordinator = coordinator;
             p.partner = partner;
@@ -1005,11 +1051,9 @@
             p.stage = nextStage;
             p.resubmitted_at = new Date().toISOString().slice(0, 10);
 
-            saveProjects(all);
-
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
-                    await OVPRE_SUPABASE.updateExtensionProject(p.id, {
+                    const extUpdates = {
                         project_title: title,
                         coordinator,
                         community_partner: partner,
@@ -1019,11 +1063,26 @@
                         status: nextStatus,
                         workflow_stage: nextStage,
                         status_remarks: 'Revised and resubmitted by proponent'
-                    });
+                    };
+                    if (p.start_date) extUpdates.start_date = p.start_date;
+                    if (p.end_date) extUpdates.end_date = p.end_date;
+                    const updated = await OVPRE_SUPABASE.updateExtensionProject(p.id, extUpdates);
+                    if (!updated) {
+                        Object.assign(p, prevSnapshot);
+                        saveProjects(all);
+                        OVPRE.toast('Unable to save revised extension project to the server. Please try again.', 'error');
+                        return;
+                    }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] update error:', e);
+                    Object.assign(p, prevSnapshot);
+                    saveProjects(all);
+                    OVPRE.toast('Unable to save revised extension project to the server. Please try again.', 'error');
+                    return;
                 }
             }
+
+            saveProjects(all);
 
             OVPRE.closeModal('resubmitExtensionModal');
             OVPRE.toast('Revised extension project resubmitted to ' + (isCoordResubmit ? 'Extension Director' : 'College Coordinator') + ' successfully!', 'success');
@@ -1243,10 +1302,17 @@
             }
 
             const archBtn = document.getElementById('detailArchiveBtn');
-            if (p.archived) {
-                archBtn.innerHTML = '<i class="ri-arrow-go-back-line" style="font-size: 0.92rem;"></i> <span>Restore</span>';
-            } else {
-                archBtn.innerHTML = '<i class="ri-archive-line" style="font-size: 0.92rem;"></i> <span>Archive</span>';
+            if (archBtn) {
+                if (canModifyExtensionArchive(p)) {
+                    archBtn.style.display = 'inline-flex';
+                    if (p.archived) {
+                        archBtn.innerHTML = '<i class="ri-arrow-go-back-line" style="font-size: 0.92rem;"></i> <span>Restore</span>';
+                    } else {
+                        archBtn.innerHTML = '<i class="ri-archive-line" style="font-size: 0.92rem;"></i> <span>Archive</span>';
+                    }
+                } else {
+                    archBtn.style.display = 'none';
+                }
             }
 
             const wfActions = document.getElementById('detailWorkflowActions');
@@ -1349,23 +1415,63 @@
             OVPRE.openModal('detailsModal');
         }
 
-        function toggleArchiveFromDetails() {
+        async function persistExtensionArchiveFlag(p, targetArchived) {
+            if (!p) return { ok: false, reason: 'not_found', message: 'Project not found.' };
+            if (!canModifyExtensionArchive(p)) {
+                return {
+                    ok: false,
+                    reason: 'forbidden',
+                    message: 'Only projects in Draft, Pending Coordinator Review, or Needs Revision can be archived or restored by a proponent.'
+                };
+            }
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && typeof OVPRE_SUPABASE.archiveExtensionProject === 'function') {
+                try {
+                    const updated = await OVPRE_SUPABASE.archiveExtensionProject(p.id, targetArchived);
+                    if (!updated) {
+                        return {
+                            ok: false,
+                            reason: 'server_rejected',
+                            message: 'Unable to update archive status on the server. Please check permissions or try again.'
+                        };
+                    }
+                } catch (err) {
+                    console.warn('[OVPRE Supabase] archiveExtensionProject failed:', err);
+                    return {
+                        ok: false,
+                        reason: 'server_rejected',
+                        message: 'Unable to update archive status on the server. Please check permissions or try again.'
+                    };
+                }
+            }
+            p.archived = Boolean(targetArchived);
+            return { ok: true };
+        }
+
+        async function toggleArchiveFromDetails() {
             if (!activeDetailId) return;
             const all = getProjects();
             const p = all.find(item => item.id === activeDetailId);
             if (!p) return;
-            p.archived = !p.archived;
+            const res = await persistExtensionArchiveFlag(p, !p.archived);
+            if (!res.ok) {
+                OVPRE.toast(res.message, 'error');
+                return;
+            }
             saveProjects(all);
             OVPRE.closeModal('detailsModal');
             OVPRE.toast(p.archived ? 'Project archived successfully.' : 'Project restored to active projects.', 'success');
             renderTable();
         }
 
-        function restoreProject(id) {
+        async function restoreProject(id) {
             const all = getProjects();
             const p = all.find(item => item.id === Number(id));
             if (!p) return;
-            p.archived = false;
+            const res = await persistExtensionArchiveFlag(p, false);
+            if (!res.ok) {
+                OVPRE.toast(res.message, 'error');
+                return;
+            }
             saveProjects(all);
             OVPRE.toast('Project restored to active projects.', 'success');
             renderTable();

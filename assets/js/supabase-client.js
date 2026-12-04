@@ -627,6 +627,8 @@
                     submitted_by: await this.resolveNumericUserId(user),
                     archived_at: project.archived ? new Date().toISOString() : null
                 };
+                if (project.start_date) payload.start_date = project.start_date;
+                if (project.end_date) payload.end_date = project.end_date;
                 const { data, error } = await client
                     .from('extension_projects')
                     .insert([payload])

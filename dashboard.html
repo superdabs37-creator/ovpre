@@ -3303,8 +3303,14 @@
                             if (mappedExt) {
                                 c.ext_proposals = mappedExt.filter(e => !e.archived && normalizeDashboardDept(e.college) === code).length;
                             }
-                            if (mappedDocs) {
-                                c.ext_accomplishments = mappedDocs.filter(d => !d.archived && normalizeDashboardDept(d.college || d.department) === code && String(d.status).toLowerCase().includes('approved')).length;
+                            const approvedDocs = mappedDocs
+                                ? mappedDocs.filter(d => !d.archived && normalizeDashboardDept(d.college || d.department) === code && String(d.status).toLowerCase().includes('approved')).length
+                                : 0;
+                            const completedExt = (!isResearchOnlyRole && mappedExt)
+                                ? mappedExt.filter(e => !e.archived && normalizeDashboardDept(e.department_code || e.college) === code && (String(e.status).toLowerCase().includes('approved') || String(e.progress_status).toLowerCase() === 'completed')).length
+                                : 0;
+                            if (mappedDocs || mappedExt) {
+                                c.ext_accomplishments = approvedDocs + completedExt;
                             }
                         });
                         const diffSel = document.getElementById('diffChartSelector');
