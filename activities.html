@@ -306,6 +306,24 @@
         function canManageActivities() {
             return ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director', 'Research Coordinator', 'Extension Coordinator'].includes(getActivityUserRole());
         }
+        function isOwnActivityItem(item) {
+            if (!item) return false;
+            try {
+                const raw = sessionStorage.getItem('irecord_user');
+                const u = raw ? JSON.parse(raw) : null;
+                if (!u) return false;
+                const uid = u.id ? String(u.id) : '';
+                if (uid && item.created_by_id && String(item.created_by_id) === uid) return true;
+                const myNames = [u.fullname, u.username, u.role].filter(Boolean).map(v => String(v).trim().toLowerCase());
+                const creator = String(item.created_by || '').trim().toLowerCase();
+                return Boolean(creator && myNames.includes(creator));
+            } catch (e) {
+                return false;
+            }
+        }
+        function canEditActivityItem(item) {
+            return canApproveActivities() || Boolean(item && item.approval_status === 'Pending' && isOwnActivityItem(item));
+        }
 
         function getInitialActivities() { return []; }
 
@@ -403,7 +421,9 @@
                     date: activity.date,
                     dateTo: activity.date_to || activity.date,
                     startTime: rawStartTime,
-                    endTime: rawEndTime
+                    endTime: rawEndTime,
+                    createdBy: activity.created_by || '',
+                    createdById: activity.created_by_id || ''
                 }
             };
         }
@@ -520,7 +540,7 @@
                 col.style.display = allowApprove ? '' : 'none';
             });
             if (window.activityCalendarInstance && typeof window.activityCalendarInstance.setOption === 'function') {
-                window.activityCalendarInstance.setOption('editable', allowManage);
+                window.activityCalendarInstance.setOption('editable', allowApprove);
                 window.activityCalendarInstance.setOption('selectable', true);
             }
         }
@@ -599,7 +619,7 @@
                             '<button class="ghost-btn action-btn" type="button" data-edit-activity="' + activity.id + '" title="Edit Activity"><i class="ri-edit-line"></i><span>Edit</span></button>' +
 
                         '</div>';
-                    } else if (allowManage || isPending) {
+                    } else if (canEditActivityItem(activity)) {
                         actionButtons = '<div class="archive-record-actions">' +
                             '<button class="ghost-btn action-btn" type="button" data-edit-activity="' + activity.id + '" title="Edit Activity"><i class="ri-edit-line"></i><span>Edit</span></button>' +
                         '</div>';
@@ -731,7 +751,7 @@
             } else {
                 const item = activities.find(function(a) { return String(a.id) === String(idVal); });
                 if (item) {
-                    if (!allowApprove && !allowManage && item.approval_status !== 'Pending') {
+                    if (!canEditActivityItem(item)) {
                         showNotice('error', 'Approved calendar activities can only be modified by authorized administrators.');
                         return;
                     }
@@ -866,6 +886,7 @@
         }
 
         window.OVPRE_activityMove = function(id, newDate) {
+            if (!canApproveActivities()) return { ok: false, message: 'Only Admins or Directors can reschedule calendar activities.' };
             const activities = loadActivities();
             const item = activities.find(function(a) { return String(a.id) === String(id); });
             if (!item) return { ok: false, message: 'Activity not found' };

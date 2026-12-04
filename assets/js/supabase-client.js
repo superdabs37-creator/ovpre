@@ -1044,14 +1044,13 @@
                 if (Array.isArray(resProjects)) {
                     resProjects.forEach(function (p) {
                         if (!p || p.archived_at) return;
-                        const include = isResearchReviewer
-                            ? isAwaitingReview(p.status)
-                            : (!isReviewer && uid && String(p.submitted_by) === String(uid) && isFacultyOutcome(p.status));
-                        if (!include) return;
+                        const isPendingQueue = isResearchReviewer && isAwaitingReview(p.status);
+                        const isOwnOutcome = Boolean(uid && String(p.submitted_by) === String(uid) && isFacultyOutcome(p.status));
+                        if (!isPendingQueue && !isOwnOutcome) return;
                         const key = 'res-' + p.id + '-' + String(p.status || '').replace(/\s+/g, '_');
                         items.push({
                             id: key,
-                            message: (isResearchReviewer ? 'Research proposal submitted: "' : 'Research proposal update: "') + (p.title || 'Untitled Research') + '" (' + (p.status || 'Pending') + ')',
+                            message: (isOwnOutcome && !isPendingQueue ? 'Research proposal update: "' : (isResearchReviewer ? 'Research proposal submitted: "' : 'Research proposal update: "')) + (p.title || 'Untitled Research') + '" (' + (p.status || 'Pending') + ')',
                             link: 'research.html?open_modal=1#proposal-' + p.id,
                             time: p.created_at ? String(p.created_at).slice(0, 10) : 'Recent',
                             status: readKeys.has(key) ? 'Read' : 'Unread',
@@ -1063,14 +1062,13 @@
                 if (Array.isArray(extProjects)) {
                     extProjects.forEach(function (e) {
                         if (!e || e.archived_at) return;
-                        const include = isExtensionReviewer
-                            ? isAwaitingReview(e.status)
-                            : (!isReviewer && uid && String(e.submitted_by) === String(uid) && isFacultyOutcome(e.status));
-                        if (!include) return;
+                        const isPendingQueue = isExtensionReviewer && isAwaitingReview(e.status);
+                        const isOwnOutcome = Boolean(uid && String(e.submitted_by) === String(uid) && isFacultyOutcome(e.status));
+                        if (!isPendingQueue && !isOwnOutcome) return;
                         const key = 'ext-' + e.id + '-' + String(e.status || '').replace(/\s+/g, '_');
                         items.push({
                             id: key,
-                            message: (isExtensionReviewer ? 'Extension proposal submitted: "' : 'Extension proposal update: "') + (e.project_title || e.title || 'Untitled Extension') + '" (' + (e.status || 'Pending') + ')',
+                            message: (isOwnOutcome && !isPendingQueue ? 'Extension proposal update: "' : (isExtensionReviewer ? 'Extension proposal submitted: "' : 'Extension proposal update: "')) + (e.project_title || e.title || 'Untitled Extension') + '" (' + (e.status || 'Pending') + ')',
                             link: 'extension.html?open_modal=1#project-' + e.id,
                             time: e.created_at ? String(e.created_at).slice(0, 10) : 'Recent',
                             status: readKeys.has(key) ? 'Read' : 'Unread',

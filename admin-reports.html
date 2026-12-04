@@ -476,6 +476,22 @@
             }[s]));
         }
 
+        function normalizeReportCollegeCode(val) {
+            const s = String(val || '').toUpperCase();
+            if (!s || s === 'INSTITUTIONAL' || s === 'NONE') return '';
+            if (s.includes('CCST') || s.includes('COMPUTER STUDIES')) return 'CCST';
+            if (s.includes('COE') || s.includes('ENGINEERING')) return 'COE';
+            if (s.includes('CONAHS') || s.includes('CNAHS') || s.includes('NURSING')) return 'CONAHS';
+            if (s.includes('CAS') || s.includes('ARTS')) return 'CAS';
+            if (s.includes('CBA') || s.includes('BUSINESS')) return 'CBA';
+            if (s.includes('CTE') || s.includes('TEACHER') || s.includes('EDUCATION')) return 'CTE';
+            if (s.includes('CTHM') || s.includes('TOURISM') || s.includes('HOSPITALITY')) return 'CTHM';
+            if (s.includes('CPAG') || s.includes('PUBLIC ADMINISTRATION') || s.includes('GOVERNANCE') || s.includes('COA') || s.includes('ACCOUNTANCY')) return 'CPAG';
+            if (s.includes('CPE') || s.includes('PHYSICAL EDUCATION') || s.includes('CHK') || s.includes('HUMAN KINETICS')) return 'CPE';
+            if (s.includes('OVPRE')) return 'OVPRE';
+            return '';
+        }
+
         function getReportsRoleScope() {
             let u = null;
             try {
@@ -485,15 +501,26 @@
             const role = (u && u.role) ? u.role : '';
             const isResearchOnly = (role === 'Research Director' || role === 'Research Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher');
             const isExtensionOnly = (role === 'Extension Director' || role === 'Extension Coordinator' || role === 'Faculty Extensionist' || role === 'Extensionist');
-            return { user: u, role, isResearchOnly, isExtensionOnly };
+            const isDeptScoped = (role === 'Research Coordinator' || role === 'Extension Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            const deptCode = isDeptScoped ? normalizeReportCollegeCode((u && (u.department || u.college)) || '') : '';
+            return { user: u, role, isResearchOnly, isExtensionOnly, isDeptScoped, deptCode };
         }
 
         // Charts Initialization (no demo data; starts at 0 and stays hidden until real data exists)
         window.addEventListener('DOMContentLoaded', () => {
             const scope = getReportsRoleScope();
             const filterTrackEl = document.getElementById('filterTrack');
+            const filterCollegeEl = document.getElementById('filterCollege');
             const statExtCard = document.getElementById('statExtension')?.closest('.report-stat-card');
             const statResCard = document.getElementById('statResearch')?.closest('.report-stat-card');
+
+            if (scope.isDeptScoped && scope.deptCode && filterCollegeEl) {
+                Array.from(filterCollegeEl.options).forEach(opt => {
+                    if (opt.value !== scope.deptCode) opt.remove();
+                });
+                filterCollegeEl.value = scope.deptCode;
+                filterCollegeEl.disabled = true;
+            }
 
             if (scope.isResearchOnly) {
                 if (statExtCard) statExtCard.style.display = 'none';
@@ -844,20 +871,7 @@
                 const extList = Array.isArray(rawExt) ? rawExt.map(e => OVPRE_SUPABASE.mapExtensionToLocal(e)).filter(e => !e.archived) : [];
                 const docsList = Array.isArray(rawDocs) ? rawDocs.map(d => OVPRE_SUPABASE.mapDocumentToLocal(d)).filter(d => !d.archived) : [];
 
-                const normCol = (val) => {
-                    const s = String(val || '').toUpperCase();
-                    for (const c of ['CCST', 'COE', 'CONAHS', 'CAS', 'CBA', 'CTE', 'CTHM', 'CPAG', 'CPE', 'OVPRE']) {
-                        if (s.includes(c)) return c;
-                    }
-                    if (s.includes('COMPUTER')) return 'CCST';
-                    if (s.includes('ENGINEERING')) return 'COE';
-                    if (s.includes('NURSING')) return 'CONAHS';
-                    if (s.includes('ARTS')) return 'CAS';
-                    if (s.includes('BUSINESS')) return 'CBA';
-                    if (s.includes('TEACHER')) return 'CTE';
-                    if (s.includes('TOURISM') || s.includes('HOSPITALITY')) return 'CTHM';
-                    return 'OVPRE';
-                };
+                const normCol = (val) => normalizeReportCollegeCode(val) || 'OVPRE';
 
                 const normStatus = (st) => {
                     const s = String(st || '').toLowerCase();
@@ -918,15 +932,18 @@
                     });
                 });
 
-                combined.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-                allReportRecords = combined;
+                const scopedCombined = (scope.isDeptScoped && scope.deptCode)
+                    ? combined.filter(item => item.college === scope.deptCode)
+                    : combined;
+                scopedCombined.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+                allReportRecords = scopedCombined;
 
                 const tbody = document.getElementById('reportBody');
                 if (tbody) {
-                    if (!combined.length) {
+                    if (!scopedCombined.length) {
                         tbody.innerHTML = '<tr><td colspan="7" style="padding: 28px 16px; text-align: center; color: #64748b; font-size: 0.9rem;">No records found yet. Upload a document or submit a proposal to see real-time analytics.</td></tr>';
                     } else {
-                        tbody.innerHTML = combined.map(item => {
+                        tbody.innerHTML = scopedCombined.map(item => {
                             const trackStyle = item.track === 'Extension'
                                 ? 'background: #ccfbf1; color: #0f766e;'
                                 : 'background: #e0f2fe; color: #0284c7;';

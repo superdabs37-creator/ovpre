@@ -1075,7 +1075,7 @@
             } else if ((isResearchCoordinator || isCouncilResearch) && userDeptCode) {
                 const { deptRes } = getDashboardDeptSubmissions(userDeptCode);
                 if (resTitle) resTitle.textContent = `${userDeptCode} Research Proposals`;
-                if (resCount && deptRes.length) {
+                if (resCount) {
                     resCount.innerHTML = `${deptRes.length} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">in ${userDeptCode}</span>`;
                 }
                 if (resSub) resSub.textContent = `Exclusively ${userDeptCode} faculty submissions`;
@@ -1093,7 +1093,7 @@
             } else if (isExtensionCoordinator && userDeptCode) {
                 const { deptExt } = getDashboardDeptSubmissions(userDeptCode);
                 if (extTitle) extTitle.textContent = `${userDeptCode} Extension Projects`;
-                if (extCount && deptExt.length) {
+                if (extCount) {
                     extCount.innerHTML = `${deptExt.length} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">in ${userDeptCode}</span>`;
                 }
                 if (extSub) extSub.textContent = `Exclusively ${userDeptCode} faculty initiatives`;

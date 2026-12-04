@@ -1070,9 +1070,10 @@
                 : stage === 'council'
                     ? ('Approved and endorsed by ' + (deptCode || 'College') + ' COUNCIL Research.')
                     : stage === 'dir'
-                        ? ('Evaluated and endorsed by ' + opts.dirTitle + '.')
-                        : opts.execDefaultRemark;
-            const resolvedRemarks = remarks || (isApprove ? defaultApproveNote : opts.declineDefaultRemark);
+                        ? 'Evaluated and endorsed by Research Director.'
+                        : 'Granted Final Executive Approval.';
+            const prevSnapshot = Object.assign({}, p);
+            const resolvedRemarks = remarks || (isApprove ? defaultApproveNote : 'Proposal declined during review.');
             let supabaseUpdates = { status_remarks: resolvedRemarks };
 
 
@@ -1196,7 +1197,13 @@
                             saveProjects(all);
                         }
                     }
-                    await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
+                    const updated = await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
+                    if (!updated) {
+                        Object.assign(p, prevSnapshot);
+                        saveProjects(all);
+                        OVPRE.toast('Unable to save review decision to the server. Please check permissions or try again.', 'error');
+                        return;
+                    }
                     if (stage === 'exec' && p.document_id && typeof OVPRE_SUPABASE.updateDocument === 'function') {
                         await OVPRE_SUPABASE.updateDocument(p.document_id, {
                             status: isApprove ? 'Approved' : 'Declined',
@@ -1205,6 +1212,10 @@
                     }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] update error:', e);
+                    Object.assign(p, prevSnapshot);
+                    saveProjects(all);
+                    OVPRE.toast('Unable to save review decision to the server. Please try again.', 'error');
+                    return;
                 }
             }
 

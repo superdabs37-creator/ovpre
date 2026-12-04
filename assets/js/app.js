@@ -1415,14 +1415,28 @@ function appCanManageActivities() {
     return ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director', 'Research Coordinator', 'Extension Coordinator'].includes(getAppActivityRole());
 }
 
+function isOwnAppActivity(props) {
+    try {
+        const raw = sessionStorage.getItem('irecord_user');
+        const u = raw ? JSON.parse(raw) : null;
+        if (!u || !props) return false;
+        const uid = u.id ? String(u.id) : '';
+        if (uid && props.createdById && String(props.createdById) === uid) return true;
+        const myNames = [u.fullname, u.username, u.role].filter(Boolean).map((v) => String(v).trim().toLowerCase());
+        const creator = String(props.createdBy || '').trim().toLowerCase();
+        return Boolean(creator && myNames.includes(creator));
+    } catch (e) {
+        return false;
+    }
+}
+
 function openActivityEditor(eventData) {
     if (!activityModal || !activityForm || !eventData) return;
 
     const allowApprove = appCanApproveActivities();
-    const allowManage = appCanManageActivities();
     const props = eventData.extendedProps || {};
     const approvalStatus = props.approvalStatus || 'Approved';
-    const canEditFields = allowApprove || allowManage || approvalStatus === 'Pending';
+    const canEditFields = allowApprove || (approvalStatus === 'Pending' && isOwnAppActivity(props));
     document.getElementById('activityModalMode').textContent = props.type || 'Activity';
     document.getElementById('activityModalTitle').textContent = canEditFields ? 'Edit Activity' : 'Activity Details';
     document.getElementById('activityAction').value = 'update';
@@ -1562,7 +1576,7 @@ if (activityCalendarEl && window.FullCalendar) {
     const calendar = new FullCalendar.Calendar(activityCalendarEl, {
         initialView: 'dayGridMonth',
         height: 'auto',
-        editable: appCanManageActivities(),
+        editable: appCanApproveActivities(),
         selectable: true,
         dayMaxEvents: true,
         nowIndicator: true,

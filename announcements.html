@@ -526,6 +526,18 @@
             return { role: 'Super Admin', fullname: '', username: '' };
         }
 
+        function canManageAnnouncements() {
+            const u = getCurrentAnnUser();
+            const r = (u && u.role) ? u.role : '';
+            return r === 'Super Admin' || r === 'OVPRE Admin';
+        }
+
+        function requireAnnouncementAdmin() {
+            if (canManageAnnouncements()) return true;
+            showToast('Only OVPRE Executive Admins can manage announcements.', 'error');
+            return false;
+        }
+
         function isAnnouncementVisibleToUser(a, userObj) {
             if (!a) return false;
             const role = (userObj && userObj.role) ? userObj.role : '';
@@ -564,6 +576,21 @@
         function formatAnnouncementAudience(aud) { const s = String(aud || 'All').trim(); const l = s.toLowerCase(); if (l === 'research coordinators' || l === 'riuh/coordinator research') return 'RIUH/COORDINATOR Research'; if (l === 'extension coordinators' || l === 'riuh/coordinator extension' || l === 'extension coordinator' || l === 'extensionist coordinator') return 'Extensionist COORDINATOR'; return s || 'All'; }
 
         function renderAnnouncements() {
+            const allowManageAnn = canManageAnnouncements();
+            document.querySelectorAll('[data-open-modal="announcementEditorModal"]').forEach(btn => {
+                btn.style.display = allowManageAnn ? 'inline-flex' : 'none';
+            });
+            const archTabBtn = document.getElementById('tabArchivedBtn');
+            if (archTabBtn) archTabBtn.style.display = allowManageAnn ? 'inline-flex' : 'none';
+            if (!allowManageAnn && currentAnnTab === 'archived') currentAnnTab = 'active';
+            document.querySelectorAll('#announcementsTable .table-checkbox-col').forEach(col => {
+                col.style.display = allowManageAnn ? '' : 'none';
+            });
+            const annToolbar = document.getElementById('announcementsSelectionToolbar');
+            if (!allowManageAnn && annToolbar) {
+                annToolbar.hidden = true;
+                annToolbar.style.setProperty('display', 'none', 'important');
+            }
             const currentAnnUser = getCurrentAnnUser();
             const all = getStoredAnnouncements().filter(a => isAnnouncementVisibleToUser(a, currentAnnUser));
             const activeList = all.filter(a => !a.archived);
@@ -683,6 +710,10 @@
 
         window.handleBulkAnnouncementsSubmit = function(e) {
             e.preventDefault();
+            if (!canManageAnnouncements()) {
+                showToast('Only OVPRE Executive Admins can archive or restore announcements.', 'error');
+                return;
+            }
             const checkedBoxes = Array.from(document.querySelectorAll('#announcementsTable [data-row-select]:checked'));
             const ids = checkedBoxes.map(c => Number(c.value));
             if (!ids.length) {
@@ -710,6 +741,7 @@
         }
 
         function openAddAnnouncementModal() {
+            if (!requireAnnouncementAdmin()) return;
             document.getElementById('editAnnId').value = '';
             document.getElementById('annModalTitle').innerHTML = '<i class="ri-megaphone-line" style="color: #15803d;"></i> <span>Publish Announcement</span>';
             document.getElementById('annSubmitBtn').textContent = 'Publish Now';
@@ -721,6 +753,7 @@
         }
 
         function openEditAnnouncementModal(id) {
+            if (!requireAnnouncementAdmin()) return;
             const all = getStoredAnnouncements();
             const a = all.find(item => String(item.id) === String(id));
             if (!a) return;
@@ -750,6 +783,7 @@
 
         function handleSaveAnnouncement(e) {
             e.preventDefault();
+            if (!requireAnnouncementAdmin()) return;
             const id = document.getElementById('editAnnId').value;
             const title = document.getElementById('annTitle').value.trim();
             const audience = document.getElementById('annAudience').value;
@@ -809,6 +843,7 @@
         }
 
         function toggleArchiveAnnouncement(id) {
+            if (!requireAnnouncementAdmin()) return;
             const all = getStoredAnnouncements();
             const a = all.find(item => String(item.id) === String(id));
             if (!a) return;

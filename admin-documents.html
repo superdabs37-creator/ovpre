@@ -499,14 +499,18 @@
                 <label class="field"><span>College / Office</span>
                     <select id="upCollege" required>
                         <option value="Office of the Vice President for Research and Extension">Office of the Vice President for Research and Extension</option>
+                        <option value="College of Computer Studies and Technology">College of Computer Studies and Technology</option>
                         <option value="College of Computer Studies">College of Computer Studies</option>
                         <option value="College of Nursing and Allied Health Sciences">College of Nursing and Allied Health Sciences</option>
+                        <option value="College of Accountancy">College of Accountancy</option>
+                        <option value="College of Business Administration">College of Business Administration</option>
                         <option value="College of Business Administration and Accountancy">College of Business Administration and Accountancy</option>
                         <option value="College of Engineering">College of Engineering</option>
                         <option value="College of Arts and Sciences">College of Arts and Sciences</option>
                         <option value="College of Teacher Education">College of Teacher Education</option>
                         <option value="College of Tourism and Hospitality Management">College of Tourism and Hospitality Management</option>
                         <option value="College of Public Administration and Governance">College of Public Administration and Governance</option>
+                        <option value="College of Human Kinetics">College of Human Kinetics</option>
                         <option value="College of Physical Education">College of Physical Education</option>
                     </select>
                 </label>
@@ -608,7 +612,16 @@
             const role = (u && u.role) ? u.role : '';
             const isResearchOnly = (role === 'Research Director' || role === 'Research Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher');
             const isExtensionOnly = (role === 'Extension Director' || role === 'Extension Coordinator' || role === 'Faculty Extensionist' || role === 'Extensionist');
-            return { user: u, role, isResearchOnly, isExtensionOnly };
+            const isDeptScoped = (role === 'Research Coordinator' || role === 'Extension Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            const deptCode = (isDeptScoped && typeof normalizeCompletedCollegeDept === 'function')
+                ? normalizeCompletedCollegeDept((u && (u.department || u.college)) || '')
+                : '';
+            return { user: u, role, isResearchOnly, isExtensionOnly, isDeptScoped, deptCode };
+        }
+
+        function getRecordsActorName() {
+            const scope = getRecordsRoleScope();
+            return (scope.user && (scope.user.fullname || scope.user.username)) || 'Authorized Officer';
         }
 
         function isExtensionRecordDoc(d) {
@@ -684,6 +697,12 @@
                 baseDocs = baseDocs.filter(d => !isExtensionRecordDoc(d));
             } else if (scope.isExtensionOnly) {
                 baseDocs = baseDocs.filter(d => !isResearchRecordDoc(d));
+            }
+            if (scope.isDeptScoped && scope.deptCode && typeof normalizeCompletedCollegeDept === 'function') {
+                baseDocs = baseDocs.filter(d => {
+                    const dc = normalizeCompletedCollegeDept(d.department_name || d.department || d.college || '');
+                    return !dc || dc === scope.deptCode;
+                });
             }
             return baseDocs;
         }
@@ -778,9 +797,15 @@
         // --- RENDER RECORDS TABLE ---
         function renderSubmissionFolders() {
             const isArchived = (currentTab === 'archived');
+            const scope = getRecordsRoleScope();
+            const matchFolderDept = (p) => {
+                if (!scope.isDeptScoped || !scope.deptCode || typeof normalizeCompletedCollegeDept !== 'function') return true;
+                const dc = normalizeCompletedCollegeDept(p.department_code || p.college || p.department || '');
+                return !dc || dc === scope.deptCode;
+            };
             const mem = window.__OVPRE_MEM_STORE__ || {};
-            const resList = (Array.isArray(mem['ovpre_research_projects']) ? mem['ovpre_research_projects'] : []).filter(p => isArchived ? p.archived : !p.archived);
-            const extList = (Array.isArray(mem['ovpre_extension_projects']) ? mem['ovpre_extension_projects'] : []).filter(p => isArchived ? p.archived : !p.archived);
+            const resList = (Array.isArray(mem['ovpre_research_projects']) ? mem['ovpre_research_projects'] : []).filter(p => (isArchived ? p.archived : !p.archived) && matchFolderDept(p));
+            const extList = (Array.isArray(mem['ovpre_extension_projects']) ? mem['ovpre_extension_projects'] : []).filter(p => (isArchived ? p.archived : !p.archived) && matchFolderDept(p));
             const actList = (Array.isArray(mem['ovpre_activities']) ? mem['ovpre_activities'] : []).filter(a => isArchived ? a.archived : !a.archived);
 
             const resCount = document.getElementById('researchSubCount');
@@ -1093,7 +1118,7 @@
             doc.timeline.unshift({
                 action: "Archived",
                 remarks: "Archived from Record Management.",
-                fullname: "Super Administrator",
+                fullname: getRecordsActorName(),
                 date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
             });
 
@@ -1126,7 +1151,7 @@
                 doc.timeline.unshift({
                     action: "Retrieved",
                     remarks: "Retrieved to active repository workflow.",
-                    fullname: "Super Administrator",
+                    fullname: getRecordsActorName(),
                     date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
                 });
                 saveDocs(all);
@@ -1181,13 +1206,13 @@
                 status: 'Under Review',
                 status_remarks: 'Uploaded by administrator for repository indexing.',
                 assignee: 'Unassigned',
-                uploader: 'Super Administrator',
+                uploader: getRecordsActorName(),
                 archived: false,
                 timeline: [
-                    { action: "Uploaded", remarks: "Uploaded by administrator for repository indexing.", fullname: "Super Administrator", date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
+                    { action: "Uploaded", remarks: "Uploaded by administrator for repository indexing.", fullname: getRecordsActorName(), date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
                 ],
                 versions: [
-                    { version_label: "Version 1.0", filename: original_filename, fullname: "Super Administrator", date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
+                    { version_label: "Version 1.0", filename: original_filename, fullname: getRecordsActorName(), date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
                 ]
             };
 
@@ -1299,6 +1324,20 @@
                         const allOpt = completedTypeFilter.querySelector('option[value="all"]');
                         if (allOpt) allOpt.textContent = 'All Research Projects';
                         completedTypeFilter.value = 'research';
+                    }
+                }
+                const upCol = document.getElementById('upCollege');
+                const isDeptScopedDocRole = ['Research Coordinator', 'Extension Coordinator', 'COUNCIL Research', 'Faculty Researcher', 'Researcher', 'Faculty Extensionist', 'Extensionist'].includes(scope.role);
+                const userDeptCode = isDeptScopedDocRole && typeof normalizeCompletedCollegeDept === 'function'
+                    ? normalizeCompletedCollegeDept((scope.user && (scope.user.department || scope.user.college)) || '')
+                    : '';
+                if (upCol && userDeptCode) {
+                    const matched = Array.from(upCol.options).filter(opt => normalizeCompletedCollegeDept(opt.value) === userDeptCode);
+                    if (matched.length > 0) {
+                        Array.from(upCol.options).forEach(opt => {
+                            if (opt !== matched[0]) opt.remove();
+                        });
+                        upCol.value = matched[0].value;
                     }
                 }
             } catch(e) {}
