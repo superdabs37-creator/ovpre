@@ -122,6 +122,22 @@
         return { fullname: 'System User', role: 'Super Admin', id: 1 };
     }
 
+    function normalizeDeptCode(val) {
+        const s = String(val || '').toLowerCase();
+        if (!s || s === 'institutional' || s === 'none') return '';
+        if (s.includes('ccst') || s.includes('computer')) return 'CCST';
+        if (s.includes('coe') || s.includes('engineering')) return 'COE';
+        if (s.includes('conahs') || s.includes('cnahs') || s.includes('nursing')) return 'CONAHS';
+        if (s.includes('cas') || s.includes('arts')) return 'CAS';
+        if (s.includes('cba') || s.includes('business')) return 'CBA';
+        if (s.includes('cte') || s.includes('teacher')) return 'CTE';
+        if (s.includes('cthm') || s.includes('tourism') || s.includes('hospitality')) return 'CTHM';
+        if (s.includes('cpag') || s.includes('public administration') || s.includes('governance')) return 'CPAG';
+        if (s.includes('coa') || s.includes('accountancy')) return 'COA';
+        if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CPE';
+        return s.trim().toUpperCase();
+    }
+
     const clientId = 'client_' + Math.random().toString(36).substring(2, 9);
 
     const OVPRE_SUPABASE = (window.OVPRE_SUPABASE = {
@@ -997,6 +1013,28 @@
                 const isResearchProponent = role === 'faculty researcher' || role === 'researcher';
                 const isExtensionProponent = role === 'faculty extensionist' || role === 'extensionist';
                 const readKeys = this.getReadNotificationKeys(uid);
+                const isDeptScopedReviewer = !isAdmin && (role.includes('coordinator') || role.includes('council'));
+                const viewerDeptId = u && u.department_id ? Number(u.department_id) : null;
+                const viewerDept = normalizeDeptCode(
+                    (u && (u.college || u.department || u.department_code)) ||
+                    (viewerDeptId && this._deptCodeById && this._deptCodeById[viewerDeptId]) ||
+                    ''
+                );
+                const deptCodeMap = this._deptCodeById || {};
+                const matchesReviewerDept = function (item) {
+                    if (!isDeptScopedReviewer || !viewerDept) return true;
+                    const sub = item && ((item.submitter && typeof item.submitter === 'object' ? item.submitter : null) || (item.users && typeof item.users === 'object' ? item.users : null));
+                    const subDept = sub && sub.departments ? (sub.departments.code || sub.departments.name || '') : '';
+                    const itemDeptId = (item && item.department_id) || (sub && sub.department_id) || null;
+                    const itemDept = normalizeDeptCode(
+                        (item && (item.department_code || item.college || item.department || item.department_name)) ||
+                        subDept ||
+                        (sub && (sub.department || sub.college)) ||
+                        (itemDeptId && deptCodeMap[Number(itemDeptId)]) ||
+                        ''
+                    );
+                    return !itemDept || itemDept === 'INSTITUTIONAL' || itemDept === viewerDept;
+                };
 
                 const [dbNotifs, resProjects, extProjects, anns, acts] = await Promise.all([
                     this.fetchNotifications(uid),
@@ -1044,7 +1082,7 @@
                 if (Array.isArray(resProjects)) {
                     resProjects.forEach(function (p) {
                         if (!p || p.archived_at) return;
-                        const isPendingQueue = isResearchReviewer && isAwaitingReview(p.status);
+                        const isPendingQueue = isResearchReviewer && isAwaitingReview(p.status) && matchesReviewerDept(p);
                         const isOwnOutcome = Boolean(uid && String(p.submitted_by) === String(uid) && isFacultyOutcome(p.status));
                         if (!isPendingQueue && !isOwnOutcome) return;
                         const key = 'res-' + p.id + '-' + String(p.status || '').replace(/\s+/g, '_');
@@ -1062,7 +1100,7 @@
                 if (Array.isArray(extProjects)) {
                     extProjects.forEach(function (e) {
                         if (!e || e.archived_at) return;
-                        const isPendingQueue = isExtensionReviewer && isAwaitingReview(e.status);
+                        const isPendingQueue = isExtensionReviewer && isAwaitingReview(e.status) && matchesReviewerDept(e);
                         const isOwnOutcome = Boolean(uid && String(e.submitted_by) === String(uid) && isFacultyOutcome(e.status));
                         if (!isPendingQueue && !isOwnOutcome) return;
                         const key = 'ext-' + e.id + '-' + String(e.status || '').replace(/\s+/g, '_');
@@ -2015,21 +2053,7 @@
         filterVisiblePresencePeers: function (peers, currentUser) {
             const list = Array.isArray(peers) ? peers : [];
             const cu = currentUser || getCurrentUser();
-            const normDept = (val) => {
-                const s = String(val || '').toLowerCase();
-                if (!s || s === 'institutional' || s === 'none') return '';
-                if (s.includes('ccst') || s.includes('computer')) return 'CCST';
-                if (s.includes('coe') || s.includes('engineering')) return 'COE';
-                if (s.includes('conahs') || s.includes('cnahs') || s.includes('nursing')) return 'CONAHS';
-                if (s.includes('cas') || s.includes('arts')) return 'CAS';
-                if (s.includes('cba') || s.includes('business')) return 'CBA';
-                if (s.includes('cte') || s.includes('teacher')) return 'CTE';
-                if (s.includes('cthm') || s.includes('tourism') || s.includes('hospitality')) return 'CTHM';
-                if (s.includes('cpag') || s.includes('public administration') || s.includes('governance')) return 'CPAG';
-                if (s.includes('coa') || s.includes('accountancy')) return 'COA';
-                if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CPE';
-                return s.trim().toUpperCase();
-            };
+            const normDept = normalizeDeptCode;
             function normalizeRoleInner(r) {
                 const lower = String(r || '').trim().toLowerCase();
                 if (!lower) return '';

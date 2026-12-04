@@ -104,17 +104,17 @@
             title: 'COUNCIL Research',
             roleName: 'COUNCIL Research',
             portalTitle: 'COUNCIL Research Portal',
-            subtitle: 'Evaluate and endorse research proposals, submit institutional research documents & proposals, and monitor college progress.',
+            subtitle: 'Evaluate coordinator-endorsed research proposals, review college research documents, and monitor college progress.',
             division: 'COUNCIL Research',
             avatar: 'CR',
             nav: ['dashboard', 'records', 'research', 'reports', 'announcements', 'activities'],
-            primaryAction: { label: 'Evaluate & Submit Research', href: 'research.html', icon: 'ri-check-double-line' },
+            primaryAction: { label: 'Evaluate Research Proposals', href: 'research.html', icon: 'ri-check-double-line' },
             canAccessSettings: false,
             canAccessRecords: true,
             canReviewResearch: true,
             canReviewExtension: false,
             canSubmitDocuments: true,
-            canSubmitProposals: true
+            canSubmitProposals: false
         },
         'Faculty Researcher': {
             title: 'Faculty Researcher',
@@ -686,7 +686,7 @@
                 } else if (config.roleName === 'Research Coordinator') {
                     queueSub.textContent = 'Research proposals awaiting College Coordinator endorsement and Executive Grant Release.';
                 } else if (config.roleName === 'COUNCIL Research') {
-                    queueSub.textContent = 'Research proposals endorsed by College Coordinators awaiting COUNCIL Research review and Executive Grant Release.';
+                    queueSub.textContent = 'Research proposals endorsed by College Coordinators awaiting COUNCIL Research endorsement before Research Director evaluation.';
                 } else {
                     queueSub.textContent = 'Faculty research proposals undergoing institutional review, coordinator endorsement, and executive grant approval.';
                 }

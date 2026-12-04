@@ -202,7 +202,7 @@
             if (aud === 'all faculty' || aud === 'general academic community') {
                 return scope.isFaculty;
             }
-            if (aud === 'council') return scope.role === 'COUNCIL Research';
+            if (aud === 'council' || aud === 'council research' || aud === 'other authorized users') return scope.role === 'COUNCIL Research';
             if (aud === 'research director') return scope.role === 'Research Director';
             if (aud === 'extension director') return scope.role === 'Extension Director';
             if (aud === 'research coordinators' || aud === 'riuh/coordinator research' || aud === 'research coordinator') {
@@ -298,6 +298,7 @@
                             if (!d || d.archived) return;
                             if (scope.isResearchOnly && isSearchExtensionDoc(d)) return;
                             if (scope.isExtensionOnly && isSearchResearchDoc(d)) return;
+                            if (scope.isDeptScoped && !isSameSearchCollege(d, scope)) return;
                             liveIndex.push({ type: 'Document', title: d.title, status: d.status || 'Pending', date: String(d.submission_date || d.created_at || '').slice(0, 10), url: 'admin-documents.html' });
                         });
                     }
