@@ -903,7 +903,7 @@ window.initAdminTablePagination = function(table) {
         searchLabel.innerHTML = '<i class="ri-search-line" aria-hidden="true"></i><span class="sr-only">Search this table</span>';
         tableSearchInput = document.createElement('input');
         tableSearchInput.type = 'search';
-        const placeholderText = table.id === 'recordsTable' ? 'Search records...' : (table.id === 'usersTable' ? 'Search users...' : (table.id === 'researchSubmissionTable' ? 'Search research...' : (table.id === 'extensionSubmissionTable' ? 'Search extension...' : (table.id === 'activitySubmissionTable' ? 'Search activities...' : (table.id === 'systemActivityTable' ? 'Search system activity...' : (table.id === 'notificationsTable' ? 'Search notifications...' : 'Search this table'))))));
+        const placeholderText = table.id === 'recordsTable' ? 'Search records...' : (table.id === 'usersTable' ? 'Search users...' : (table.id === 'researchSubmissionTable' ? 'Search research...' : (table.id === 'extensionSubmissionTable' ? 'Search extension...' : (table.id === 'activitySubmissionTable' ? 'Search activities...' : (table.id === 'systemActivityTable' ? 'Search system activity...' : (table.id === 'notificationsTable' ? 'Search notifications...' : (table.id === 'personalHistoryTable' ? 'Search activity history...' : 'Search this table')))))));
         tableSearchInput.placeholder = placeholderText;
         tableSearchInput.setAttribute('aria-label', placeholderText);
         if (tableSearch && table.id === 'recordsTable' && tableSearch.value) {
@@ -1055,6 +1055,10 @@ window.initAdminTablePagination = function(table) {
     const parseFlexibleDateMs = (str) => {
         const s = String(str || '').trim();
         if (!s) return NaN;
+        if (/^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}/.test(s)) {
+            const t = Date.parse(s);
+            if (!Number.isNaN(t)) return t;
+        }
         const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})/);
         if (isoMatch) {
             const t = Date.parse(isoMatch[1] + 'T00:00:00');

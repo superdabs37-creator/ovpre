@@ -190,10 +190,25 @@
                         <button type="button" class="hist-filter-pill" data-hist-cat="Admin" onclick="setPersonalHistoryFilter('Admin')" style="padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #475569;">Profile &amp; Portal</button>
                     </div>
 
-                    <div id="personalHistoryList" style="display: flex; flex-direction: column; gap: 10px;">
-                        <div style="padding: 24px; text-align: center; color: #64748b; font-size: 0.88rem;">
-                            <i class="ri-loader-4-line ri-spin"></i> Loading your recent activity...
-                        </div>
+                    <div class="table-scroll">
+                        <table class="data-table" id="personalHistoryTable" style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                                    <th style="padding: 12px;">Activity</th>
+                                    <th style="padding: 12px;">Category</th>
+                                    <th style="padding: 12px;">Date</th>
+                                    <th style="padding: 12px;">Time</th>
+                                    <th style="padding: 12px; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="personalHistoryBody">
+                                <tr data-pagination-empty>
+                                    <td colspan="5" style="padding: 24px 14px; text-align: center; color: #64748b; font-size: 0.88rem;">
+                                        <i class="ri-loader-4-line ri-spin"></i> Loading your recent activity...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </article>
             </main>
@@ -382,10 +397,17 @@
             return { icon: 'ri-history-line', iconBg: '#eff6ff', iconColor: '#1d4ed8', badgeBg: '#eff6ff', badgeColor: '#1d4ed8', badgeBorder: '#bfdbfe' };
         }
 
+        function formatHistoryCategoryLabel(cat) {
+            if (cat === 'Auth') return 'Sign-Ins';
+            if (cat === 'Admin') return 'Profile & Portal';
+            return cat || 'Profile & Portal';
+        }
+
         function renderPersonalHistory() {
-            const listEl = document.getElementById('personalHistoryList');
+            const tbody = document.getElementById('personalHistoryBody');
             const countEl = document.getElementById('personalHistoryCountBadge');
-            if (!listEl) return;
+            const tableEl = document.getElementById('personalHistoryTable');
+            if (!tbody) return;
 
             const filtered = personalHistoryEvents.filter(evt =>
                 personalHistoryCategory === 'All' || evt.category === personalHistoryCategory
@@ -395,50 +417,63 @@
             }
 
             if (!filtered.length) {
-                listEl.innerHTML = `
-                    <div style="padding: 28px 18px; text-align: center; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px;">
-                        <i class="ri-history-line" style="font-size: 1.7rem; color: #94a3b8; display: block; margin-bottom: 6px;"></i>
-                        <strong style="display: block; color: #334155; font-size: 0.92rem; margin-bottom: 2px;">No personal activity recorded yet</strong>
-                        <span style="font-size: 0.82rem;">Your submissions, reviews, sign-ins, and profile updates will appear here.</span>
-                    </div>
+                tbody.innerHTML = `
+                    <tr data-pagination-empty>
+                        <td colspan="5" style="padding: 28px 18px; text-align: center; color: #64748b;">
+                            No personal activity recorded yet. Your submissions, reviews, sign-ins, and profile updates will appear here.
+                        </td>
+                    </tr>
                 `;
-                return;
+            } else {
+                tbody.innerHTML = filtered.map(evt => {
+                    const dt = evt.timestamp ? new Date(evt.timestamp) : null;
+                    const validDt = (dt && !isNaN(dt.getTime())) ? dt : null;
+                    const isoTime = validDt ? validDt.toISOString() : '';
+                    const dateStr = validDt
+                        ? validDt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+                        : 'Recent';
+                    const timeStr = validDt
+                        ? validDt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                        : '-';
+                    const relTime = formatRelativeTime(evt.timestamp);
+                    const meta = getHistoryVisualMeta(evt);
+                    const catLabel = formatHistoryCategoryLabel(evt.category);
+                    const openLinkHtml = evt.link
+                        ? `<a href="${escapeProfileHtml(evt.link)}" style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #15803d; font-size: 0.76rem; font-weight: 700; text-decoration: none; white-space: nowrap;">Open</a>`
+                        : '<span style="color: #94a3b8; font-size: 0.8rem;">&mdash;</span>';
+                    return `
+                        <tr>
+                            <td data-sort-value="${escapeProfileHtml(evt.action || '')}" style="padding: 13px 12px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="width: 34px; height: 34px; border-radius: 9px; background: ${meta.iconBg}; color: ${meta.iconColor}; display: inline-grid; place-items: center; font-size: 1.05rem; flex-shrink: 0;">
+                                        <i class="${meta.icon}"></i>
+                                    </span>
+                                    <span style="font-size: 0.88rem; font-weight: 700; color: #0f172a; line-height: 1.38; word-break: break-word;">${escapeProfileHtml(evt.action)}</span>
+                                </div>
+                            </td>
+                            <td data-sort-value="${escapeProfileHtml(catLabel)}" style="padding: 13px 12px; white-space: nowrap;">
+                                <span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 0.74rem; background: ${meta.badgeBg}; color: ${meta.badgeColor}; border: 1px solid ${meta.badgeBorder};">${escapeProfileHtml(catLabel)}</span>
+                            </td>
+                            <td data-sort-value="${escapeProfileHtml(isoTime)}" style="padding: 13px 12px; color: #475569; white-space: nowrap;">
+                                <span>${escapeProfileHtml(dateStr)}</span><br>
+                                <small style="color: #64748b;">${escapeProfileHtml(relTime)}</small>
+                            </td>
+                            <td data-sort-value="${escapeProfileHtml(isoTime)}" style="padding: 13px 12px; color: #64748b; white-space: nowrap;">${escapeProfileHtml(timeStr)}</td>
+                            <td style="padding: 13px 12px; text-align: right; white-space: nowrap;">${openLinkHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
             }
 
-            listEl.innerHTML = filtered.slice(0, 25).map(evt => {
-                const dt = evt.timestamp ? new Date(evt.timestamp) : null;
-                const exactTime = (dt && !isNaN(dt.getTime()))
-                    ? dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) + ' · ' + dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
-                    : '';
-                const relTime = formatRelativeTime(evt.timestamp);
-                const meta = getHistoryVisualMeta(evt);
-                const openLinkHtml = evt.link
-                    ? `<a href="${escapeProfileHtml(evt.link)}" style="padding: 5px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #15803d; font-size: 0.76rem; font-weight: 700; text-decoration: none; white-space: nowrap;">Open</a>`
-                    : '';
-                return `
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-                        <div style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;">
-                            <span style="width: 38px; height: 38px; border-radius: 10px; background: ${meta.iconBg}; color: ${meta.iconColor}; display: inline-grid; place-items: center; font-size: 1.15rem; flex-shrink: 0;">
-                                <i class="${meta.icon}"></i>
-                            </span>
-                            <div style="min-width: 0; flex: 1;">
-                                <div style="font-size: 0.88rem; font-weight: 700; color: #0f172a; line-height: 1.38; word-break: break-word;">${escapeProfileHtml(evt.action)}</div>
-                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 0.76rem; color: #64748b;">
-                                    <span style="padding: 2px 8px; border-radius: 999px; font-weight: 700; background: ${meta.badgeBg}; color: ${meta.badgeColor}; border: 1px solid ${meta.badgeBorder};">${escapeProfileHtml(evt.category || 'Portal')}</span>
-                                    <span><i class="ri-time-line"></i> ${escapeProfileHtml(relTime)}${exactTime ? ' (' + escapeProfileHtml(exactTime) + ')' : ''}</span>
-                                </div>
-                            </div>
-                        </div>
-                        ${openLinkHtml}
-                    </div>
-                `;
-            }).join('');
+            if (tableEl && typeof window.reloadAdminTablePagination === 'function') {
+                window.reloadAdminTablePagination(tableEl);
+            }
         }
 
         async function loadPersonalHistory() {
-            const listEl = document.getElementById('personalHistoryList');
-            if (listEl) {
-                listEl.innerHTML = '<div style="padding: 24px; text-align: center; color: #64748b; font-size: 0.88rem;"><i class="ri-loader-4-line ri-spin"></i> Loading your recent activity...</div>';
+            const tbody = document.getElementById('personalHistoryBody');
+            if (tbody) {
+                tbody.innerHTML = '<tr data-pagination-empty><td colspan="5" style="padding: 24px 14px; text-align: center; color: #64748b; font-size: 0.88rem;"><i class="ri-loader-4-line ri-spin"></i> Loading your recent activity...</td></tr>';
             }
             if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady() || typeof OVPRE_SUPABASE.fetchMyRecentActivity !== 'function') {
                 personalHistoryEvents = [];
@@ -447,7 +482,8 @@
             }
             let currentUser = null;
             try {
-                currentUser = JSON.parse(sessionStorage.getItem('irecord_user') || 'null');
+                const rawUser = sessionStorage.getItem('irecord_user') || (localStorage.getItem('ovpre_remember_enabled') === '1' ? localStorage.getItem('ovpre_remembered_user') : null);
+                currentUser = JSON.parse(rawUser || 'null');
             } catch (e) {}
             const items = await OVPRE_SUPABASE.fetchMyRecentActivity(currentUser, 30);
             personalHistoryEvents = Array.isArray(items) ? items : [];
@@ -460,7 +496,7 @@
             loadPersonalHistory();
         });
     </script>
-    <script src="assets/js/app.js?v=20261204b"></script>
+    <script src="assets/js/app.js?v=20261204c"></script>
     <script src="assets/js/static-bridge.js?v=20261204c"></script>
     <script src="assets/js/role-system.js?v=20261204c"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
