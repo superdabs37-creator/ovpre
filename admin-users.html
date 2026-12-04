@@ -252,6 +252,13 @@
     <script>
         let cloudUsersCache = [];
 
+        function getCurrentUsersAdminRole() {
+            try {
+                const u = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
+                return (u && u.role) ? String(u.role) : '';
+            } catch (e) { return ''; }
+        }
+
         function getUsers() {
             return Array.isArray(cloudUsersCache) ? cloudUsersCache : [];
         }
@@ -317,7 +324,7 @@
                     <td style="padding: 14px 12px;"><strong style="color: #0f172a;">${u.fullname}</strong></td>
                     <td style="padding: 14px 12px; font-size: 0.88rem; color: #475569;">${u.email}<br><small style="color: #64748b;">@${u.username}</small></td>
                     <td style="padding: 14px 12px;"><span style="background: ${roleBadgeColor} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${displayRole}</span></td>
-                    <td style="padding: 14px 12px; font-size: 0.86rem; color: #334155;">${u.college || u.department || 'CCST'}</td>
+                    <td style="padding: 14px 12px; font-size: 0.86rem; color: #334155;">${u.college || u.department || 'Institutional'}</td>
                     <td style="padding: 14px 12px; font-size: 0.82rem; color: #64748b;">${u.created_at ? u.created_at.slice(0,10) : '2026-11-01'}</td>
                     <td style="padding: 14px 12px;">
                         <span style="background: ${u.status === 'Inactive' ? '#fee2e2; color: #dc2626;' : '#dcfce7; color: #15803d;'} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${u.status || 'Active'}</span>
@@ -379,19 +386,39 @@
                 return;
             }
             let users = getUsers();
+            let updatedCount = 0;
+            let skippedProtected = 0;
+            let failedCount = 0;
             for (const id of ids) {
                 const u = users.find(item => String(item.id) === id);
-                if (u && u.role !== 'Super Admin') {
-                    u.status = (u.status === 'Inactive') ? 'Active' : 'Inactive';
-                    u.archived = (u.status === 'Inactive');
-                    if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(u.id))) {
-                        await OVPRE_SUPABASE.updateUser(u.id, { status: u.status });
+                if (!u) continue;
+                if (u.role === 'Super Admin') {
+                    skippedProtected++;
+                    continue;
+                }
+                const prevStatus = u.status;
+                const nextStatus = (u.status === 'Inactive') ? 'Active' : 'Inactive';
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(u.id))) {
+                    const res = await OVPRE_SUPABASE.updateUser(u.id, { status: nextStatus });
+                    if (!res) {
+                        u.status = prevStatus;
+                        failedCount++;
+                        continue;
                     }
                 }
+                u.status = nextStatus;
+                u.archived = (nextStatus === 'Inactive');
+                updatedCount++;
             }
             cloudUsersCache = users;
             if (window.OVPRE && OVPRE.toast) {
-                OVPRE.toast(`${ids.length} account status updated / archived in Supabase.`, 'success');
+                if (failedCount > 0 && updatedCount === 0) {
+                    OVPRE.toast(OVPRE_SUPABASE.lastError || 'Failed to update selected user account(s) in Supabase.', 'error');
+                } else if (updatedCount === 0 && skippedProtected > 0) {
+                    OVPRE.toast('Super Admin accounts cannot be deactivated in bulk.', 'error');
+                } else {
+                    OVPRE.toast(`${updatedCount} account(s) updated in Supabase.` + (failedCount ? ` (${failedCount} failed)` : ''), failedCount ? 'info' : 'success');
+                }
             }
             renderUsers();
         };
@@ -415,13 +442,17 @@
             const users = getUsers();
             const user = users.find(u => String(u.id) === String(id));
             if (!user) return;
+            if (user.role === 'Super Admin' && getCurrentUsersAdminRole() !== 'Super Admin') {
+                if (window.OVPRE && OVPRE.toast) OVPRE.toast('Access Denied: Only a Super Administrator can edit a Super Admin account.', 'error');
+                return;
+            }
 
             document.getElementById('editUserId').value = user.id;
             document.getElementById('editFullName').value = user.fullname;
             document.getElementById('editUsername').value = user.username;
             document.getElementById('editEmail').value = user.email;
             document.getElementById('editRole').value = user.role;
-            document.getElementById('editCollege').value = user.college || 'CCST';
+            document.getElementById('editCollege').value = user.college || 'Institutional';
             document.getElementById('editStatus').value = user.status || 'Active';
 
             document.getElementById('editUserModal').classList.add('open');
@@ -437,6 +468,11 @@
             let users = getUsers();
             const idx = users.findIndex(u => String(u.id) === String(id));
             if (idx !== -1) {
+                if (users[idx].role === 'Super Admin' && getCurrentUsersAdminRole() !== 'Super Admin') {
+                    if (window.OVPRE && OVPRE.toast) OVPRE.toast('Access Denied: Only a Super Administrator can update a Super Admin account.', 'error');
+                    return;
+                }
+                const prevSnapshot = Object.assign({}, users[idx]);
                 const updatedFields = {
                     fullname: document.getElementById('editFullName').value,
                     username: document.getElementById('editUsername').value,
@@ -445,10 +481,18 @@
                     college: document.getElementById('editCollege').value,
                     status: document.getElementById('editStatus').value
                 };
-                Object.assign(users[idx], updatedFields);
-
                 if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id))) {
-                    await OVPRE_SUPABASE.updateUser(id, updatedFields);
+                    const updatedRow = await OVPRE_SUPABASE.updateUser(id, updatedFields);
+                    if (!updatedRow) {
+                        users[idx] = prevSnapshot;
+                        if (window.OVPRE && OVPRE.toast) {
+                            OVPRE.toast(OVPRE_SUPABASE.lastError || 'Unable to update user account in Supabase. Verify permissions and try again.', 'error');
+                        }
+                        return;
+                    }
+                    Object.assign(users[idx], updatedRow);
+                } else {
+                    Object.assign(users[idx], updatedFields);
                 }
 
                 cloudUsersCache = users;

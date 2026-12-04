@@ -370,7 +370,7 @@
                 <section class="panel" id="archivedAnnouncementsPanel" style="display: none;">
                     <div class="panel-heading">
                         <h2>Archived Announcements</h2>
-                        <span id="archivedAnnouncementsCount">1 archived announcement</span>
+                        <span id="archivedAnnouncementsCount">0 archived announcements</span>
                     </div>
                     <div class="table-scroll">
                         <div class="table-selection-toolbar is-hidden" data-selection-toolbar="archivedAnnouncementsTable" hidden style="display: none;">
@@ -765,10 +765,14 @@
             const pTitle = document.getElementById('recordsPanelTitle');
             if (pTitle) pTitle.innerHTML = `<i class="ri-file-list-3-line" style="color: #15803d; font-size: 1.25rem;"></i><span>${isArchived ? 'Archived Records' : 'All Records'}</span>`;
 
-            // Show / Hide Archived Announcements Panel
+            // Show / Hide Archived Announcements Panel (Executive Admins only)
             const annPanel = document.getElementById('archivedAnnouncementsPanel');
+            const isExecAdmin = (_role === 'Super Admin' || _role === 'OVPRE Admin');
             if (annPanel) {
-                annPanel.style.display = isArchived ? 'block' : 'none';
+                annPanel.style.display = (isArchived && isExecAdmin) ? 'block' : 'none';
+                if (isArchived && isExecAdmin && typeof renderArchivedAnnouncements === 'function') {
+                    renderArchivedAnnouncements();
+                }
             }
 
             renderRecordsTable();
@@ -1245,7 +1249,7 @@
         }
 
         // --- BULK ACTION HANDLER ---
-        function handleBulkAction(event, tableId) {
+        async function handleBulkAction(event, tableId) {
             event.preventDefault();
             const table = document.getElementById(tableId);
             if (!table) return;
@@ -1267,14 +1271,84 @@
                 saveDocs(all);
                 OVPRE.toast(selected.length + ' record(s) successfully ' + (isArchived ? 'retrieved' : 'archived') + '.', 'success');
                 renderRecordsTable();
+            } else if (tableId === 'archivedAnnouncementsTable') {
+                let restoredCount = 0;
+                for (const id of selected) {
+                    if (await restoreAnnouncementById(id)) restoredCount++;
+                }
+                if (restoredCount > 0) {
+                    OVPRE.toast(restoredCount + ' announcement(s) successfully restored to published announcements!', 'success');
+                    await renderArchivedAnnouncements();
+                } else {
+                    OVPRE.toast('Unable to restore selected announcement(s).', 'error');
+                }
             } else {
                 OVPRE.toast(selected.length + ' item(s) processed.', 'success');
             }
         }
         window.renderDocuments = function () { renderRecordsTable(); if (typeof renderCompletedColleges === 'function') renderCompletedColleges(); };
 
-        function handleRestoreAnnouncement(id) {
+        async function restoreAnnouncementById(id) {
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id)) && typeof OVPRE_SUPABASE.archiveAnnouncement === 'function') {
+                const res = await OVPRE_SUPABASE.archiveAnnouncement(Number(id), false);
+                if (!res) return false;
+            }
+            try {
+                const storeList = (window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_announcements']) || null;
+                if (Array.isArray(storeList)) {
+                    const found = storeList.find(a => String(a.id) === String(id));
+                    if (found) { found.archived = false; found.status = 'Published'; found.archived_at = null; }
+                }
+            } catch (e) {}
+            return true;
+        }
+
+        async function renderArchivedAnnouncements() {
+            const tbody = document.getElementById('archivedAnnouncementsBody');
+            const countEl = document.getElementById('archivedAnnouncementsCount');
+            if (!tbody) return;
+            let archived = [];
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && typeof OVPRE_SUPABASE.fetchAnnouncements === 'function') {
+                const raw = await OVPRE_SUPABASE.fetchAnnouncements();
+                if (Array.isArray(raw)) {
+                    archived = raw.filter(a => a && (a.archived_at || String(a.status || '').toLowerCase() === 'archived')).map(a => (
+                        typeof OVPRE_SUPABASE.mapAnnouncementToLocal === 'function' ? OVPRE_SUPABASE.mapAnnouncementToLocal(a) : a
+                    ));
+                }
+            } else {
+                const mem = (window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_announcements']) || [];
+                if (Array.isArray(mem)) archived = mem.filter(a => a && (a.archived || a.archived_at || String(a.status || '').toLowerCase() === 'archived'));
+            }
+            if (countEl) countEl.textContent = `${archived.length} archived announcement${archived.length === 1 ? '' : 's'}`;
+            tbody.replaceChildren();
+            if (!archived.length) {
+                tbody.innerHTML = '<tr data-pagination-empty><td colspan="7" style="text-align: center; padding: 24px; color: #64748b;">No archived announcements found.</td></tr>';
+                return;
+            }
+            archived.forEach(a => {
+                const tr = document.createElement('tr');
+                tr.id = 'archived-ann-' + a.id;
+                tr.setAttribute('data-table-row', '');
+                tr.innerHTML = `
+                    <td class="table-checkbox-col"><input form="bulk-archivedAnnouncementsTable" type="checkbox" name="ids[]" value="${OVPRE.h(String(a.id))}" data-row-select="archivedAnnouncementsTable" aria-label="Select archived announcement ${OVPRE.h(String(a.id))}"></td>
+                    <td><strong>${OVPRE.h(a.title || 'Announcement')}</strong></td>
+                    <td>${OVPRE.h(a.audience || 'All')}</td>
+                    <td><span class="status-pill status-archived">Archived</span></td>
+                    <td>${OVPRE.h(a.created_by || 'OVPRE Admin')}</td>
+                    <td>${OVPRE.date(a.date || a.created_at || '')}</td>
+                    <td><button class="ghost-btn action-btn" type="button" onclick="handleRestoreAnnouncement('${String(a.id).replace(/'/g, "\\'")}')"><i class="ri-arrow-go-back-line"></i><span>Restore</span></button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function handleRestoreAnnouncement(id) {
+            const ok = await restoreAnnouncementById(id);
+            if (!ok) {
+                OVPRE.toast('Unable to restore announcement in Supabase.', 'error');
+                return;
+            }
             OVPRE.toast('Announcement successfully restored to published announcements!', 'success');
+            await renderArchivedAnnouncements();
         }
 
         function applyRoleFolders() {

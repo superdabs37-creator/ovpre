@@ -94,12 +94,12 @@
                             
                             <label class="toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid #f1f5f9;">
                                 <span>Require strong passwords<br><small style="color: #64748b;">Require letters &amp; numbers on registration</small></span>
-                                <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #15803d;">
+                                <input type="checkbox" id="chkStrongPasswords" checked style="width: 18px; height: 18px; accent-color: #15803d;">
                             </label>
                             
                             <label class="toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid #f1f5f9;">
                                 <span>Enable session timeout<br><small style="color: #64748b;">Automatically end idle sessions after 30 mins</small></span>
-                                <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #15803d;">
+                                <input type="checkbox" id="chkSessionTimeout" checked style="width: 18px; height: 18px; accent-color: #15803d;">
                             </label>
                         </article>
 
@@ -114,10 +114,10 @@
                             </div>
 
                             <label style="display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.85rem;">Max Upload File Size (MB)</label>
-                            <input type="number" value="15" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; font-size: 0.88rem;">
+                            <input type="number" id="numMaxUploadMb" min="1" max="100" value="15" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; font-size: 0.88rem;">
 
                             <label style="display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.85rem;">Allowed File Extensions</label>
-                            <input type="text" value="pdf, docx, xlsx, pptx, jpg, png" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem;">
+                            <input type="text" id="txtAllowedExtensions" value="pdf, docx, xlsx, pptx, jpg, png" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem;">
                         </article>
 
                         <!-- Workflow Notifications -->
@@ -188,40 +188,88 @@
     </div>
 
     <script>
+        function applySettingsValues(meta) {
+            if (!meta || typeof meta !== 'object') return;
+            const boolFields = [
+                ['chkStrongPasswords', 'ovpre_strong_passwords'],
+                ['chkSessionTimeout', 'ovpre_session_timeout'],
+                ['chkEmailAlerts', 'ovpre_email_alerts'],
+                ['chkWeeklyDigest', 'ovpre_weekly_digest']
+            ];
+            boolFields.forEach(([id, key]) => {
+                if (typeof meta[key] === 'boolean') {
+                    const el = document.getElementById(id);
+                    if (el) el.checked = meta[key];
+                }
+            });
+            const maxMbEl = document.getElementById('numMaxUploadMb');
+            if (maxMbEl && meta.ovpre_max_upload_mb !== undefined && meta.ovpre_max_upload_mb !== null && meta.ovpre_max_upload_mb !== '') {
+                maxMbEl.value = String(meta.ovpre_max_upload_mb);
+            }
+            const extEl = document.getElementById('txtAllowedExtensions');
+            if (extEl && typeof meta.ovpre_allowed_extensions === 'string' && meta.ovpre_allowed_extensions.trim()) {
+                extEl.value = meta.ovpre_allowed_extensions;
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
-            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth) {
+            try {
+                const cached = JSON.parse(localStorage.getItem('ovpre_admin_settings') || 'null');
+                if (cached) applySettingsValues(cached);
+            } catch (e) {}
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth && typeof OVPRE_SUPABASE.client.auth.getUser === 'function') {
                 try {
                     const { data } = await OVPRE_SUPABASE.client.auth.getUser();
                     const meta = (data && data.user && data.user.user_metadata) ? data.user.user_metadata : {};
-                    if (typeof meta.ovpre_email_alerts === 'boolean') {
-                        const el = document.getElementById('chkEmailAlerts');
-                        if (el) el.checked = meta.ovpre_email_alerts;
-                    }
-                    if (typeof meta.ovpre_weekly_digest === 'boolean') {
-                        const el = document.getElementById('chkWeeklyDigest');
-                        if (el) el.checked = meta.ovpre_weekly_digest;
-                    }
+                    applySettingsValues(meta);
                 } catch (err) {}
             }
         });
 
         async function handleSaveSettings(e) {
             e.preventDefault();
+            const elStrong = document.getElementById('chkStrongPasswords');
+            const elTimeout = document.getElementById('chkSessionTimeout');
+            const elMaxMb = document.getElementById('numMaxUploadMb');
+            const elAllowed = document.getElementById('txtAllowedExtensions');
             const elAlerts = document.getElementById('chkEmailAlerts');
             const elDigest = document.getElementById('chkWeeklyDigest');
-            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth) {
+            const settingsData = {
+                ovpre_strong_passwords: elStrong ? Boolean(elStrong.checked) : true,
+                ovpre_session_timeout: elTimeout ? Boolean(elTimeout.checked) : true,
+                ovpre_max_upload_mb: elMaxMb ? (parseInt(elMaxMb.value, 10) || 15) : 15,
+                ovpre_allowed_extensions: (elAllowed && elAllowed.value.trim()) ? elAllowed.value.trim() : 'pdf, docx, xlsx, pptx, jpg, png',
+                ovpre_email_alerts: elAlerts ? Boolean(elAlerts.checked) : false,
+                ovpre_weekly_digest: elDigest ? Boolean(elDigest.checked) : false
+            };
+
+            try {
+                localStorage.setItem('ovpre_admin_settings', JSON.stringify(settingsData));
+            } catch (err) {}
+
+            let authSaveFailed = false;
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth && typeof OVPRE_SUPABASE.client.auth.updateUser === 'function') {
                 try {
-                    await OVPRE_SUPABASE.client.auth.updateUser({
-                        data: {
-                            ovpre_email_alerts: elAlerts ? Boolean(elAlerts.checked) : false,
-                            ovpre_weekly_digest: elDigest ? Boolean(elDigest.checked) : false
-                        }
-                    });
-                } catch (err) {}
+                    const res = await OVPRE_SUPABASE.client.auth.updateUser({ data: settingsData });
+                    if (res && res.error) authSaveFailed = res.error.message || 'Unable to sync settings to Supabase Auth.';
+                } catch (err) {
+                    authSaveFailed = (err && err.message) || 'Unable to sync settings to Supabase Auth.';
+                }
             }
 
             const toast = document.getElementById('saveToast');
-            toast.innerHTML = '<i class="ri-checkbox-circle-line" style="font-size: 1.2rem;"></i> Settings successfully saved and applied!';
+            if (authSaveFailed) {
+                const safeErr = String(authSaveFailed).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+                toast.style.background = '#fef2f2';
+                toast.style.border = '1px solid #fecaca';
+                toast.style.color = '#b91c1c';
+                toast.innerHTML = `<i class="ri-error-warning-line" style="font-size: 1.2rem;"></i> ${safeErr}`;
+            } else {
+                toast.style.background = '#f0fdf4';
+                toast.style.border = '1px solid #86efac';
+                toast.style.color = '#166534';
+                toast.innerHTML = '<i class="ri-checkbox-circle-line" style="font-size: 1.2rem;"></i> Settings successfully saved and applied!';
+            }
             toast.style.display = 'flex';
             setTimeout(() => {
                 toast.style.display = 'none';

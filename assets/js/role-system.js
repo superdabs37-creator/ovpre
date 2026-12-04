@@ -824,16 +824,10 @@
             document.documentElement.classList.remove('role-faculty-extensionist');
             document.body.classList.remove('role-faculty-extensionist');
 
-            const monthlyBadge = document.getElementById('monthlySubmissionTotalBadge');
-            if (monthlyBadge) {
-                monthlyBadge.innerHTML = '<i class="ri-bar-chart-box-line" style="color: #16a34a;"></i> 203 Total Submissions';
-            }
             const kpiRes = document.getElementById('kpiResearchProposals');
             if (kpiRes) kpiRes.style.display = '';
             const kpiExt = document.getElementById('kpiExtensionPrograms');
             if (kpiExt) kpiExt.style.display = '';
-            const kpiAcc = document.getElementById('kpiAccomplishmentCount');
-            if (kpiAcc) kpiAcc.textContent = '45';
             const usersCard = document.getElementById('kpiUsersCard');
             if (usersCard) {
                 if (config.roleName === 'Super Admin') usersCard.style.removeProperty('display');

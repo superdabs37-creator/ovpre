@@ -1180,12 +1180,16 @@
                 p.executive_name = fullname || 'Super Administrator';
                 p.executive_approved_at = today;
                 supabaseUpdates.status_remarks = finalRemark;
+                supabaseUpdates.executive_remarks = finalRemark;
+                supabaseUpdates.executive_name = p.executive_name;
+                supabaseUpdates.executive_approved_at = today;
                 if (isApprove) {
                     p.status = 'Approved';
                     p.stage = 'Completed';
                     p.progress_status = 'Ongoing';
                     supabaseUpdates.status = 'Approved';
                     supabaseUpdates.workflow_stage = 'Completed';
+                    supabaseUpdates.progress_status = 'Ongoing';
                     OVPRE.toast('Final Executive Approval granted! Extension project is officially approved.', 'success');
                 } else {
                     p.status = 'Declined';
@@ -1283,11 +1287,12 @@
                     </div>
                 `;
             }
-            if (p.executive_remarks) {
+            const effectiveExecRemarks = p.executive_remarks || ((p.status === 'Approved' || p.status === 'Completed') && p.status_remarks ? p.status_remarks : '');
+            if (effectiveExecRemarks) {
                 trail.innerHTML += `
                     <div style="background: #faf5ff; border-left: 4px solid #9333ea; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
                         <strong>Stage 3: Super Admin Final Approval</strong>
-                        <p style="margin: 4px 0;">${OVPRE.h(p.executive_remarks)}</p>
+                        <p style="margin: 4px 0;">${OVPRE.h(effectiveExecRemarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.executive_name || 'Executive')} | ${OVPRE.date(p.executive_approved_at || p.created_at)}</small>
                     </div>
                 `;
