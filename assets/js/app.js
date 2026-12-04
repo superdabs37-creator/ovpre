@@ -1396,8 +1396,8 @@ function getAppActivityRole() {
         const raw = String((u && u.role) || '').trim().toLowerCase();
         if (!raw || raw.includes('super admin')) return 'Super Admin';
         if (raw.includes('ovpre admin')) return 'OVPRE Admin';
-        if (raw.includes('research director')) return 'Research Director';
-        if (raw.includes('extension director')) return 'Extension Director';
+        if (raw.includes('research director') || raw.includes('director research')) return 'Research Director';
+        if (raw.includes('extension director') || raw.includes('director extension')) return 'Extension Director';
         if (raw.includes('research coordinator') || (raw.includes('riuh') && raw.includes('research'))) return 'Research Coordinator';
         if (raw.includes('extension coordinator') || raw.includes('extensionist coordinator') || (raw.includes('riuh') && raw.includes('extension'))) return 'Extension Coordinator';
         if (raw.includes('council')) return 'COUNCIL Research';

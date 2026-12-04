@@ -682,7 +682,7 @@
             const queueSub = document.getElementById('queueSubtitle');
             if (queueSub) {
                 if (config.roleName === 'Research Director') {
-                    queueSub.textContent = 'Research proposals endorsed by College Coordinators and Research Director awaiting Final Executive Grant Release & Activation.';
+                    queueSub.textContent = 'COUNCIL-endorsed research proposals across all colleges awaiting Research Director evaluation before Executive Final Approval.';
                 } else if (config.roleName === 'Research Coordinator') {
                     queueSub.textContent = 'Research proposals awaiting College Coordinator endorsement and Executive Grant Release.';
                 } else if (config.roleName === 'COUNCIL Research') {
@@ -868,7 +868,7 @@
                 if (sub) sub.textContent = `Stage 2 (${deptBadge || 'Department'} COUNCIL): Review Coordinator-endorsed research proposals, endorse to Research Director, or decline.`;
             } else if (config.roleName === 'Research Director') {
                 if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #1d4ed8; background: #eff6ff; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">Director Review &amp; Approval</span>`;
-                if (sub) sub.textContent = `Stage 2: Evaluate Coordinator-endorsed research proposals from faculty across all colleges, enter evaluation rating and budget allocation, and endorse to Executive VP.`;
+                if (sub) sub.textContent = `Stage 3 (Research Division): Evaluate COUNCIL-endorsed research proposals across all colleges, enter evaluation rating and grant allocation, and endorse for Executive Final Approval.`;
             } else if (config.roleName === 'Super Admin' || config.roleName === 'OVPRE Admin') {
                 if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #7e22ce; background: #faf5ff; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">Executive Oversight</span>`;
                 if (sub) sub.innerHTML = `Academic Pipeline: Faculty Researcher &rarr; College Coordinator &rarr; Research Director &rarr; Executive Final Approval`;

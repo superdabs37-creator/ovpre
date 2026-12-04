@@ -176,14 +176,34 @@
     </div>
 
     <script>
+        function getBackupRoleScope() {
+            let u = null;
+            try { u = JSON.parse(sessionStorage.getItem('irecord_user') || 'null'); } catch (e) {}
+            const role = (u && u.role) ? String(u.role) : '';
+            const lower = role.toLowerCase();
+            const isResearchOnly = (lower.includes('research') && lower.includes('director')) || role === 'Research Director';
+            const isExtensionOnly = (lower.includes('extension') && lower.includes('director')) || role === 'Extension Director';
+            const isAdmin = (role === 'Super Admin' || role === 'OVPRE Admin' || (!isResearchOnly && !isExtensionOnly));
+            return { role, isResearchOnly, isExtensionOnly, isAdmin };
+        }
+        function isBackupDocVisibleForScope(d, scope) {
+            const cat = String((d && (d.category_name || d.category)) || '').toLowerCase();
+            const text = `${(d && d.title) || ''} ${(d && d.description) || ''} ${(d && (d.original_filename || d.filename)) || ''} ${(d && d.author) || ''}`.toLowerCase();
+            const isExt = cat.includes('extension') || /extension project|community outreach|faculty extensionist/.test(text);
+            const isRes = cat.includes('research') || /research paper|research proposal|faculty researcher/.test(text);
+            if (scope.isResearchOnly && isExt) return false;
+            if (scope.isExtensionOnly && isRes) return false;
+            return true;
+        }
         async function downloadDatabaseSnapshot() {
-            let users = JSON.parse('[]');
+            const scope = getBackupRoleScope();
+            let users = [];
             let research = [], extension = [], documents = [], announcements = [], activities = [];
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 const [u, r, e, d, a, act] = await Promise.all([
-                    OVPRE_SUPABASE.fetchUsers ? OVPRE_SUPABASE.fetchUsers() : null,
-                    OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : null,
-                    OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : null,
+                    (scope.isAdmin && OVPRE_SUPABASE.fetchUsers) ? OVPRE_SUPABASE.fetchUsers() : null,
+                    (!scope.isExtensionOnly && OVPRE_SUPABASE.fetchResearchProjects) ? OVPRE_SUPABASE.fetchResearchProjects() : null,
+                    (!scope.isResearchOnly && OVPRE_SUPABASE.fetchExtensionProjects) ? OVPRE_SUPABASE.fetchExtensionProjects() : null,
                     OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : null,
                     OVPRE_SUPABASE.fetchAnnouncements ? OVPRE_SUPABASE.fetchAnnouncements() : null,
                     OVPRE_SUPABASE.fetchActivities ? OVPRE_SUPABASE.fetchActivities() : null
@@ -191,7 +211,12 @@
                 if (Array.isArray(u)) users = u;
                 if (Array.isArray(r)) research = r;
                 if (Array.isArray(e)) extension = e;
-                if (Array.isArray(d)) documents = d;
+                if (Array.isArray(d)) {
+                    documents = d.filter(raw => {
+                        const doc = OVPRE_SUPABASE.mapDocumentToLocal ? OVPRE_SUPABASE.mapDocumentToLocal(raw) : raw;
+                        return isBackupDocVisibleForScope(doc, scope);
+                    });
+                }
                 if (Array.isArray(a)) announcements = a;
                 if (Array.isArray(act)) activities = act;
             }
@@ -242,7 +267,7 @@
             reader.onload = function(evt) {
                 try {
                     const parsed = JSON.parse(evt.target.result);
-                    if (parsed.format === 'ovpre-database-backup-v1' && parsed.tables) {
+                    if ((parsed.format === 'ovpre-database-backup-v1' || parsed.format === 'ovpre-database-backup-v2') && parsed.tables) {
                         showAlert('success', '<i class="ri-checkbox-circle-line" style="font-size: 1.3rem;"></i> Backup recovery completed: institutional snapshot merged into system successfully.');
                         document.getElementById('restoreForm').reset();
                     } else {
@@ -255,28 +280,127 @@
             reader.readAsText(file);
         }
 
-        function unarchiveRecord(id, title) {
-            const row = document.getElementById(`arcRow-${id}`);
-            if (row) {
-                row.remove();
-                const remaining = document.querySelectorAll('#archiveBody tr').length;
-                document.getElementById('archiveCountBadge').textContent = `${remaining} Archived Records`;
-                showAlert('success', `<i class="ri-checkbox-circle-line" style="font-size: 1.3rem;"></i> Record "${title}" unarchived and restored to active records.`);
-            }
+        function escapeBackupHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
         }
 
-        window.handleBulkArchiveSubmit = function(e) {
+        async function restoreArchivedItemInSupabase(kind, rawId) {
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady() || !/^\d+$/.test(String(rawId))) return true;
+            const idNum = Number(rawId);
+            if (kind === 'research' && typeof OVPRE_SUPABASE.archiveResearchProject === 'function') {
+                return Boolean(await OVPRE_SUPABASE.archiveResearchProject(idNum, false));
+            }
+            if (kind === 'extension' && typeof OVPRE_SUPABASE.archiveExtensionProject === 'function') {
+                return Boolean(await OVPRE_SUPABASE.archiveExtensionProject(idNum, false));
+            }
+            if (kind === 'document' && typeof OVPRE_SUPABASE.updateDocument === 'function') {
+                return Boolean(await OVPRE_SUPABASE.updateDocument(idNum, { archived_at: null }));
+            }
+            return true;
+        }
+
+        async function loadArchivedRecordsForBackup() {
+            const tbody = document.getElementById('archiveBody');
+            const badge = document.getElementById('archiveCountBadge');
+            if (!tbody) return;
+            const scope = getBackupRoleScope();
+            const rows = [];
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const [res, ext, docs] = await Promise.all([
+                    (!scope.isExtensionOnly && OVPRE_SUPABASE.fetchResearchProjects) ? OVPRE_SUPABASE.fetchResearchProjects() : null,
+                    (!scope.isResearchOnly && OVPRE_SUPABASE.fetchExtensionProjects) ? OVPRE_SUPABASE.fetchExtensionProjects() : null,
+                    OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : null
+                ]);
+                if (Array.isArray(res) && !scope.isExtensionOnly) {
+                    res.filter(r => r && r.archived_at).forEach(r => rows.push({
+                        rowKey: `res-${r.id}`, kind: 'research', rawId: r.id, title: r.title || 'Untitled Research',
+                        file: 'Research Proposal Record', by: r.researchers || 'Research Division',
+                        date: String(r.archived_at).slice(0, 10), reason: r.status_remarks || r.status || 'Archived'
+                    }));
+                }
+                if (Array.isArray(ext) && !scope.isResearchOnly) {
+                    ext.filter(e => e && e.archived_at).forEach(e => rows.push({
+                        rowKey: `ext-${e.id}`, kind: 'extension', rawId: e.id, title: e.project_title || e.title || 'Untitled Extension',
+                        file: 'Extension Project Record', by: e.coordinator || 'Extension Division',
+                        date: String(e.archived_at).slice(0, 10), reason: e.status_remarks || e.status || 'Archived'
+                    }));
+                }
+                if (Array.isArray(docs)) {
+                    docs.filter(d => d && d.archived_at).forEach(raw => {
+                        const d = OVPRE_SUPABASE.mapDocumentToLocal ? OVPRE_SUPABASE.mapDocumentToLocal(raw) : raw;
+                        if (!isBackupDocVisibleForScope(d, scope)) return;
+                        rows.push({
+                            rowKey: `doc-${raw.id}`, kind: 'document', rawId: raw.id, title: d.title || d.original_filename || 'Archived Document',
+                            file: d.original_filename || d.filename || 'Document Record', by: d.author || 'Repository User',
+                            date: String(raw.archived_at).slice(0, 10), reason: d.status_remarks || d.status || 'Archived'
+                        });
+                    });
+                }
+            }
+            tbody.replaceChildren();
+            if (badge) badge.textContent = `${rows.length} Archived Records`;
+            if (!rows.length) {
+                tbody.innerHTML = '<tr data-pagination-empty><td colspan="7" style="text-align: center; padding: 28px; color: #64748b;">No archived records found in your scope.</td></tr>';
+                return;
+            }
+            rows.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.id = `arcRow-${item.rowKey}`;
+                tr.setAttribute('data-table-row', '');
+                tr.setAttribute('data-record-kind', item.kind);
+                tr.setAttribute('data-record-id', String(item.rawId));
+                tr.innerHTML = `
+                    <td class="table-checkbox-col" style="text-align: center; padding: 12px 8px;">
+                        <input form="bulk-archiveTable" type="checkbox" value="${escapeBackupHtml(item.rowKey)}" data-row-select="archiveTable" aria-label="Select ${escapeBackupHtml(item.title)}">
+                    </td>
+                    <td style="padding: 12px;"><strong>${escapeBackupHtml(item.title)}</strong></td>
+                    <td style="padding: 12px; color: #475569; font-size: 0.85rem;">${escapeBackupHtml(item.file)}</td>
+                    <td style="padding: 12px; color: #475569; font-size: 0.85rem;">${escapeBackupHtml(item.by)}</td>
+                    <td style="padding: 12px; color: #64748b; font-size: 0.84rem;">${escapeBackupHtml(item.date)}</td>
+                    <td style="padding: 12px; color: #64748b; font-size: 0.84rem;">${escapeBackupHtml(item.reason)}</td>
+                    <td style="padding: 12px; text-align: right;">
+                        <button type="button" class="ghost-btn action-btn" onclick="unarchiveRecord('${escapeBackupHtml(item.rowKey)}', '${escapeBackupHtml(item.title).replace(/'/g, '&#39;')}', '${escapeBackupHtml(item.kind)}', '${escapeBackupHtml(item.rawId)}')" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; padding: 5px 11px; border-radius: 7px; font-weight: 600; font-size: 0.8rem; cursor: pointer;"><i class="ri-arrow-go-back-line"></i> Restore</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadArchivedRecordsForBackup);
+
+        async function unarchiveRecord(id, title, kind, rawId) {
+            const row = document.getElementById(`arcRow-${id}`);
+            const rKind = kind || (row && row.getAttribute('data-record-kind')) || '';
+            const rRawId = rawId || (row && row.getAttribute('data-record-id')) || id;
+            const ok = await restoreArchivedItemInSupabase(rKind, rRawId);
+            if (!ok) {
+                showAlert('error', '<i class="ri-error-warning-line" style="font-size: 1.3rem;"></i> Unable to restore record in Supabase. Check permissions or try again.');
+                return;
+            }
+            if (row) row.remove();
+            const remaining = document.querySelectorAll('#archiveBody tr[data-record-kind]').length;
+            document.getElementById('archiveCountBadge').textContent = `${remaining} Archived Records`;
+            showAlert('success', `<i class="ri-checkbox-circle-line" style="font-size: 1.3rem;"></i> Record "${escapeBackupHtml(title)}" unarchived and restored to active records.`);
+        }
+
+        window.handleBulkArchiveSubmit = async function(e) {
             e.preventDefault();
             const checkedBoxes = Array.from(document.querySelectorAll('#archiveTable [data-row-select]:checked'));
             if (!checkedBoxes.length) {
                 showAlert('error', '<i class="ri-error-warning-line" style="font-size: 1.3rem;"></i> Please select at least one record to unarchive.');
                 return;
             }
-            checkedBoxes.forEach(cb => {
+            let restoredCount = 0;
+            for (const cb of checkedBoxes) {
                 const row = cb.closest('tr');
-                if (row) row.remove();
-            });
-            const remaining = document.querySelectorAll('#archiveBody tr').length;
+                const rKind = row ? (row.getAttribute('data-record-kind') || '') : '';
+                const rRawId = row ? (row.getAttribute('data-record-id') || '') : '';
+                const ok = await restoreArchivedItemInSupabase(rKind, rRawId);
+                if (ok && row) {
+                    row.remove();
+                    restoredCount++;
+                }
+            }
+            const remaining = document.querySelectorAll('#archiveBody tr[data-record-kind]').length;
             document.getElementById('archiveCountBadge').textContent = `${remaining} Archived Records`;
             const tb = document.querySelector('[data-selection-toolbar="archiveTable"]');
             if (tb) {
@@ -289,7 +413,11 @@
                 selectAll.checked = false;
                 selectAll.indeterminate = false;
             }
-            showAlert('success', `<i class="ri-checkbox-circle-line" style="font-size: 1.3rem;"></i> ${checkedBoxes.length} record(s) unarchived and restored to active records.`);
+            if (restoredCount > 0) {
+                showAlert('success', `<i class="ri-checkbox-circle-line" style="font-size: 1.3rem;"></i> ${restoredCount} record(s) unarchived and restored to active records.`);
+            } else {
+                showAlert('error', '<i class="ri-error-warning-line" style="font-size: 1.3rem;"></i> Unable to restore selected records in Supabase.');
+            }
         };
 
         function showAlert(type, html) {

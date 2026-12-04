@@ -205,19 +205,24 @@
             if (aud === 'council' || aud === 'council research' || aud === 'other authorized users') return scope.role === 'COUNCIL Research';
             if (aud === 'research director') return scope.role === 'Research Director';
             if (aud === 'extension director') return scope.role === 'Extension Director';
+            if (aud === 'directors') return scope.role === 'Research Director' || scope.role === 'Extension Director';
             if (aud === 'research coordinators' || aud === 'riuh/coordinator research' || aud === 'research coordinator') {
                 return scope.role === 'Research Coordinator';
             }
             if (aud === 'extension coordinators' || aud === 'riuh/coordinator extension' || aud === 'extension coordinator' || aud === 'extensionist coordinator') {
                 return scope.role === 'Extension Coordinator';
             }
-            if (aud === 'faculty researchers' || aud === 'faculty researcher') {
+            if (aud === 'coordinators') return scope.role === 'Research Coordinator' || scope.role === 'Extension Coordinator';
+            if (aud === 'faculty researchers' || aud === 'faculty researcher' || aud === 'researchers') {
                 return scope.role === 'Faculty Researcher' || scope.role === 'Researcher';
             }
             if (aud === 'faculty extensionists' || aud === 'faculty extensionist') {
                 return scope.role === 'Faculty Extensionist' || scope.role === 'Extensionist';
             }
-            return true;
+            if (aud === 'staff' || aud === 'ovpre staff') {
+                return scope.isAdmin || scope.role.includes('Director') || scope.role.includes('Coordinator');
+            }
+            return false;
         }
 
         function executeSearch(e) {

@@ -385,6 +385,7 @@
                 funding_source: r.funding_source || 'Institutional Research Grant',
                 budget: Number(r.grant_amount || 0),
                 approved_budget: Number(r.grant_amount || 0),
+                evaluation_rating: (r.aihr_score !== undefined && r.aihr_score !== null) ? r.aihr_score : ((r.evaluation_rating !== undefined && r.evaluation_rating !== null) ? r.evaluation_rating : ''),
                 stage: r.workflow_stage || (r.status === 'Approved' ? 'Completed' : 'Stage 1: Coordinator Screening'),
                 status: r.status || 'Pending Coordinator Review',
                 progress_status: r.progress_status || (r.status === 'Approved' ? 'Completed' : 'Planning'),
@@ -398,9 +399,19 @@
                 submitted_by_email: sub && sub.email ? String(sub.email).toLowerCase() : '',
                 from_supabase: true,
                 archived: Boolean(r.archived_at),
+                status_remarks: r.status_remarks || '',
                 coordinator_remarks: r.coordinator_remarks || '',
+                coordinator_name: r.coordinator_name || '',
+                coordinator_reviewed_at: r.coordinator_reviewed_at || '',
+                council_remarks: r.council_remarks || '',
+                council_name: r.council_name || '',
+                council_reviewed_at: r.council_reviewed_at || '',
                 director_remarks: r.director_remarks || '',
-                executive_remarks: r.executive_remarks || ''
+                director_name: r.director_name || '',
+                director_reviewed_at: r.director_reviewed_at || '',
+                executive_remarks: r.executive_remarks || '',
+                executive_name: r.executive_name || '',
+                executive_approved_at: r.executive_approved_at || ''
             };
         },
 
@@ -577,12 +588,27 @@
         updateResearchProject: async function (id, updates) {
             if (!client) return null;
             try {
-                const { data, error } = await client
-                    .from('research_projects')
-                    .update(updates)
-                    .eq('id', id)
-                    .select();
-                if (error) throw error;
+                const payload = Object.assign({}, updates);
+                let data = null;
+                for (let attempt = 0; attempt < 5; attempt++) {
+                    const res = await client
+                        .from('research_projects')
+                        .update(payload)
+                        .eq('id', id)
+                        .select();
+                    if (!res.error) {
+                        data = res.data;
+                        break;
+                    }
+                    const msg = String(res.error.message || '');
+                    const missingMatch = msg.match(/Could not find the '([^']+)' column|column ["']?([a-zA-Z0-9_]+)["']? of relation/i);
+                    const missingCol = missingMatch && (missingMatch[1] || missingMatch[2]);
+                    if (missingCol && Object.prototype.hasOwnProperty.call(payload, missingCol)) {
+                        delete payload[missingCol];
+                        continue;
+                    }
+                    throw res.error;
+                }
                 const updated = data ? data[0] : null;
                 if (updated) {
                     OVPRE_SUPABASE.broadcastChange('research_projects', 'UPDATE', updated, {
