@@ -99,7 +99,8 @@
             flex-direction: column;
             align-items: center;
             gap: 4px;
-            cursor: pointer;
+            cursor: default;
+            user-select: none;
             position: relative;
             flex: 1;
         }
@@ -895,27 +896,27 @@
 
     <!-- Stepper Navigation -->
     <nav class="stepper-nav" aria-label="Registration steps">
-        <div class="step-node active" data-step="1" onclick="jumpToStep(1)">
+        <div class="step-node active" data-step="1">
             <div class="step-circle">1</div>
             <span class="step-name">Account Type</span>
         </div>
-        <div class="step-node" data-step="2" onclick="jumpToStep(2)">
+        <div class="step-node" data-step="2">
             <div class="step-circle">2</div>
             <span class="step-name">Basic Info</span>
         </div>
-        <div class="step-node" data-step="3" onclick="jumpToStep(3)">
+        <div class="step-node" data-step="3">
             <div class="step-circle">3</div>
             <span class="step-name">Email</span>
         </div>
-        <div class="step-node" data-step="4" onclick="jumpToStep(4)">
+        <div class="step-node" data-step="4">
             <div class="step-circle">4</div>
             <span class="step-name">Password</span>
         </div>
-        <div class="step-node" data-step="5" onclick="jumpToStep(5)">
+        <div class="step-node" data-step="5">
             <div class="step-circle">5</div>
             <span class="step-name">Verification</span>
         </div>
-        <div class="step-node" data-step="6" onclick="jumpToStep(6)">
+        <div class="step-node" data-step="6">
             <div class="step-circle">6</div>
             <span class="step-name">Review &amp; Complete</span>
         </div>
@@ -1761,14 +1762,6 @@
                 deptSelect.setAttribute('required', 'required');
             }
             if (recapCollegeRow) recapCollegeRow.style.display = 'flex';
-        }
-    }
-
-    function jumpToStep(step) {
-        if (step < currentStep) {
-            goToStep(step);
-        } else if (validateStep(currentStep)) {
-            goToStep(step);
         }
     }
 
