@@ -1486,7 +1486,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="role-modal-header" style="flex-shrink: 0;">
             <div>
                 <h3 id="modalTermsTitle"><i class="ri-shield-check-line" style="color: var(--reg-green);"></i> <span id="termsModalHeaderTitle">Terms and Conditions</span></h3>
-                <p>Pamantasan ng Lungsod ng San Pablo &bull; Office of the Vice President for Research and Extension</p>
+                <p>Dalubhasaan ng Lungsod ng San Pablo &bull; Office of the Vice President for Research and Extension</p>
             </div>
             <button type="button" class="role-modal-close" onclick="closeTermsModal()" aria-label="Close modal">
                 <i class="ri-close-line"></i>
@@ -1509,7 +1509,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div id="contentTerms">
                 <div class="policy-content-block">
                     <h4><i class="ri-government-line" style="color: var(--reg-green);"></i> 1. Acceptance and Purpose</h4>
-                    <p>Welcome to <strong>I-Record</strong>, the official research and extension repository and management system of the <strong>Pamantasan ng Lungsod ng San Pablo - Office of the Vice President for Research and Extension (PLSP OVPRE)</strong>. By creating an account and accessing this system, you agree to comply with and be bound by these Terms and Conditions and all applicable university policies and Philippine laws.</p>
+                    <p>Welcome to <strong>I-Record</strong>, the official research and extension repository and management system of the <strong>Dalubhasaan ng Lungsod ng San Pablo - Office of the Vice President for Research and Extension (PLSP OVPRE)</strong>. By creating an account and accessing this system, you agree to comply with and be bound by these Terms and Conditions and all applicable university policies and Philippine laws.</p>
                 </div>
 
                 <div class="policy-content-block">

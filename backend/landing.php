@@ -62,7 +62,7 @@ $pageTitle = "I-Record | Office of the Vice President for Research and Extension
             <div class="hero-identity">
                 <div class="welcome-logos">
                 <img src="assets/img/dlsp-seal.jpg" alt="Dalubhasaan ng Lungsod ng San Pablo seal">
-                <img src="assets/img/ovpre-logo.jpg" alt="Pamantasan ng Lungsod ng San Pablo OVPRE seal">
+                <img src="assets/img/ovpre-logo.jpg" alt="Dalubhasaan ng Lungsod ng San Pablo OVPRE seal">
                 </div>
                 <span class="welcome-text">OFFICE OF THE VICE PRESIDENT FOR RESEARCH AND EXTENSION</span>
             </div>
@@ -280,7 +280,7 @@ $pageTitle = "I-Record | Office of the Vice President for Research and Extension
                     <strong>Office</strong>
 
                     <p>
-                        Pamantasan ng Lungsod ng San Pablo
+                        Dalubhasaan ng Lungsod ng San Pablo
                     </p>
                 </div>
 

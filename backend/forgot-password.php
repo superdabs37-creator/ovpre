@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                               . "If you did not request a password reset, please ignore this email or inform your administrator immediately.\n\n"
                               . "Regards,\n"
                               . "Office of the Vice President for Research and Extension (OVPRE)\n"
-                              . "Pamantasan ng Lungsod ng San Pablo";
+                              . "Dalubhasaan ng Lungsod ng San Pablo";
 
                         $sent = send_app_email((string) $user['email'], APP_NAME . ' - Password Reset Verification Code', $body);
                         log_login_event($userId, (string) $user['username'], $sent ? 'Password reset code sent' : 'Password reset email failed');

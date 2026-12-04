@@ -1,4 +1,4 @@
-# Pamantasan ng Lungsod ng San Pablo (PLSP)
+# Dalubhasaan ng Lungsod ng San Pablo (PLSP)
 ## Office of the Vice President for Research and Extension (OVPRE) Management Information System
 
 A centralized web-based Research and Extension Management Information System designed to facilitate, streamline, and monitor institutional research proposals, extension projects, accomplishment reports, deliverables, and academic documentations.
