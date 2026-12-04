@@ -535,6 +535,22 @@
             return false;
         }
 
+        function canModifyResearchArchive(p) {
+            if (!p) return false;
+            const userRole = getCurrentUserRole();
+            if (userRole === 'Super Admin' || userRole === 'OVPRE Admin' || userRole === 'Research Director') {
+                return true;
+            }
+            if (userRole === 'Research Coordinator' || userRole === 'COUNCIL Research') {
+                return isSameDepartment(p, getCurrentUserObj()) || isMyProposal(p);
+            }
+            if (userRole === 'Faculty Researcher' || userRole === 'Researcher') {
+                const st = String(p.status || 'Pending Coordinator Review');
+                return isMyProposal(p) && ['Draft', 'Pending Coordinator Review', 'Needs Revision'].includes(st);
+            }
+            return false;
+        }
+
         function setResearchScope(scope) {
             const userRole = getCurrentUserRole();
             const isFaculty = (userRole === 'Faculty Researcher' || userRole === 'Researcher');
@@ -690,9 +706,10 @@
                             </div>
                         `;
                     } else {
+                        const allowRestore = canModifyResearchArchive(p);
                         actionsHtml = `
                             <div style="display: flex; gap: 6px; align-items: center; justify-content: center;">
-                                <button class="ghost-btn action-btn" type="button" onclick="restoreProject(${p.id})"><i class="ri-arrow-go-back-line"></i><span>Restore</span></button>
+                                ${allowRestore ? `<button class="ghost-btn action-btn" type="button" onclick="restoreProject(${p.id})"><i class="ri-arrow-go-back-line"></i><span>Restore</span></button>` : ''}
                                 <button type="button" onclick="openDetailsModal(${p.id})" style="height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);" onmouseover="this.style.borderColor='#15803d'; this.style.color='#15803d'; this.style.background='#f0fdf4';" onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='#334155'; this.style.background='#ffffff';"><i class="ri-eye-line" style="font-size: 0.88rem;"></i><span>Details</span></button>
                             </div>
                         `;
@@ -741,7 +758,7 @@
             }
         }
 
-        window.handleBulkResearchSubmit = function(e) {
+        window.handleBulkResearchSubmit = async function(e) {
             e.preventDefault();
             const checkedBoxes = Array.from(document.querySelectorAll('#researchProjectsTable [data-row-select]:checked'));
             const ids = checkedBoxes.map(c => Number(c.value));
@@ -754,27 +771,40 @@
             const all = getProjects();
 
             if (action === 'delete') {
+                const userRole = getCurrentUserRole();
+                if (userRole !== 'Super Admin' && userRole !== 'OVPRE Admin') {
+                    OVPRE.toast('Only OVPRE Executive Admins can permanently delete research proposals.', 'error');
+                    return;
+                }
                 const remaining = all.filter(p => !ids.includes(Number(p.id)));
                 saveProjects(remaining);
-                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                    ids.forEach(id => {
-                        try { if (OVPRE_SUPABASE.deleteResearchProject) OVPRE_SUPABASE.deleteResearchProject(id); } catch (err) {}
-                    });
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && OVPRE_SUPABASE.deleteResearchProject) {
+                    await Promise.all(ids.map(id => OVPRE_SUPABASE.deleteResearchProject(id).catch(() => null)));
                 }
                 OVPRE.toast(`${ids.length} proposal(s) permanently deleted.`, 'success');
                 renderTable();
                 return;
             }
 
-            ids.forEach(id => {
+            const targetArchived = (action === 'archive');
+            let updatedCount = 0;
+            let firstError = '';
+            for (const id of ids) {
                 const item = all.find(p => p.id === id);
-                if (item) item.archived = (action === 'archive');
-                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                    OVPRE_SUPABASE.archiveResearchProject(id, action === 'archive');
+                const res = await persistProposalArchiveFlag(item, targetArchived);
+                if (res.ok) {
+                    updatedCount++;
+                } else if (!firstError && res.message) {
+                    firstError = res.message;
                 }
-            });
+            }
             saveProjects(all);
-            OVPRE.toast(action === 'archive' ? `${ids.length} proposal(s) archived successfully.` : `${ids.length} proposal(s) restored to active proposals.`, 'success');
+            if (updatedCount > 0) {
+                const msg = action === 'archive' ? `${updatedCount} proposal(s) archived successfully.` : `${updatedCount} proposal(s) restored to active proposals.`;
+                OVPRE.toast(firstError ? `${msg} Some selected items were skipped.` : msg, firstError ? 'warning' : 'success');
+            } else if (firstError) {
+                OVPRE.toast(firstError, 'error');
+            }
             renderTable();
         };
 
@@ -919,12 +949,16 @@
         async function handleResubmitResearchProposal(event) {
             event.preventDefault();
             const userRole = getCurrentUserRole();
-            if (userRole !== 'Faculty Researcher' && userRole !== 'Researcher') {
-                OVPRE.toast('Access Denied: Only faculty proponents can resubmit proposals.', 'error');
+            if (userRole !== 'Faculty Researcher' && userRole !== 'Researcher' && userRole !== 'Research Coordinator') {
+                OVPRE.toast('Access Denied: Only proponents can resubmit proposals.', 'error');
                 return;
             }
 
             const id = Number(document.getElementById('resubmitProjId').value);
+            const all = getProjects();
+            const p = all.find(item => item.id === id);
+            if (!p) return;
+
             const title = document.getElementById('resubmitTitle').value.trim();
             const researchers = document.getElementById('resubmitResearchers').value.trim();
             const college = document.getElementById('resubmitCollege').value;
@@ -934,10 +968,6 @@
             const abstract = document.getElementById('resubmitAbstract').value.trim();
             const fileInput = document.getElementById('resubmitFile');
             const file = fileInput && fileInput.files && fileInput.files[0];
-
-            const all = getProjects();
-            const p = all.find(item => item.id === id);
-            if (!p) return;
 
             let docFilename = p.document_filename;
             let docUrl = p.document_url || ''; let docId = p.document_id || null;
@@ -966,6 +996,7 @@
                 }
             }
 
+            const prevSnapshot = Object.assign({}, p);
             p.title = title;
             p.researchers = researchers;
             p.college = college;
@@ -984,11 +1015,9 @@
             p.stage = nextStage;
             p.resubmitted_at = new Date().toISOString().slice(0, 10);
 
-            saveProjects(all);
-
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
-                    await OVPRE_SUPABASE.updateResearchProject(p.id, {
+                    const updated = await OVPRE_SUPABASE.updateResearchProject(p.id, {
                         title,
                         researchers,
                         abstract,
@@ -998,10 +1027,22 @@
                         workflow_stage: nextStage,
                         status_remarks: 'Revised and resubmitted by proponent'
                     });
+                    if (!updated) {
+                        Object.assign(p, prevSnapshot);
+                        saveProjects(all);
+                        OVPRE.toast('Unable to save revised proposal to the server. Please try again.', 'error');
+                        return;
+                    }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] update error:', e);
+                    Object.assign(p, prevSnapshot);
+                    saveProjects(all);
+                    OVPRE.toast('Unable to save revised proposal to the server. Please try again.', 'error');
+                    return;
                 }
             }
+
+            saveProjects(all);
 
             OVPRE.closeModal('resubmitResearchModal');
             OVPRE.toast('Revised research proposal resubmitted to ' + (isCoordResubmit ? 'COUNCIL Research' : 'College Coordinator') + ' successfully!', 'success');
@@ -1251,10 +1292,17 @@
             }
 
             const archBtn = document.getElementById('detailArchiveBtn');
-            if (p.archived) {
-                archBtn.innerHTML = '<i class="ri-arrow-go-back-line" style="font-size: 0.92rem;"></i> <span>Restore</span>';
-            } else {
-                archBtn.innerHTML = '<i class="ri-archive-line" style="font-size: 0.92rem;"></i> <span>Archive</span>';
+            if (archBtn) {
+                if (canModifyResearchArchive(p)) {
+                    archBtn.style.display = 'inline-flex';
+                    if (p.archived) {
+                        archBtn.innerHTML = '<i class="ri-arrow-go-back-line" style="font-size: 0.92rem;"></i> <span>Restore</span>';
+                    } else {
+                        archBtn.innerHTML = '<i class="ri-archive-line" style="font-size: 0.92rem;"></i> <span>Archive</span>';
+                    }
+                } else {
+                    archBtn.style.display = 'none';
+                }
             }
 
             const wfActions = document.getElementById('detailWorkflowActions');
@@ -1362,23 +1410,63 @@
             OVPRE.openModal('detailsModal');
         }
 
-        function toggleArchiveFromDetails() {
+        async function persistProposalArchiveFlag(p, targetArchived) {
+            if (!p) return { ok: false, reason: 'not_found', message: 'Proposal not found.' };
+            if (!canModifyResearchArchive(p)) {
+                return {
+                    ok: false,
+                    reason: 'forbidden',
+                    message: 'Only proposals in Draft, Pending Coordinator Review, or Needs Revision can be archived or restored by a proponent.'
+                };
+            }
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && typeof OVPRE_SUPABASE.archiveResearchProject === 'function') {
+                try {
+                    const updated = await OVPRE_SUPABASE.archiveResearchProject(p.id, targetArchived);
+                    if (!updated) {
+                        return {
+                            ok: false,
+                            reason: 'server_rejected',
+                            message: 'Unable to update archive status on the server. Please check permissions or try again.'
+                        };
+                    }
+                } catch (err) {
+                    console.warn('[OVPRE Supabase] archiveResearchProject failed:', err);
+                    return {
+                        ok: false,
+                        reason: 'server_rejected',
+                        message: 'Unable to update archive status on the server. Please check permissions or try again.'
+                    };
+                }
+            }
+            p.archived = Boolean(targetArchived);
+            return { ok: true };
+        }
+
+        async function toggleArchiveFromDetails() {
             if (!activeDetailId) return;
             const all = getProjects();
             const p = all.find(item => item.id === activeDetailId);
             if (!p) return;
-            p.archived = !p.archived;
+            const res = await persistProposalArchiveFlag(p, !p.archived);
+            if (!res.ok) {
+                OVPRE.toast(res.message, 'error');
+                return;
+            }
             saveProjects(all);
             OVPRE.closeModal('detailsModal');
             OVPRE.toast(p.archived ? 'Proposal archived successfully.' : 'Proposal restored to active proposals.', 'success');
             renderTable();
         }
 
-        function restoreProject(id) {
+        async function restoreProject(id) {
             const all = getProjects();
             const p = all.find(item => item.id === Number(id));
             if (!p) return;
-            p.archived = false;
+            const res = await persistProposalArchiveFlag(p, false);
+            if (!res.ok) {
+                OVPRE.toast(res.message, 'error');
+                return;
+            }
             saveProjects(all);
             OVPRE.toast('Proposal restored to active proposals.', 'success');
             renderTable();

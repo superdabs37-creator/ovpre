@@ -992,12 +992,14 @@
                 const isResearchReviewer = isAdmin || role.includes('research director') || role.includes('research coordinator') || role.includes('council research');
                 const isExtensionReviewer = isAdmin || role.includes('extension director') || role.includes('extension coordinator');
                 const isReviewer = isResearchReviewer || isExtensionReviewer;
+                const isResearchProponent = role === 'faculty researcher' || role === 'researcher';
+                const isExtensionProponent = role === 'faculty extensionist' || role === 'extensionist';
                 const readKeys = this.getReadNotificationKeys(uid);
 
                 const [dbNotifs, resProjects, extProjects, anns, acts] = await Promise.all([
                     this.fetchNotifications(uid),
-                    (isResearchReviewer || !isReviewer) ? this.fetchResearchProjects() : Promise.resolve([]),
-                    (isExtensionReviewer || !isReviewer) ? this.fetchExtensionProjects() : Promise.resolve([]),
+                    (isResearchReviewer || (!isReviewer && !isExtensionProponent)) ? this.fetchResearchProjects() : Promise.resolve([]),
+                    (isExtensionReviewer || (!isReviewer && !isResearchProponent)) ? this.fetchExtensionProjects() : Promise.resolve([]),
                     typeof this.fetchAnnouncements === 'function' ? this.fetchAnnouncements() : Promise.resolve([]),
                     typeof this.fetchActivities === 'function' ? this.fetchActivities() : Promise.resolve([])
                 ]);
@@ -1076,8 +1078,41 @@
                 }
 
                 if (Array.isArray(anns)) {
+                    const isAnnouncementForRole = function (ann) {
+                        if (!role || isAdmin) return true;
+                        if (uid && ann.posted_by && String(ann.posted_by) === String(uid)) return true;
+                        const aud = String(ann.audience || 'All').trim().toLowerCase();
+                        if (!aud || aud === 'all' || aud === 'everyone') return true;
+                        if (aud === 'all faculty' || aud === 'general academic community' || aud === 'faculty') {
+                            return role === 'faculty researcher' || role === 'researcher' || role === 'faculty extensionist' || role === 'extensionist';
+                        }
+                        if (aud === 'faculty researchers' || aud === 'faculty researcher' || aud === 'researchers') {
+                            return role === 'faculty researcher' || role === 'researcher';
+                        }
+                        if (aud === 'faculty extensionists' || aud === 'faculty extensionist') {
+                            return role === 'faculty extensionist' || role === 'extensionist';
+                        }
+                        if (aud === 'council' || aud === 'council research' || aud === 'other authorized users') {
+                            return role === 'council research';
+                        }
+                        if (aud === 'research director') return role === 'research director';
+                        if (aud === 'extension director') return role === 'extension director';
+                        if (aud === 'directors') return role === 'research director' || role === 'extension director';
+                        if (aud === 'research coordinators' || aud === 'riuh/coordinator research' || aud === 'research coordinator') {
+                            return role === 'research coordinator';
+                        }
+                        if (aud === 'extension coordinators' || aud === 'riuh/coordinator extension' || aud === 'extension coordinator' || aud === 'extensionist coordinator') {
+                            return role === 'extension coordinator';
+                        }
+                        if (aud === 'coordinators') return role === 'research coordinator' || role === 'extension coordinator';
+                        if (aud === 'staff' || aud === 'ovpre staff') {
+                            return isAdmin || role.includes('director') || role.includes('coordinator');
+                        }
+                        return false;
+                    };
                     anns.forEach(function (a) {
                         if (!a || a.archived_at || String(a.status || '').toLowerCase() === 'archived') return;
+                        if (!isAnnouncementForRole(a)) return;
                         const key = 'ann-' + a.id;
                         items.push({
                             id: key,

@@ -1764,7 +1764,7 @@
                 c.res_publications = resSource.filter(r => !r.archived && normalizeDashboardDept(r.department_code || r.college) === code && (String(r.status).toLowerCase().includes('approved') || String(r.status).toLowerCase() === 'completed')).length;
                 c.ext_proposals = extSource.filter(e => !e.archived && normalizeDashboardDept(e.department_code || e.college) === code).length;
                 c.ext_accomplishments = docSource.filter(d => !d.archived && normalizeDashboardDept(d.college || d.department) === code && String(d.status).toLowerCase().includes('approved')).length
-                    + extSource.filter(e => !e.archived && normalizeDashboardDept(e.department_code || e.college) === code && (String(e.status).toLowerCase().includes('approved') || String(e.progress_status).toLowerCase() === 'completed')).length;
+                    + (isResearchOnlyRole ? 0 : extSource.filter(e => !e.archived && normalizeDashboardDept(e.department_code || e.college) === code && (String(e.status).toLowerCase().includes('approved') || String(e.progress_status).toLowerCase() === 'completed')).length);
                 c.total_submissions = c.res_proposals + c.ext_proposals + c.ext_accomplishments;
             });
 
@@ -2614,7 +2614,7 @@
                 const badgeEl = document.getElementById('deptSubmissionsBadge');
                 if (badgeEl) {
                     const myTotal = isResearchOnlyRole
-                        ? (myCol.res_proposals + myCol.res_publications)
+                        ? (myCol.res_proposals + myCol.res_publications + myCol.ext_accomplishments)
                         : (isExtensionOnlyRole ? (myCol.ext_proposals + myCol.ext_accomplishments) : myCol.total_submissions);
                     badgeEl.textContent = `${myTotal} Total Submissions (${userDeptCode})`;
                 }
@@ -3304,7 +3304,7 @@
                                 c.ext_proposals = mappedExt.filter(e => !e.archived && normalizeDashboardDept(e.college) === code).length;
                             }
                             if (mappedDocs) {
-                                c.ext_accomplishments = mappedDocs.filter(d => !d.archived && normalizeDashboardDept(d.college || d.department) === code).length;
+                                c.ext_accomplishments = mappedDocs.filter(d => !d.archived && normalizeDashboardDept(d.college || d.department) === code && String(d.status).toLowerCase().includes('approved')).length;
                             }
                         });
                         const diffSel = document.getElementById('diffChartSelector');

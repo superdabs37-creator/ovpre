@@ -535,25 +535,30 @@
 
             const aud = String(a.audience || 'All').trim().toLowerCase();
             if (!aud || aud === 'all' || aud === 'everyone') return true;
-            if (aud === 'all faculty' || aud === 'general academic community') {
+            if (aud === 'all faculty' || aud === 'general academic community' || aud === 'faculty') {
                 return role === 'Faculty Researcher' || role === 'Researcher' || role === 'Faculty Extensionist' || role === 'Extensionist';
             }
-            if (aud === 'council') return role === 'COUNCIL Research';
+            if (aud === 'council' || aud === 'council research' || aud === 'other authorized users') return role === 'COUNCIL Research';
             if (aud === 'research director') return role === 'Research Director';
             if (aud === 'extension director') return role === 'Extension Director';
+            if (aud === 'directors') return role === 'Research Director' || role === 'Extension Director';
             if (aud === 'research coordinators' || aud === 'riuh/coordinator research' || aud === 'research coordinator') {
                 return role === 'Research Coordinator';
             }
             if (aud === 'extension coordinators' || aud === 'riuh/coordinator extension' || aud === 'extension coordinator' || aud === 'extensionist coordinator') {
                 return role === 'Extension Coordinator';
             }
-            if (aud === 'faculty researchers' || aud === 'faculty researcher') {
+            if (aud === 'coordinators') return role === 'Research Coordinator' || role === 'Extension Coordinator';
+            if (aud === 'faculty researchers' || aud === 'faculty researcher' || aud === 'researchers') {
                 return role === 'Faculty Researcher' || role === 'Researcher';
             }
             if (aud === 'faculty extensionists' || aud === 'faculty extensionist') {
                 return role === 'Faculty Extensionist' || role === 'Extensionist';
             }
-            return true;
+            if (aud === 'staff' || aud === 'ovpre staff') {
+                return role === 'Research Director' || role === 'Extension Director' || role === 'Research Coordinator' || role === 'Extension Coordinator';
+            }
+            return false;
         }
 
         function formatAnnouncementAudience(aud) { const s = String(aud || 'All').trim(); const l = s.toLowerCase(); if (l === 'research coordinators' || l === 'riuh/coordinator research') return 'RIUH/COORDINATOR Research'; if (l === 'extension coordinators' || l === 'riuh/coordinator extension' || l === 'extension coordinator' || l === 'extensionist coordinator') return 'Extensionist COORDINATOR'; return s || 'All'; }
