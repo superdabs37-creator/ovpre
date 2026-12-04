@@ -261,10 +261,57 @@
     };
 
     /* ---------------------------------------------------------------
-       Supabase Live Sync Layer
+       Supabase Live Sync Layer (Realtime + Change-Detected Auto-Sync)
        --------------------------------------------------------------- */
-    OVPRE.syncWithSupabase = async function (module) {
+    const _syncHashes = Object.create(null);
+    let _syncInFlight = false;
+    let _deferredSync = false;
+    let _liveSyncChannel = null;
+    let _liveSyncDebounce = null;
+
+    function hasActiveUiInteraction() {
+        return Boolean(
+            document.querySelector('.modal.open') ||
+            document.querySelector('[data-row-select]:checked')
+        );
+    }
+
+    function applyLiveStoreUpdate(key, mapped, renderCallbacks, isBackground) {
+        let nextHash = '';
+        try {
+            nextHash = JSON.stringify(mapped);
+        } catch (e) {
+            nextHash = String(Date.now());
+        }
+        const prevHash = _syncHashes[key];
+        if (isBackground && prevHash !== undefined && prevHash === nextHash) {
+            return false;
+        }
+        if (isBackground && prevHash !== undefined && hasActiveUiInteraction()) {
+            _deferredSync = true;
+            return false;
+        }
+        _syncHashes[key] = nextHash;
+        OVPRE.store.set(key, mapped);
+        if (Array.isArray(renderCallbacks)) {
+            renderCallbacks.forEach(function (fn) {
+                if (typeof fn === 'function') fn();
+            });
+        }
+        return true;
+    }
+
+    OVPRE.syncWithSupabase = async function (moduleOrOpts) {
         if (!window.OVPRE_SUPABASE || !window.OVPRE_SUPABASE.isReady()) return;
+        if (_syncInFlight) {
+            _deferredSync = true;
+            return;
+        }
+        _syncInFlight = true;
+
+        const isOptsObj = moduleOrOpts && typeof moduleOrOpts === 'object';
+        const module = isOptsObj ? moduleOrOpts.module : moduleOrOpts;
+        const isBackground = Boolean(isOptsObj && moduleOrOpts.background);
 
         try {
             if (typeof OVPRE_SUPABASE.getSessionStatus === 'function' && typeof OVPRE_SUPABASE.getMyLoginProfile === 'function') {
@@ -297,38 +344,51 @@
             const hasPage = function (name) {
                 return page === '/' + name || page.endsWith('/' + name) || page.includes(name + '.html');
             };
-            const isResearch = module === 'research' || hasPage('research') || hasPage('dashboard') || hasPage('admin-documents');
-            const isExtension = module === 'extension' || hasPage('extension') || hasPage('dashboard') || hasPage('admin-documents');
-            const isAnnouncements = module === 'announcements' || hasPage('announcements') || hasPage('dashboard');
-            const isActivities = module === 'activities' || hasPage('activities') || hasPage('dashboard') || hasPage('admin-documents');
-            const isDocuments = module === 'documents' || hasPage('admin-documents') || hasPage('submitted-files') || hasPage('dashboard');
+            const isDashboardPage = hasPage('dashboard');
+            const handleDashboardExternally = isDashboardPage && !module && typeof window.refreshDashboardAnalytics === 'function';
+
+            if (handleDashboardExternally) {
+                if (isBackground && hasActiveUiInteraction()) {
+                    _deferredSync = true;
+                } else {
+                    await window.refreshDashboardAnalytics(isBackground);
+                }
+            }
+
+            const isResearch = module === 'research' || hasPage('research') || (!handleDashboardExternally && isDashboardPage) || hasPage('admin-documents');
+            const isExtension = module === 'extension' || hasPage('extension') || (!handleDashboardExternally && isDashboardPage) || hasPage('admin-documents');
+            const isAnnouncements = module === 'announcements' || hasPage('announcements') || isDashboardPage;
+            const isActivities = module === 'activities' || hasPage('activities') || (!handleDashboardExternally && isDashboardPage) || hasPage('admin-documents');
+            const isDocuments = module === 'documents' || hasPage('admin-documents') || hasPage('submitted-files') || (!handleDashboardExternally && isDashboardPage);
             const isNotifications = module === 'notifications' || hasPage('notifications');
 
             if (isResearch) {
                 const projects = await OVPRE_SUPABASE.fetchResearchProjects();
-                if (Array.isArray(projects) && projects.length) {
+                if (Array.isArray(projects) && (projects.length || _syncHashes['ovpre_research_projects'] !== undefined)) {
                     const mapped = projects.map(p => OVPRE_SUPABASE.mapResearchToLocal ? OVPRE_SUPABASE.mapResearchToLocal(p) : p);
-                    OVPRE.store.set('ovpre_research_projects', mapped);
-                    if (typeof window.renderTable === 'function') window.renderTable();
-                    if (typeof window.renderCompletedColleges === 'function') window.renderCompletedColleges();
-                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
+                    applyLiveStoreUpdate('ovpre_research_projects', mapped, [
+                        window.renderTable,
+                        window.renderCompletedColleges,
+                        window.renderDocuments
+                    ], isBackground);
                 }
             }
 
             if (isExtension) {
                 const exts = await OVPRE_SUPABASE.fetchExtensionProjects();
-                if (Array.isArray(exts) && exts.length) {
+                if (Array.isArray(exts) && (exts.length || _syncHashes['ovpre_extension_projects'] !== undefined)) {
                     const mapped = exts.map(p => OVPRE_SUPABASE.mapExtensionToLocal ? OVPRE_SUPABASE.mapExtensionToLocal(p) : p);
-                    OVPRE.store.set('ovpre_extension_projects', mapped);
-                    if (typeof window.renderTable === 'function') window.renderTable();
-                    if (typeof window.renderCompletedColleges === 'function') window.renderCompletedColleges();
-                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
+                    applyLiveStoreUpdate('ovpre_extension_projects', mapped, [
+                        window.renderTable,
+                        window.renderCompletedColleges,
+                        window.renderDocuments
+                    ], isBackground);
                 }
             }
 
             if (isAnnouncements) {
                 const anns = await OVPRE_SUPABASE.fetchAnnouncements();
-                if (Array.isArray(anns) && anns.length) {
+                if (Array.isArray(anns) && (anns.length || _syncHashes['ovpre_announcements'] !== undefined)) {
                     const mapped = anns.map(a => (
                         OVPRE_SUPABASE.mapAnnouncementToLocal
                             ? OVPRE_SUPABASE.mapAnnouncementToLocal(a)
@@ -343,36 +403,36 @@
                                 status: a.status || 'Published'
                             }
                     ));
-                    OVPRE.store.set('ovpre_announcements', mapped);
-                    if (typeof window.renderAnnouncements === 'function') window.renderAnnouncements();
+                    applyLiveStoreUpdate('ovpre_announcements', mapped, [window.renderAnnouncements], isBackground);
                 }
             }
 
             if (isActivities && typeof OVPRE_SUPABASE.fetchActivities === 'function') {
                 const acts = await OVPRE_SUPABASE.fetchActivities();
-                if (Array.isArray(acts) && acts.length) {
+                if (Array.isArray(acts) && (acts.length || _syncHashes['ovpre_activities'] !== undefined)) {
                     const mapped = acts.map(a => OVPRE_SUPABASE.mapActivityToLocal ? OVPRE_SUPABASE.mapActivityToLocal(a) : a);
-                    OVPRE.store.set('ovpre_activities', mapped);
-                    OVPRE.store.set('ovpre_calendar_activities', mapped);
-                    if (typeof window.renderActivities === 'function') window.renderActivities();
-                    if (typeof window.renderCalendar === 'function') window.renderCalendar();
-                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
-                    if (typeof window.renderUpcomingActivitiesModule === 'function') window.renderUpcomingActivitiesModule();
-                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
+                    applyLiveStoreUpdate('ovpre_activities', mapped, [
+                        function () { OVPRE.store.set('ovpre_calendar_activities', mapped); },
+                        window.renderActivities,
+                        window.renderCalendar,
+                        window.renderDocuments,
+                        window.renderUpcomingActivitiesModule
+                    ], isBackground);
                 }
             }
-            if (typeof window.handleLocationHashTarget === 'function') {
+            if (!isBackground && typeof window.handleLocationHashTarget === 'function') {
                 setTimeout(window.handleLocationHashTarget, 80);
             }
 
             if (isDocuments && typeof OVPRE_SUPABASE.fetchDocuments === 'function') {
                 const docs = await OVPRE_SUPABASE.fetchDocuments();
-                if (Array.isArray(docs) && docs.length) {
+                if (Array.isArray(docs) && (docs.length || _syncHashes['ovpre_admin_documents'] !== undefined)) {
                     const mapped = docs.map(d => OVPRE_SUPABASE.mapDocumentToLocal ? OVPRE_SUPABASE.mapDocumentToLocal(d) : d);
-                    OVPRE.store.set('ovpre_admin_documents', mapped);
-                    OVPRE.store.set('irecord_submitted_files', mapped);
-                    if (typeof window.renderDocuments === 'function') window.renderDocuments();
-                    if (typeof window.renderSubmittedFiles === 'function') window.renderSubmittedFiles();
+                    applyLiveStoreUpdate('ovpre_admin_documents', mapped, [
+                        function () { OVPRE.store.set('irecord_submitted_files', mapped); },
+                        window.renderDocuments,
+                        window.renderSubmittedFiles
+                    ], isBackground);
                 }
             }
 
@@ -380,14 +440,48 @@
                 const u = OVPRE.user ? OVPRE.user() : null;
                 const notifs = await OVPRE_SUPABASE.fetchLiveNotifications(u);
                 if (Array.isArray(notifs)) {
-                    OVPRE.store.set('ovpre_notifications', notifs);
-                    if (typeof window.renderNotifications === 'function') window.renderNotifications();
+                    applyLiveStoreUpdate('ovpre_notifications', notifs, [window.renderNotifications], isBackground);
                 }
             }
         } catch (e) {
             console.warn('[OVPRE Supabase] Live sync error:', e);
+        } finally {
+            _syncInFlight = false;
         }
     };
+
+    function scheduleLiveSync(delayMs) {
+        window.clearTimeout(_liveSyncDebounce);
+        _liveSyncDebounce = window.setTimeout(function () {
+            if (document.visibilityState === 'hidden') return;
+            if (OVPRE.syncWithSupabase) OVPRE.syncWithSupabase({ background: true });
+            if (OVPRE.refreshNotificationBadge) OVPRE.refreshNotificationBadge();
+        }, delayMs || 400);
+    }
+
+    function initGlobalRealtimeSync() {
+        if (_liveSyncChannel || !window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) return;
+        const client = OVPRE_SUPABASE.client;
+        if (!client || typeof client.channel !== 'function') return;
+
+        const path = (window.location.pathname || '').toLowerCase();
+        if (path.includes('login') || path.includes('register') || path.includes('forgot-password') || path.includes('reset-password') || path.includes('landing')) {
+            return;
+        }
+
+        try {
+            const channel = client.channel('ovpre-portal-live-sync');
+            ['research_projects', 'extension_projects', 'documents', 'announcements', 'activities', 'notifications'].forEach(function (tbl) {
+                channel.on('postgres_changes', { event: '*', schema: 'public', table: tbl }, function () {
+                    scheduleLiveSync(350);
+                });
+            });
+            channel.subscribe();
+            _liveSyncChannel = channel;
+        } catch (e) {
+            console.warn('[OVPRE] Realtime live sync notice:', e);
+        }
+    }
 
     OVPRE.renderNotificationBadge = function (count) {
         const num = Math.max(0, Number(count) || 0);
@@ -448,20 +542,53 @@
             });
         }
 
-        // Auto-sync in background after DOM is ready
+        // Auto-sync in background after DOM is ready (initial sync + Realtime + 10s fallback polling)
         setTimeout(function () {
             if (OVPRE.syncWithSupabase) OVPRE.syncWithSupabase();
             if (OVPRE.refreshNotificationBadge) OVPRE.refreshNotificationBadge();
+            initGlobalRealtimeSync();
         }, 120);
 
+        document.addEventListener('click', function (e) {
+            if (_deferredSync && e.target && e.target.closest && e.target.closest('[data-close-modal], .modal-close, .modal-cancel-btn')) {
+                setTimeout(function () {
+                    if (_deferredSync && !hasActiveUiInteraction()) {
+                        _deferredSync = false;
+                        scheduleLiveSync(150);
+                    }
+                }, 80);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && _deferredSync) {
+                setTimeout(function () {
+                    if (_deferredSync && !hasActiveUiInteraction()) {
+                        _deferredSync = false;
+                        scheduleLiveSync(150);
+                    }
+                }, 80);
+            }
+        });
+
         window.addEventListener('focus', function () {
-            if (OVPRE.refreshNotificationBadge) OVPRE.refreshNotificationBadge();
+            scheduleLiveSync(150);
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+                scheduleLiveSync(150);
+            }
         });
 
         setInterval(function () {
-            if (document.visibilityState === 'visible' && OVPRE.refreshNotificationBadge) {
-                OVPRE.refreshNotificationBadge();
+            if (document.visibilityState === 'visible') {
+                if (_deferredSync && !hasActiveUiInteraction()) {
+                    _deferredSync = false;
+                }
+                if (OVPRE.syncWithSupabase) OVPRE.syncWithSupabase({ background: true });
+                if (OVPRE.refreshNotificationBadge) OVPRE.refreshNotificationBadge();
             }
-        }, 30000);
+        }, 10000);
     });
 })();

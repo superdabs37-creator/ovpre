@@ -3231,37 +3231,55 @@
 
             updateSubmissionCompletionAnalyticsUI();
 
-            // Sync ALL dashboard analytics (KPI cards + all charts) with live Supabase data
-            if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.isReady === 'function' && OVPRE_SUPABASE.isReady()) {
-                Promise.all([
-                    OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : Promise.resolve(null),
-                    OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : Promise.resolve(null),
-                    OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : Promise.resolve(null),
-                    OVPRE_SUPABASE.fetchActivities ? OVPRE_SUPABASE.fetchActivities() : Promise.resolve(null),
-                    OVPRE_SUPABASE.fetchUsers ? OVPRE_SUPABASE.fetchUsers() : Promise.resolve(null)
-                ]).then(([rawRes, rawExt, rawDocs, rawActs, rawUsers]) => {
+            let _dashSyncInFlight = false;
+            window._dashAnalyticsHash = '';
+
+            window.refreshDashboardAnalytics = async function (isBackground) {
+                if (!window.OVPRE_SUPABASE || typeof OVPRE_SUPABASE.isReady !== 'function' || !OVPRE_SUPABASE.isReady()) return;
+                if (_dashSyncInFlight) return;
+                _dashSyncInFlight = true;
+                try {
+                    const [rawRes, rawExt, rawDocs, rawActs, rawUsers] = await Promise.all([
+                        OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : Promise.resolve(null),
+                        OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : Promise.resolve(null),
+                        OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : Promise.resolve(null),
+                        OVPRE_SUPABASE.fetchActivities ? OVPRE_SUPABASE.fetchActivities() : Promise.resolve(null),
+                        OVPRE_SUPABASE.fetchUsers ? OVPRE_SUPABASE.fetchUsers() : Promise.resolve(null)
+                    ]);
+
                     const mappedRes = Array.isArray(rawRes) ? rawRes.map(r => OVPRE_SUPABASE.mapResearchToLocal(r)) : null;
                     const mappedExt = Array.isArray(rawExt) ? rawExt.map(e => OVPRE_SUPABASE.mapExtensionToLocal(e)) : null;
                     const mappedDocs = Array.isArray(rawDocs) ? rawDocs.map(d => OVPRE_SUPABASE.mapDocumentToLocal(d)) : null;
                     const mappedActs = Array.isArray(rawActs) ? rawActs.map(a => OVPRE_SUPABASE.mapActivityToLocal(a)) : null;
 
-                    if (mappedRes && mappedRes.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',mappedRes);
-                    if (mappedExt && mappedExt.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_extension_projects',mappedExt);
-                    if (mappedDocs && mappedDocs.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',mappedDocs);
-                    if (mappedActs && mappedActs.length) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_activities',mappedActs);
+                    let nextHash = '';
+                    try {
+                        nextHash = JSON.stringify([mappedRes, mappedExt, mappedDocs, mappedActs, rawUsers]);
+                    } catch (e) {
+                        nextHash = String(Date.now());
+                    }
+                    if (window._dashAnalyticsHash && window._dashAnalyticsHash === nextHash) {
+                        return;
+                    }
+                    window._dashAnalyticsHash = nextHash;
+
+                    if (mappedRes && (mappedRes.length || isBackground)) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',mappedRes);
+                    if (mappedExt && (mappedExt.length || isBackground)) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_extension_projects',mappedExt);
+                    if (mappedDocs && (mappedDocs.length || isBackground)) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',mappedDocs);
+                    if (mappedActs && (mappedActs.length || isBackground)) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_activities',mappedActs);
 
                     // Update KPI Cards only when live Supabase rows are returned (avoids zeroing out on Quick Role Testing / anon RLS)
                     const kpiRec = document.getElementById('kpiAcademicRecordsCount');
-                    if (kpiRec && mappedDocs && mappedDocs.length) kpiRec.textContent = mappedDocs.filter(d => !d.archived).length;
+                    if (kpiRec && mappedDocs && (mappedDocs.length || isBackground)) kpiRec.textContent = mappedDocs.filter(d => !d.archived).length;
 
                     const kpiRes = document.getElementById('kpiResearchCount');
-                    if (kpiRes && mappedRes && mappedRes.length) kpiRes.textContent = mappedRes.filter(r => !r.archived).length;
+                    if (kpiRes && mappedRes && (mappedRes.length || isBackground)) kpiRes.textContent = mappedRes.filter(r => !r.archived).length;
 
                     const kpiExt = document.getElementById('kpiExtensionCount');
-                    if (kpiExt && mappedExt && mappedExt.length) kpiExt.textContent = mappedExt.filter(e => !e.archived).length;
+                    if (kpiExt && mappedExt && (mappedExt.length || isBackground)) kpiExt.textContent = mappedExt.filter(e => !e.archived).length;
 
                     const kpiActs = document.getElementById('kpiUpcomingActivitiesCount');
-                    if (kpiActs && mappedActs && mappedActs.length) kpiActs.textContent = mappedActs.filter(a => !a.archived).length;
+                    if (kpiActs && mappedActs && (mappedActs.length || isBackground)) kpiActs.textContent = mappedActs.filter(a => !a.archived).length;
 
                     const kpiUsr = document.getElementById('kpiUsersCount');
                     if (kpiUsr && Array.isArray(rawUsers) && rawUsers.length) {
@@ -3309,17 +3327,22 @@
                     if (typeof window.renderCompletedColleges === 'function') {
                         window.renderCompletedColleges();
                     }
-                }).catch(err => {
+                } catch (err) {
                     console.warn('[OVPRE Dashboard] Analytics Supabase sync notice:', err && err.message);
-                });
-            }
+                } finally {
+                    _dashSyncInFlight = false;
+                }
+            };
+
+            // Sync ALL dashboard analytics (KPI cards + all charts) with live Supabase data
+            window.refreshDashboardAnalytics(false);
         });
 
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/supabase-client.js?v=20261203z"></script>
     <script src="assets/js/app.js?v=20261203u"></script>
-    <script src="assets/js/static-bridge.js?v=20261203j"></script>
+    <script src="assets/js/static-bridge.js?v=20261204a"></script>
     <script src="assets/js/role-system.js?v=20261203z"></script>
 </body>
 </html>
