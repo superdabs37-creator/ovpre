@@ -792,7 +792,7 @@
                 description: d.description || '',
                 desc: d.description || '',
                 author: d.author || 'Faculty Researcher',
-                uploader: d.author || 'Faculty Researcher', assignee: 'RIUH/COORDINATOR', size: d.size || 'PDF / Document',
+                uploader: d.author || 'Faculty Researcher', assignee: inferredCat === 'Extension Project' ? 'Extensionist COORDINATOR' : 'RIUH/COORDINATOR', size: d.size || 'PDF / Document',
                 department_id: deptId,
                 college: college,
                 department: deptFull, department_name: deptFull,
@@ -1296,7 +1296,7 @@
                         if (e.coordinator_reviewed_at) {
                             pushEvent({
                                 id: 'ext-coord-' + e.id,
-                                userName: e.coordinator_name || ('RIUH/COORDINATOR Extension' + (deptCode ? ' ' + deptCode : '')),
+                                userName: e.coordinator_name || ('Extensionist COORDINATOR' + (deptCode ? ' ' + deptCode : '')),
                                 userRole: 'Extension Coordinator',
                                 action: 'Screened / Endorsed Extension: ' + title,
                                 category: 'Extension',

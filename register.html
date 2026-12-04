@@ -924,19 +924,19 @@
             <div class="step-pane active" id="pane-step-1">
                 <div class="step-header">
                     <h3><i class="ri-user-settings-line" style="color:var(--reg-green);"></i> Select Account Type</h3>
-                    <p>Choose your role: Admin/Directors, COUNCIL, RIUH/COORDINATOR, or Faculty (Researchers / Extensionists).</p>
+                    <p>Choose your role: Directors, COUNCIL, RIUH / Extensionist COORDINATOR, or Faculty (Researchers / Extensionists).</p>
                 </div>
 
                 <div class="account-type-grid">
-                    <!-- 1. ADMIN / Director Research / Director Extension -->
+                    <!-- 1. Director Research / Director Extension -->
                     <div class="account-type-card selected" data-type="personal" onclick="handleCardClick('personal', this)">
                         <div class="account-type-icon"><i class="ri-shield-star-line"></i></div>
                         <div class="account-type-info" style="flex: 1;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <h4 style="margin: 0;">ADMIN / Directors</h4>
+                                <h4 style="margin: 0;">Directors</h4>
                                 <span class="selected-subrole-badge" id="adminDirectorBadge"><i class="ri-award-line"></i> Director Research</span>
                             </div>
-                            <p style="margin-top: 4px;">ADMIN, Director Research, Director Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openAdminDirectorModal();"><i class="ri-edit-line"></i> Change</span></p>
+                            <p style="margin-top: 4px;">Director Research, Director Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openAdminDirectorModal();"><i class="ri-edit-line"></i> Change</span></p>
                         </div>
                         <div class="account-type-radio"></div>
                     </div>
@@ -954,15 +954,15 @@
                         <div class="account-type-radio"></div>
                     </div>
 
-                    <!-- 3. Riuh/Coordinator Research / Riuh/Coordinator Extension -->
+                    <!-- 3. RIUH/COORDINATOR Research / Extensionist COORDINATOR -->
                     <div class="account-type-card" data-type="child" onclick="handleCardClick('child', this)">
                         <div class="account-type-icon"><i class="ri-user-shared-line"></i></div>
                         <div class="account-type-info" style="flex: 1;">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <h4 style="margin: 0;">RIUH/COORDINATOR</h4>
-                                <span class="selected-subrole-badge" id="coordinatorBadge"><i class="ri-flask-line"></i> Riuh/Coordinator Research</span>
+                                <h4 style="margin: 0;">RIUH / Extensionist COORDINATOR</h4>
+                                <span class="selected-subrole-badge" id="coordinatorBadge"><i class="ri-flask-line"></i> RIUH/COORDINATOR Research</span>
                             </div>
-                            <p style="margin-top: 4px;">Riuh/Coordinator Research and Riuh/Coordinator Extension. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCoordinatorModal();"><i class="ri-edit-line"></i> Change</span></p>
+                            <p style="margin-top: 4px;">RIUH/COORDINATOR Research and Extensionist COORDINATOR. <span class="change-subrole-btn" onclick="event.stopPropagation(); openCoordinatorModal();"><i class="ri-edit-line"></i> Change</span></p>
                         </div>
                         <div class="account-type-radio"></div>
                     </div>
@@ -1214,29 +1214,20 @@
     </div>
 </div>
 
-<!-- Modal for Admin / Research Director / Extension Director Selection -->
+<!-- Modal for Research Director / Extension Director Selection -->
 <div class="role-modal-overlay" id="adminDirectorModal" role="dialog" aria-modal="true" aria-labelledby="modalRoleTitle">
     <div class="role-modal-card">
         <div class="role-modal-header">
             <div>
-                <h3 id="modalRoleTitle"><i class="ri-government-line" style="color: var(--reg-green);"></i> Select Admin / Director Role</h3>
-                <p>Choose your specific institutional appointment in DLSP OVPRE.</p>
+                <h3 id="modalRoleTitle"><i class="ri-government-line" style="color: var(--reg-green);"></i> Select Director Role</h3>
+                <p>Choose your specific director appointment in DLSP OVPRE.</p>
             </div>
             <button type="button" class="role-modal-close" onclick="closeAdminDirectorModal()" aria-label="Close modal">
                 <i class="ri-close-line"></i>
             </button>
         </div>
         <div class="role-modal-body">
-            <!-- Option 1: ADMIN -->
-            <div class="role-option-item" data-role="OVPRE Admin" onclick="selectSpecificRole('OVPRE Admin', this)">
-                <div class="role-option-icon"><i class="ri-shield-user-line"></i></div>
-                <div class="role-option-content">
-                    <h4>ADMIN <span class="role-pill pill-admin">OVPRE Admin</span></h4>
-                </div>
-                <div class="role-option-radio"></div>
-            </div>
-
-            <!-- Option 2: Director Research -->
+            <!-- Option 1: Director Research -->
             <div class="role-option-item selected" data-role="Research Director" onclick="selectSpecificRole('Research Director', this)">
                 <div class="role-option-icon"><i class="ri-flask-line"></i></div>
                 <div class="role-option-content">
@@ -1245,7 +1236,7 @@
                 <div class="role-option-radio"></div>
             </div>
 
-            <!-- Option 3: Director Extension -->
+            <!-- Option 2: Director Extension -->
             <div class="role-option-item" data-role="Extension Director" onclick="selectSpecificRole('Extension Director', this)">
                 <div class="role-option-icon"><i class="ri-community-line"></i></div>
                 <div class="role-option-content">
@@ -1270,8 +1261,8 @@
     <div class="role-modal-card">
         <div class="role-modal-header">
             <div>
-                <h3 id="modalCoordTitle"><i class="ri-user-shared-line" style="color: var(--reg-green);"></i> Select RIUH/COORDINATOR Track</h3>
-                <p>Choose your designated RIUH/COORDINATOR assignment for your college.</p>
+                <h3 id="modalCoordTitle"><i class="ri-user-shared-line" style="color: var(--reg-green);"></i> Select RIUH / Extensionist COORDINATOR Track</h3>
+                <p>Choose your designated coordinator assignment for your college.</p>
             </div>
             <button type="button" class="role-modal-close" onclick="closeCoordinatorModal()" aria-label="Close modal">
                 <i class="ri-close-line"></i>
@@ -1287,11 +1278,11 @@
                 <div class="role-option-radio"></div>
             </div>
 
-            <!-- Option 2: RIUH/COORDINATOR Extension -->
+            <!-- Option 2: Extensionist COORDINATOR -->
             <div class="role-option-item" data-role="Extension Coordinator" onclick="selectSpecificRole('Extension Coordinator', this)">
                 <div class="role-option-icon"><i class="ri-community-line"></i></div>
                 <div class="role-option-content">
-                    <h4>RIUH/COORDINATOR Extension <span class="role-pill pill-extension">Extension Track</span></h4>
+                    <h4>Extensionist COORDINATOR <span class="role-pill pill-extension">Extension Track</span></h4>
                 </div>
                 <div class="role-option-radio"></div>
             </div>
@@ -1530,7 +1521,7 @@
 
         const roleInput = document.getElementById('specificRoleInput');
         if (type === 'personal') {
-            if (!['OVPRE Admin', 'Research Director', 'Extension Director'].includes(roleInput.value)) {
+            if (!['Research Director', 'Extension Director'].includes(roleInput.value)) {
                 roleInput.value = 'Research Director';
             }
         } else if (type === 'child') {
@@ -1560,10 +1551,10 @@
         itemEl.classList.add('selected');
     }
 
-    // 1. Admin / Director Modal
+    // 1. Director Modal
     function openAdminDirectorModal() {
         let currentRole = document.getElementById('specificRoleInput')?.value || 'Research Director';
-        if (!['OVPRE Admin', 'Research Director', 'Extension Director'].includes(currentRole)) {
+        if (!['Research Director', 'Extension Director'].includes(currentRole)) {
             currentRole = 'Research Director';
         }
         tempSelectedRole = currentRole;
@@ -1588,6 +1579,9 @@
     }
 
     function confirmSpecificRole() {
+        if (!['Research Director', 'Extension Director'].includes(tempSelectedRole)) {
+            tempSelectedRole = 'Research Director';
+        }
         const roleInput = document.getElementById('specificRoleInput');
         if (roleInput) {
             roleInput.value = tempSelectedRole;
@@ -1595,9 +1589,9 @@
         const badge = document.getElementById('adminDirectorBadge');
         if (badge) {
             let icon = 'ri-award-line';
-            if (tempSelectedRole === 'OVPRE Admin') icon = 'ri-shield-user-line';
-            else if (tempSelectedRole === 'Extension Director') icon = 'ri-community-line';
-            badge.innerHTML = `<i class="${icon}"></i> ${tempSelectedRole}`;
+            if (tempSelectedRole === 'Extension Director') icon = 'ri-community-line';
+            const displayLabel = tempSelectedRole === 'Extension Director' ? 'Director Extension' : 'Director Research';
+            badge.innerHTML = `<i class="${icon}"></i> ${displayLabel}`;
         }
         closeAdminDirectorModal();
         updateRecap();
@@ -1638,7 +1632,7 @@
         const badge = document.getElementById('coordinatorBadge');
         if (badge) {
             let icon = tempSelectedRole === 'Extension Coordinator' ? 'ri-community-line' : 'ri-flask-line';
-            let label = tempSelectedRole === 'Extension Coordinator' ? 'RIUH/COORDINATOR Extension' : 'RIUH/COORDINATOR Research';
+            let label = tempSelectedRole === 'Extension Coordinator' ? 'Extensionist COORDINATOR' : 'RIUH/COORDINATOR Research';
             badge.innerHTML = `<i class="${icon}"></i> ${label}`;
         }
         closeCoordinatorModal();
@@ -1979,10 +1973,11 @@
         const username = document.getElementById('username').value.trim();
         const phone = document.getElementById('phone').value.trim();
 
-        let accountTypeLabel = 'Admin/Directors (' + specificRole + ')';
+        const dirDisplay = specificRole === 'Extension Director' ? 'Director Extension' : 'Director Research';
+        let accountTypeLabel = 'Directors (' + dirDisplay + ')';
         if (type === 'child') {
-            const coordLabel = specificRole === 'Extension Coordinator' ? 'RIUH/COORDINATOR Extension' : 'RIUH/COORDINATOR Research';
-            accountTypeLabel = 'RIUH/COORDINATOR (' + coordLabel + ')';
+            const coordLabel = specificRole === 'Extension Coordinator' ? 'Extensionist COORDINATOR' : 'RIUH/COORDINATOR Research';
+            accountTypeLabel = coordLabel;
         } else if (type === 'council') {
             accountTypeLabel = 'COUNCIL (' + specificRole + ')';
         } else if (type === 'work') {
@@ -2104,7 +2099,7 @@
         // Determine system role
         let finalRole = 'Research Director';
         if (accountType === 'personal') {
-            finalRole = specificRole === 'OVPRE Admin' ? 'Super Admin' : specificRole;
+            finalRole = specificRole === 'Extension Director' ? 'Extension Director' : 'Research Director';
         } else if (accountType === 'child') {
             finalRole = specificRole;
         } else if (accountType === 'council') {
@@ -2164,7 +2159,7 @@
     });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/supabase-client.js?v=20261203z"></script>
+<script src="assets/js/supabase-client.js?v=20261204b"></script>
 
 </body>
 </html>

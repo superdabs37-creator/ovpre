@@ -1395,7 +1395,7 @@ function getAppActivityRole() {
         if (raw.includes('research director')) return 'Research Director';
         if (raw.includes('extension director')) return 'Extension Director';
         if (raw.includes('research coordinator') || (raw.includes('riuh') && raw.includes('research'))) return 'Research Coordinator';
-        if (raw.includes('extension coordinator') || (raw.includes('riuh') && raw.includes('extension'))) return 'Extension Coordinator';
+        if (raw.includes('extension coordinator') || raw.includes('extensionist coordinator') || (raw.includes('riuh') && raw.includes('extension'))) return 'Extension Coordinator';
         if (raw.includes('council')) return 'COUNCIL Research';
         if (raw.includes('extensionist') || (raw.includes('faculty') && raw.includes('extension'))) return 'Faculty Extensionist';
         if (raw.includes('researcher') || (raw.includes('faculty') && raw.includes('research'))) return 'Faculty Researcher';

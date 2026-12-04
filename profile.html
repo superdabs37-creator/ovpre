@@ -214,7 +214,8 @@
                     document.getElementById('profBirthday').value = u.birthday || '1990-01-01';
 
                     document.getElementById('profileNameBig').textContent = u.fullname || 'Super Administrator';
-                    document.getElementById('profileRoleBig').textContent = u.role || 'Executive Administrator';
+                    const profileRoleDisplay = u.role === 'Research Coordinator' ? 'RIUH/COORDINATOR Research' : (u.role === 'Extension Coordinator' ? 'Extensionist COORDINATOR' : (u.role || 'Executive Administrator'));
+                    document.getElementById('profileRoleBig').textContent = profileRoleDisplay;
                     document.getElementById('profileCollegeBig').textContent = u.department || 'Office of the Vice President';
 
                     const initials = (u.fullname || 'SA').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -457,10 +458,10 @@
             loadPersonalHistory();
         });
     </script>
-    <script src="assets/js/app.js?v=20261203u"></script>
-    <script src="assets/js/static-bridge.js?v=20261203t"></script>
-    <script src="assets/js/role-system.js?v=20261203z"></script>
+    <script src="assets/js/app.js?v=20261204b"></script>
+    <script src="assets/js/static-bridge.js?v=20261204b"></script>
+    <script src="assets/js/role-system.js?v=20261204b"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203z"></script>
+    <script src="assets/js/supabase-client.js?v=20261204b"></script>
 </body>
 </html>

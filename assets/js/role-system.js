@@ -85,12 +85,12 @@
             canReviewExtension: false
         },
         'Extension Coordinator': {
-            title: 'RIUH/COORDINATOR Extension',
+            title: 'Extensionist COORDINATOR',
             roleName: 'Extension Coordinator',
-            portalTitle: 'RIUH/COORDINATOR Extension Portal',
+            portalTitle: 'Extensionist COORDINATOR Portal',
             subtitle: 'Evaluate and endorse extension proposals, submit community extension documents & proposals, and monitor college progress.',
-            division: 'RIUH/COORDINATOR Extension',
-            avatar: 'RE',
+            division: 'Extensionist COORDINATOR',
+            avatar: 'EC',
             nav: ['dashboard', 'records', 'extension', 'reports', 'announcements', 'activities'],
             primaryAction: { label: 'Evaluate & Submit Extension', href: 'extension.html', icon: 'ri-check-double-line' },
             canAccessSettings: false,
@@ -176,7 +176,7 @@
         if (lower.includes('research') && lower.includes('director')) return 'Research Director';
         if (lower.includes('extension') && lower.includes('director')) return 'Extension Director';
         if (lower.includes('riuh/coordinator') && lower.includes('research')) return 'Research Coordinator';
-        if (lower.includes('riuh/coordinator') && lower.includes('extension')) return 'Extension Coordinator';
+        if (lower.includes('extensionist') && lower.includes('coordinator')) return 'Extension Coordinator';
         if (lower.includes('council') && lower.includes('research')) return 'COUNCIL Research';
         // COUNCIL Extension removed
         if (lower.includes('research') && lower.includes('coord')) return 'Research Coordinator';
@@ -401,7 +401,7 @@
 
     function getPresenceRoleDisplay(roleStr) {
         if (roleStr === 'Research Coordinator') return 'RIUH/COORDINATOR Research';
-        if (roleStr === 'Extension Coordinator') return 'RIUH/COORDINATOR Extension';
+        if (roleStr === 'Extension Coordinator') return 'Extensionist COORDINATOR';
         return roleStr || 'Portal User';
     }
 

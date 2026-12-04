@@ -119,7 +119,7 @@
                     <div id="mySubmissionsAlertBanner" class="my-submissions-alert-banner" style="display: none; margin-top: 12px; margin-bottom: 0;">
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
                             <i class="ri-user-star-fill" style="color: #0d9488; font-size: 1.15rem;"></i>
-                            <span>Your <strong id="myExtensionBannerCount">3</strong> submissions have been routed to the <strong>CCST Extension Coordinator</strong>.</span>
+                            <span>Your <strong id="myExtensionBannerCount">3</strong> submissions have been routed to the <strong>CCST Extensionist COORDINATOR</strong>.</span>
                         </div>
                         <button type="button" class="alert-btn-clear" onclick="setExtensionScope('all')">
                             <i class="ri-eye-line"></i><span>View All Initiatives</span>
@@ -204,7 +204,7 @@
                 <label class="field"><span>Proposal Document / MOA Draft (PDF, DOC, DOCX up to 15 MB)</span><input type="file" id="createFile" accept=".pdf,.doc,.docx,.zip"></label>
                 <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px;">
                     <button type="button" class="modal-cancel-btn" data-close-modal>Cancel</button>
-                    <button class="primary-btn post-btn" type="submit"><i class="ri-send-plane-line"></i> Submit to Extension Coordinator</button>
+                    <button class="primary-btn post-btn" type="submit"><i class="ri-send-plane-line"></i> Submit to Extensionist COORDINATOR</button>
                 </div>
             </form>
         </article>
@@ -633,7 +633,7 @@
                     banner.innerHTML = `
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
                             <i class="ri-user-star-fill" style="color: #0d9488; font-size: 1.15rem;"></i>
-                            <span>Your <strong>${currentTab === 'active' ? myActiveList.length : myArchivedList.length}</strong> ${(currentTab === 'active' ? myActiveList.length : myArchivedList.length) === 1 ? 'submission has' : 'submissions have'} been routed to the <strong>${userDeptCode || 'CCST'} Extension Coordinator</strong>.</span>
+                            <span>Your <strong>${currentTab === 'active' ? myActiveList.length : myArchivedList.length}</strong> ${(currentTab === 'active' ? myActiveList.length : myArchivedList.length) === 1 ? 'submission has' : 'submissions have'} been routed to the <strong>${userDeptCode || 'CCST'} Extensionist COORDINATOR</strong>.</span>
                         </div>
                     `;
                 }
@@ -643,7 +643,7 @@
                     banner.innerHTML = `
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
                             <i class="ri-building-2-fill" style="color: #d97706; font-size: 1.15rem;"></i>
-                            <span>RIUH/COORDINATOR View (<strong>${userDeptCode || 'Assigned College'}</strong> — ${OVPRE.h(currentUser.fullname || 'Coordinator')}): Screen faculty initiatives &amp; endorse projects to <strong>Extension Director</strong> (<strong>${currentTab === 'active' ? activeList.length : archivedList.length}</strong> found)</span>
+                            <span>Extensionist COORDINATOR View (<strong>${userDeptCode || 'Assigned College'}</strong> — ${OVPRE.h(currentUser.fullname || 'Coordinator')}): Screen faculty initiatives &amp; endorse projects to <strong>Extension Director</strong> (<strong>${currentTab === 'active' ? activeList.length : archivedList.length}</strong> found)</span>
                         </div>
                     `;
                 }
@@ -896,7 +896,7 @@
             OVPRE.closeModal('createExtensionProjectModal');
             document.getElementById('createExtensionProjectForm').reset();
             const routedDept = normalizeDepartmentCode(college || currentUser.department || 'CONAHS') || 'College';
-            const routedTarget = isCoordSubmit ? 'Extension Director' : (routedDept + ' Extension Coordinator');
+            const routedTarget = isCoordSubmit ? 'Extension Director' : (routedDept + ' Extensionist COORDINATOR');
             OVPRE.toast('Extension proposal submitted successfully! Routed to ' + routedTarget + '.', 'success');
             renderTable();
         }
@@ -1059,7 +1059,7 @@
 
             if (stage === 'coord') {
                 if (userRole !== 'Extension Coordinator' || !isSameDepartment(p, currentUser)) {
-                    OVPRE.toast('Access Denied: Only the assigned college Extension Coordinator can review this project.', 'error');
+                    OVPRE.toast('Access Denied: Only the assigned college Extensionist COORDINATOR can review this project.', 'error');
                     return;
                 }
                 p.coordinator_remarks = resolvedRemarks;
@@ -1070,7 +1070,7 @@
                     p.stage = 'Stage 2: Director Evaluation';
                     supabaseUpdates.status = 'Pending Director Review';
                     supabaseUpdates.workflow_stage = 'Stage 2: Director Evaluation';
-                    OVPRE.toast(`Endorsed by ${deptCode || 'College'} RIUH/COORDINATOR to Extension Director!`, 'success');
+                    OVPRE.toast(`Endorsed by ${deptCode || 'College'} Extensionist COORDINATOR to Extension Director!`, 'success');
                 } else {
                     p.status = 'Declined';
                     p.stage = 'Terminated';
@@ -1194,7 +1194,7 @@
             if (p.coordinator_remarks) {
                 trail.innerHTML += `
                     <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
-                        <strong>Stage 1: RIUH/COORDINATOR Screening</strong>
+                        <strong>Stage 1: Extensionist COORDINATOR Screening</strong>
                         <p style="margin: 4px 0;">${OVPRE.h(p.coordinator_remarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.coordinator_name || 'Coordinator')} | ${OVPRE.date(p.coordinator_reviewed_at || p.created_at)}</small>
                     </div>
@@ -1270,7 +1270,7 @@
                 if (!p.archived) {
                     if (isCoordinator && isSameDepartment(p, currentUser) && ['Pending Coordinator Review', 'Pending', 'Under Review'].includes(pStatus)) {
                         reviewStage = 'coord';
-                        headingLabel = 'RIUH/COORDINATOR Screening';
+                        headingLabel = 'Extensionist COORDINATOR Screening';
                         approveLabel = 'Approve &amp; Endorse to Director';
                         defaultRemarks = p.coordinator_remarks || '';
                     } else if (isDirector && ['Pending Director Review', 'Under Review'].includes(pStatus)) {
@@ -1484,10 +1484,10 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261203z"></script>
-    <script src="assets/js/app.js?v=20261203u"></script>
-    <script src="assets/js/static-bridge.js?v=20261204a"></script>
-    <script src="assets/js/role-system.js?v=20261203z"></script>
+    <script src="assets/js/supabase-client.js?v=20261204b"></script>
+    <script src="assets/js/app.js?v=20261204b"></script>
+    <script src="assets/js/static-bridge.js?v=20261204b"></script>
+    <script src="assets/js/role-system.js?v=20261204b"></script>
 </body>
 </html>
 

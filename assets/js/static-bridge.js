@@ -126,7 +126,7 @@
         if (lower.includes('research') && lower.includes('director')) return 'Research Director';
         if (lower.includes('extension') && lower.includes('director')) return 'Extension Director';
         if (lower.includes('riuh/coordinator') && lower.includes('research')) return 'Research Coordinator';
-        if (lower.includes('riuh/coordinator') && lower.includes('extension')) return 'Extension Coordinator';
+        if (lower.includes('extensionist') && lower.includes('coordinator')) return 'Extension Coordinator';
         if (lower.includes('council') && lower.includes('research')) return 'COUNCIL Research';
         if (lower.includes('research') && lower.includes('coord')) return 'Research Coordinator';
         if (lower.includes('extension') && lower.includes('coord')) return 'Extension Coordinator';
