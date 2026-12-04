@@ -13,19 +13,67 @@
         storageBucket: 'irecord-records'
     };
 
+    function isRememberEnabled() {
+        try { return localStorage.getItem('ovpre_remember_enabled') === '1'; } catch (e) { return false; }
+    }
+    const dynamicAuthStorage = {
+        getItem: function (key) {
+            try {
+                const s = sessionStorage.getItem(key);
+                if (s !== null) return s;
+                if (isRememberEnabled()) return localStorage.getItem(key);
+            } catch (e) {}
+            return null;
+        },
+        setItem: function (key, val) {
+            try {
+                if (isRememberEnabled()) {
+                    localStorage.setItem(key, val);
+                } else {
+                    sessionStorage.setItem(key, val);
+                    localStorage.removeItem(key);
+                }
+            } catch (e) {}
+        },
+        removeItem: function (key) {
+            try {
+                sessionStorage.removeItem(key);
+                localStorage.removeItem(key);
+            } catch (e) {}
+        }
+    };
     let client = null;
     let sessionReadyPromise = Promise.resolve();
     if (window.supabase && typeof window.supabase.createClient === 'function') {
         try {
-            client = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+            client = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, { auth: { storage: dynamicAuthStorage } });
             console.info('[OVPRE Supabase] Connected successfully to ' + SUPABASE_CONFIG.url);
 
-            const token = window.SUPABASE_ACCESS_TOKEN || sessionStorage.getItem('supabase_access_token');
-            const refreshToken = window.SUPABASE_REFRESH_TOKEN || sessionStorage.getItem('supabase_refresh_token');
+            let rememberedTokens = null;
+            if (isRememberEnabled()) {
+                try {
+                    rememberedTokens = JSON.parse(localStorage.getItem('ovpre_remembered_tokens') || 'null');
+                } catch (e) { rememberedTokens = null; }
+            }
+            const token = window.SUPABASE_ACCESS_TOKEN || sessionStorage.getItem('supabase_access_token') || (rememberedTokens && rememberedTokens.access_token) || '';
+            const refreshToken = window.SUPABASE_REFRESH_TOKEN || sessionStorage.getItem('supabase_refresh_token') || (rememberedTokens && rememberedTokens.refresh_token) || '';
+            // refreshToken hydrated above
             if (client.auth && typeof client.auth.getSession === 'function') {
                 sessionReadyPromise = client.auth.getSession()
                     .then(({ data }) => {
                         if (data && data.session) {
+                            if (data.session.access_token) {
+                                try {
+                                    sessionStorage.setItem('supabase_access_token', data.session.access_token);
+                                    sessionStorage.setItem('supabase_refresh_token', data.session.refresh_token || '');
+                                    if (isRememberEnabled()) {
+                                        localStorage.setItem('ovpre_remembered_tokens', JSON.stringify({
+                                            access_token: data.session.access_token,
+                                            refresh_token: data.session.refresh_token || ''
+                                        }));
+                                    }
+                                } catch (e) {}
+                            }
                             console.info('[OVPRE Supabase] Active session restored.');
                             return;
                         }
@@ -35,9 +83,23 @@
                                     if (res && res.error) {
                                         sessionStorage.removeItem('supabase_access_token');
                                         
+                                        localStorage.removeItem('ovpre_remembered_tokens');
                                         sessionStorage.removeItem('supabase_refresh_token');
                                         
                                     } else {
+                                        const sess = res && res.data && res.data.session;
+                                        if (sess && sess.access_token) {
+                                            try {
+                                                sessionStorage.setItem('supabase_access_token', sess.access_token);
+                                                sessionStorage.setItem('supabase_refresh_token', sess.refresh_token || '');
+                                                if (isRememberEnabled()) {
+                                                    localStorage.setItem('ovpre_remembered_tokens', JSON.stringify({
+                                                        access_token: sess.access_token,
+                                                        refresh_token: sess.refresh_token || ''
+                                                    }));
+                                                }
+                                            } catch (e) {}
+                                        }
                                         console.info('[OVPRE Supabase] Authenticated session established.');
                                     }
                                 });
@@ -54,7 +116,7 @@
     function getCurrentUser() {
         try {
             if (window.OVPRE && OVPRE.user) return OVPRE.user();
-            const raw = sessionStorage.getItem('irecord_user');
+            const raw = sessionStorage.getItem('irecord_user') || (isRememberEnabled() ? localStorage.getItem('ovpre_remembered_user') : null);
             if (raw) return JSON.parse(raw);
         } catch (e) {}
         return { fullname: 'System User', role: 'Super Admin', id: 1 };
@@ -2139,7 +2201,7 @@
                 const numId = await OVPRE_SUPABASE.resolveNumericUserId(cu);
                 if (numId) {
                     cu.id = numId;
-                    try { sessionStorage.setItem('irecord_user', JSON.stringify(cu)); } catch (e) {}
+                    try { sessionStorage.setItem('irecord_user', JSON.stringify(cu)); if (isRememberEnabled()) localStorage.setItem('ovpre_remembered_user', JSON.stringify(cu)); } catch (e) {}
                 }
             }
 

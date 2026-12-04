@@ -259,6 +259,7 @@
                     OVPRE_SUPABASE.logAudit('Updated personal profile details (' + (u.role || 'User') + ')');
                 }
                 sessionStorage.setItem('irecord_user', JSON.stringify(u));
+                if (localStorage.getItem('ovpre_remember_enabled') === '1') localStorage.setItem('ovpre_remembered_user', JSON.stringify(u));
 
                 const toast = document.getElementById('saveToast');
                 toast.style.display = 'flex';
@@ -286,6 +287,7 @@
                     await OVPRE_SUPABASE.logAudit(photo ? 'Updated profile photo' : 'Removed profile photo');
                 }
                 sessionStorage.setItem('irecord_user', JSON.stringify(u));
+                if (localStorage.getItem('ovpre_remember_enabled') === '1') localStorage.setItem('ovpre_remembered_user', JSON.stringify(u));
                 window.location.reload();
             } catch (e) {}
         }
@@ -459,9 +461,9 @@
         });
     </script>
     <script src="assets/js/app.js?v=20261204b"></script>
-    <script src="assets/js/static-bridge.js?v=20261204b"></script>
-    <script src="assets/js/role-system.js?v=20261204b"></script>
+    <script src="assets/js/static-bridge.js?v=20261204c"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261204b"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
 </body>
 </html>

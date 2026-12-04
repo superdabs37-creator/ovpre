@@ -37,6 +37,20 @@
         let activeUser = null;
         try {
             activeUser = JSON.parse(sessionStorage.getItem('irecord_user') || 'null');
+            if (!activeUser && localStorage.getItem('ovpre_remember_enabled') === '1') {
+                const remUser = localStorage.getItem('ovpre_remembered_user');
+                if (remUser) {
+                    activeUser = JSON.parse(remUser);
+                    if (activeUser && activeUser.logged_in !== false) {
+                        sessionStorage.setItem('irecord_user', remUser);
+                        const remTokens = JSON.parse(localStorage.getItem('ovpre_remembered_tokens') || 'null');
+                        if (remTokens && remTokens.access_token) {
+                            sessionStorage.setItem('supabase_access_token', remTokens.access_token);
+                            sessionStorage.setItem('supabase_refresh_token', remTokens.refresh_token || '');
+                        }
+                    }
+                }
+            }
         } catch (e) {
             activeUser = null;
         }
@@ -52,8 +66,10 @@
     document.addEventListener('click', function (e) {
         const logoutLink = e.target && e.target.closest ? e.target.closest('a[href*="logout=1"]') : null;
         if (!logoutLink) return;
+        try { localStorage.removeItem('ovpre_remembered_user'); localStorage.removeItem('ovpre_remembered_tokens'); } catch (err) {}
         try {
             sessionStorage.removeItem('irecord_user');
+
             
             sessionStorage.removeItem('supabase_access_token');
             
@@ -141,7 +157,8 @@
     OVPRE.user = function () {
         let user = null;
         try {
-            user = JSON.parse(sessionStorage.getItem('irecord_user') || 'null');
+            const rawUser = sessionStorage.getItem('irecord_user') || (localStorage.getItem('ovpre_remember_enabled') === '1' ? localStorage.getItem('ovpre_remembered_user') : null);
+            user = JSON.parse(rawUser || 'null');
         } catch (e) { user = null; }
         user = user || { id: 1, fullname: 'Super Administrator', role: 'Super Admin', department: '' };
         user.role = normalizeRole(user.role);
@@ -324,6 +341,11 @@
                                 await OVPRE_SUPABASE.client.auth.signOut().catch(function () {});
                             }
                             sessionStorage.removeItem('irecord_user');
+                            localStorage.removeItem('ovpre_remember_enabled');
+                            localStorage.removeItem('ovpre_remembered_login');
+                            localStorage.removeItem('ovpre_remembered_user');
+                            localStorage.removeItem('ovpre_remembered_tokens');
+
                             sessionStorage.removeItem('supabase_access_token');
                             sessionStorage.removeItem('supabase_refresh_token');
                         } catch (e) {}
@@ -337,7 +359,7 @@
                 const numId = await OVPRE_SUPABASE.resolveNumericUserId(curU);
                 if (numId) {
                     curU.id = numId;
-                    try { sessionStorage.setItem('irecord_user', JSON.stringify(curU)); } catch (e) {}
+                    try { sessionStorage.setItem('irecord_user', JSON.stringify(curU)); if (localStorage.getItem('ovpre_remember_enabled') === '1') localStorage.setItem('ovpre_remembered_user', JSON.stringify(curU)); } catch (e) {}
                 }
             }
             const page = window.location.pathname.toLowerCase().replace(/\/+$/, '');

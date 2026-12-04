@@ -66,7 +66,12 @@
     <script>
         (function() {
             try {
-                var u = JSON.parse(sessionStorage.getItem('irecord_user'));
+                var rawUser = sessionStorage.getItem('irecord_user');
+                if (!rawUser && localStorage.getItem('ovpre_remember_enabled') === '1') {
+                    rawUser = localStorage.getItem('ovpre_remembered_user');
+                    if (rawUser) sessionStorage.setItem('irecord_user', rawUser);
+                }
+                var u = JSON.parse(rawUser || 'null');
                 if (u) {
                     if (u.role === 'Research Director') {
                         document.documentElement.classList.add('role-research-director');
@@ -3340,9 +3345,9 @@
 
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261204b"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
     <script src="assets/js/app.js?v=20261204b"></script>
-    <script src="assets/js/static-bridge.js?v=20261204b"></script>
-    <script src="assets/js/role-system.js?v=20261204b"></script>
+    <script src="assets/js/static-bridge.js?v=20261204c"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
 </body>
 </html>

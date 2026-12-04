@@ -274,7 +274,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Check login state to update hero button, matching PHP flow
     try {
-        const user = JSON.parse(sessionStorage.getItem('irecord_user'));
+        let rawUser = sessionStorage.getItem('irecord_user');
+        if (!rawUser && localStorage.getItem('ovpre_remember_enabled') === '1') {
+            rawUser = localStorage.getItem('ovpre_remembered_user');
+            if (rawUser) sessionStorage.setItem('irecord_user', rawUser);
+        }
+        const user = JSON.parse(rawUser || 'null');
         if (user && user.logged_in) {
             const heroBtn = document.getElementById('heroAuthBtn');
             if (heroBtn) {

@@ -194,7 +194,7 @@
 
     function getCurrentUser() {
         try {
-            const raw = sessionStorage.getItem('irecord_user');
+            const raw = sessionStorage.getItem('irecord_user') || (localStorage.getItem('ovpre_remember_enabled') === '1' ? localStorage.getItem('ovpre_remembered_user') : null);
             if (raw) {
                 const parsed = JSON.parse(raw);
                 parsed.role = normalizeRole(parsed.role);
