@@ -1176,12 +1176,12 @@
 
                 <div style="margin-top: 16px; background: #f8fafc; padding: 14px 16px; border-radius: 12px; border: 1px solid #e2e8f0;">
                     <label style="display:flex; align-items:flex-start; gap:10px; font-size:0.86rem; color:#334155; cursor:pointer;">
-                        <input type="checkbox" id="termsCheckbox" name="terms_agreed" value="1" required checked style="margin-top:3px; accent-color: var(--reg-green); width: 17px; height: 17px; cursor: pointer;">
+                        <input type="checkbox" id="termsCheckbox" name="terms_agreed" value="1" style="margin-top:3px; accent-color: var(--reg-green); width: 17px; height: 17px; cursor: pointer;">
                         <span style="line-height: 1.5;">
                             I have read, understood, and accept the 
-                            <a href="javascript:void(0)" onclick="openTermsModal('terms')" style="color:var(--reg-green); font-weight:700; text-decoration:underline;">Terms and Conditions</a> 
+                            <a href="javascript:void(0)" onclick="event.preventDefault(); event.stopPropagation(); openTermsModal('terms');" style="color:var(--reg-green); font-weight:700; text-decoration:underline;">Terms and Conditions</a>
                             and 
-                            <a href="javascript:void(0)" onclick="openTermsModal('privacy')" style="color:var(--reg-green); font-weight:700; text-decoration:underline;">Data Privacy Policy</a> 
+                            <a href="javascript:void(0)" onclick="event.preventDefault(); event.stopPropagation(); openTermsModal('privacy');" style="color:var(--reg-green); font-weight:700; text-decoration:underline;">Data Privacy Policy</a>
                             of PLSP OVPRE. My account will be active immediately upon creation.
                         </span>
                     </label>
@@ -1993,9 +1993,12 @@
     }
 
     // Terms & Privacy Policy Modal Logic
+    let hasOpenedPolicyModal = false;
+
     function openTermsModal(tab = 'terms') {
         const modal = document.getElementById('termsPrivacyModal');
         if (!modal) return;
+        hasOpenedPolicyModal = true;
         switchTermsTab(tab);
         modal.classList.add('open');
         document.body.style.overflow = 'hidden';
@@ -2031,10 +2034,19 @@
     }
 
     function agreeAndCloseTerms() {
+        hasOpenedPolicyModal = true;
         const cb = document.getElementById('termsCheckbox');
         if (cb) cb.checked = true;
         closeTermsModal();
     }
+
+    document.getElementById('termsCheckbox')?.addEventListener('click', (e) => {
+        if (!hasOpenedPolicyModal && e.target.checked) {
+            e.preventDefault();
+            e.target.checked = false;
+            openTermsModal('terms');
+        }
+    });
 
     // Modal background click & escape key handlers
     document.getElementById('adminDirectorModal')?.addEventListener('click', (e) => {
@@ -2069,6 +2081,7 @@
 
         const termsCheckbox = document.getElementById('termsCheckbox');
         if (termsCheckbox && !termsCheckbox.checked) {
+            alert('Please read and accept the Terms and Conditions and Data Privacy Policy before creating your account.');
             openTermsModal('terms');
             return;
         }
