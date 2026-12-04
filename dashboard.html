@@ -2506,6 +2506,22 @@
                     { label: 'Accomplishment Reports', data: accData, backgroundColor: '#ea580c', borderColor: '#c2410c', borderWidth: 1, borderRadius: 8, maxBarThickness: 56, barPercentage: 0.7, categoryPercentage: 0.8 }
                 ];
 
+                const badgeLiveEl = document.getElementById('deptSubmissionsBadge');
+                if (badgeLiveEl) {
+                    const calcBreakdownTotal = (c) => isResearchOnlyRole
+                        ? (c.res_proposals + c.res_publications + c.ext_accomplishments)
+                        : (isExtensionOnlyRole ? (c.ext_proposals + c.ext_accomplishments) : c.total_submissions);
+                    if (isAll) {
+                        const allTotal = submissionsBreakdown.reduce((sum, c) => sum + calcBreakdownTotal(c), 0);
+                        badgeLiveEl.textContent = `${allTotal} Total Submissions`;
+                    } else {
+                        const idx = parseInt(selectedKind.replace('college-', ''), 10);
+                        const col = submissionsBreakdown[idx] || submissionsBreakdown[0];
+                        const colCode = getCollegeAcronym(col.department_name);
+                        badgeLiveEl.textContent = `${calcBreakdownTotal(col)} Total Submissions (${colCode})`;
+                    }
+                }
+
                 diffChartInstance = new Chart(diffCanvas, {
                     type: 'bar',
                     data: {

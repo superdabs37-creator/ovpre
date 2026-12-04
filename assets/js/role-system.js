@@ -634,7 +634,7 @@
 
             // 2. Update Academic Records KPI card
             const recCount = document.getElementById('kpiAcademicRecordsCount');
-            if (recCount) recCount.textContent = '16';
+            if (recCount && !String(recCount.textContent || '').trim()) recCount.textContent = '0';
             const recSub = document.getElementById('kpiAcademicRecordsSub');
             if (recSub) recSub.textContent = 'Research records cataloged';
 
@@ -645,7 +645,7 @@
             }
             const deptBadge = document.getElementById('deptSubmissionsBadge');
             if (deptBadge) {
-                deptBadge.textContent = '16 Research Proposals';
+                if (!String(deptBadge.textContent || '').trim()) deptBadge.textContent = '0 Research Submissions';
             }
 
             // 4. Update Monthly Submission Trends subtitle
@@ -661,7 +661,7 @@
             }
             const statusBadge = document.getElementById('statusTrackedBadge');
             if (statusBadge) {
-                statusBadge.textContent = '16 Tracked Research Submissions';
+                if (!String(statusBadge.textContent || '').trim()) statusBadge.textContent = '0 Tracked Research Submissions';
             }
 
 
@@ -693,7 +693,7 @@
             }
             const queueBadge = document.getElementById('queueAwaitingBadge');
             if (queueBadge) {
-                queueBadge.textContent = '2 Awaiting Decision';
+                if (!String(queueBadge.textContent || '').trim()) queueBadge.textContent = 'Pending Review';
             }
 
             // 10. Completed project filter: remove extension option & select research
@@ -735,7 +735,7 @@
 
             // 2. Update Academic Records KPI card
             const recCount = document.getElementById('kpiAcademicRecordsCount');
-            if (recCount) recCount.textContent = '7';
+            if (recCount && !String(recCount.textContent || '').trim()) recCount.textContent = '0';
             const recSub = document.getElementById('kpiAcademicRecordsSub');
             if (recSub) recSub.textContent = 'Extension records cataloged';
 
@@ -750,7 +750,7 @@
             }
             const deptBadge = document.getElementById('deptSubmissionsBadge');
             if (deptBadge) {
-                deptBadge.textContent = '7 Extension Proposals';
+                if (!String(deptBadge.textContent || '').trim()) deptBadge.textContent = '0 Extension Submissions';
             }
 
             // 4. Update Monthly Submission Trends subtitle
@@ -766,7 +766,7 @@
             }
             const statusBadge = document.getElementById('statusTrackedBadge');
             if (statusBadge) {
-                statusBadge.textContent = '7 Tracked Extension Submissions';
+                if (!String(statusBadge.textContent || '').trim()) statusBadge.textContent = '0 Tracked Extension Submissions';
             }
 
 
@@ -796,7 +796,7 @@
             }
             const queueBadge = document.getElementById('queueAwaitingBadge');
             if (queueBadge) {
-                queueBadge.textContent = '1 Awaiting Decision';
+                if (!String(queueBadge.textContent || '').trim()) queueBadge.textContent = 'Pending Review';
             }
 
             // 10. Completed project filter: remove research option & select extension
