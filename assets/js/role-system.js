@@ -787,7 +787,7 @@
             const queueSub = document.getElementById('queueSubtitle');
             if (queueSub) {
                 if (config.roleName === 'Extension Director') {
-                    queueSub.textContent = 'Extension proposals endorsed by College Coordinators and Extension Director awaiting Final Executive Grant Release & Activation.';
+                    queueSub.textContent = 'Extension proposals endorsed by College Coordinators awaiting Extension Director evaluation before Executive Final Approval.';
                 } else if (config.roleName === 'Extension Coordinator') {
                     queueSub.textContent = 'Extension proposals awaiting College Coordinator endorsement and Executive Grant Release.';
                 } else {

@@ -138,6 +138,29 @@
         return s.trim().toUpperCase();
     }
 
+    async function updateRowWithColumnFallback(tableName, id, updates) {
+        const payload = Object.assign({}, updates);
+        for (let attempt = 0; attempt < 6; attempt++) {
+            const res = await client
+                .from(tableName)
+                .update(payload)
+                .eq('id', id)
+                .select();
+            if (!res.error) {
+                return res.data ? res.data[0] : null;
+            }
+            const msg = String(res.error.message || '');
+            const missingMatch = msg.match(/Could not find the '([^']+)' column|column ["']?([a-zA-Z0-9_]+)["']? of relation/i);
+            const missingCol = missingMatch && (missingMatch[1] || missingMatch[2]);
+            if (missingCol && Object.prototype.hasOwnProperty.call(payload, missingCol)) {
+                delete payload[missingCol];
+                continue;
+            }
+            throw res.error;
+        }
+        return null;
+    }
+
     const clientId = 'client_' + Math.random().toString(36).substring(2, 9);
 
     const OVPRE_SUPABASE = (window.OVPRE_SUPABASE = {
@@ -427,6 +450,7 @@
                 partner: e.community_partner || e.partner || 'Local Community Partner',
                 budget: Number(e.budget || e.approved_budget || 0),
                 approved_budget: Number(e.approved_budget || e.budget || 0),
+                evaluation_rating: (e.evaluation_rating !== undefined && e.evaluation_rating !== null) ? e.evaluation_rating : '',
                 college: deptName,
                 department_id: deptId,
                 department_code: deptCode,
@@ -438,9 +462,16 @@
                 created_at: e.created_at ? e.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10),
                 location: e.location || '',
                 description: e.description || '',
+                status_remarks: e.status_remarks || '',
                 coordinator_remarks: e.coordinator_remarks || '',
+                coordinator_name: e.coordinator_name || '',
+                coordinator_reviewed_at: e.coordinator_reviewed_at || '',
                 director_remarks: e.director_remarks || '',
+                director_name: e.director_name || '',
+                director_reviewed_at: e.director_reviewed_at || '',
                 executive_remarks: e.executive_remarks || '',
+                executive_name: e.executive_name || '',
+                executive_approved_at: e.executive_approved_at || '',
                 document_id: e.document_id || (e.document && e.document.id) || null,
                 document_filename: e.document_filename || (e.document && (e.document.original_filename || e.document.filename)) || (e.project_title ? e.project_title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf' : 'document.pdf'),
                 document_url: e.document_url || (e.document && e.document.filename ? this.getStoragePublicUrl(e.document.filename) : ''),
@@ -588,28 +619,7 @@
         updateResearchProject: async function (id, updates) {
             if (!client) return null;
             try {
-                const payload = Object.assign({}, updates);
-                let data = null;
-                for (let attempt = 0; attempt < 5; attempt++) {
-                    const res = await client
-                        .from('research_projects')
-                        .update(payload)
-                        .eq('id', id)
-                        .select();
-                    if (!res.error) {
-                        data = res.data;
-                        break;
-                    }
-                    const msg = String(res.error.message || '');
-                    const missingMatch = msg.match(/Could not find the '([^']+)' column|column ["']?([a-zA-Z0-9_]+)["']? of relation/i);
-                    const missingCol = missingMatch && (missingMatch[1] || missingMatch[2]);
-                    if (missingCol && Object.prototype.hasOwnProperty.call(payload, missingCol)) {
-                        delete payload[missingCol];
-                        continue;
-                    }
-                    throw res.error;
-                }
-                const updated = data ? data[0] : null;
+                const updated = await updateRowWithColumnFallback('research_projects', id, updates);
                 if (updated) {
                     OVPRE_SUPABASE.broadcastChange('research_projects', 'UPDATE', updated, {
                         title: updated.title,
@@ -693,13 +703,7 @@
         updateExtensionProject: async function (id, updates) {
             if (!client) return null;
             try {
-                const { data, error } = await client
-                    .from('extension_projects')
-                    .update(updates)
-                    .eq('id', id)
-                    .select();
-                if (error) throw error;
-                const updated = data ? data[0] : null;
+                const updated = await updateRowWithColumnFallback('extension_projects', id, updates);
                 if (updated) {
                     OVPRE_SUPABASE.broadcastChange('extension_projects', 'UPDATE', updated, {
                         title: updated.project_title || updated.title,

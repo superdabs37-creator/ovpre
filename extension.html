@@ -1154,6 +1154,9 @@
                 p.director_reviewed_at = today;
                 supabaseUpdates.evaluation_rating = parseFloat(rating) || null;
                 supabaseUpdates.approved_budget = appBudget;
+                supabaseUpdates.director_remarks = resolvedRemarks;
+                supabaseUpdates.director_name = p.director_name;
+                supabaseUpdates.director_reviewed_at = today;
                 if (isApprove) {
                     p.status = 'Pending Executive Approval';
                     p.stage = 'Stage 3: Super Admin Final Approval';
@@ -1270,11 +1273,12 @@
                     </div>
                 `;
             }
-            if (p.director_remarks) {
+            const effectiveDirRemarks = p.director_remarks || (p.status === 'Pending Executive Approval' && p.status_remarks ? p.status_remarks : '');
+            if (effectiveDirRemarks) {
                 trail.innerHTML += `
                     <div style="background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
-                        <strong>Stage 3: Extension Director Final Approval (Rating: ${OVPRE.h(p.evaluation_rating || 'N/A')}/100)</strong>
-                        <p style="margin: 4px 0;">${OVPRE.h(p.director_remarks)}</p>
+                        <strong>Stage 2: Extension Director Evaluation &amp; Endorsement (Rating: ${OVPRE.h(p.evaluation_rating || 'N/A')}/100)</strong>
+                        <p style="margin: 4px 0;">${OVPRE.h(effectiveDirRemarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.director_name || 'Extension Director')} | ${OVPRE.date(p.director_reviewed_at || p.created_at)}</small>
                     </div>
                 `;
@@ -1282,7 +1286,7 @@
             if (p.executive_remarks) {
                 trail.innerHTML += `
                     <div style="background: #faf5ff; border-left: 4px solid #9333ea; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
-                        <strong>Stage 4: Super Admin Final Approval</strong>
+                        <strong>Stage 3: Super Admin Final Approval</strong>
                         <p style="margin: 4px 0;">${OVPRE.h(p.executive_remarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.executive_name || 'Executive')} | ${OVPRE.date(p.executive_approved_at || p.created_at)}</small>
                     </div>
