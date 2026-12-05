@@ -851,6 +851,7 @@
 
         createActivity: async function (act) {
             if (!client) return null;
+            this.lastActivityError = null;
             try {
                 await sessionReadyPromise;
                 const user = getCurrentUser();
@@ -870,7 +871,8 @@
                 if (data && data[0]) this.logAudit('Scheduled calendar activity (' + payload.approval_status + '): ' + payload.title);
                 return data ? data[0] : null;
             } catch (err) {
-                console.warn('[OVPRE Supabase] createActivity failed:', err.message);
+                this.lastActivityError = (err && err.message) ? err.message : 'Unable to save activity to database.';
+                console.warn('[OVPRE Supabase] createActivity failed:', this.lastActivityError);
                 return null;
             }
         },

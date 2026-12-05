@@ -734,20 +734,38 @@
                     created_by: creatorName,
                     archived_at: null
                 };
-                activities.unshift(newAct);
-                saveActivities(activities);
                 if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                    const createBtn = document.getElementById('createActivityButton');
+                    const origBtnHtml = createBtn ? createBtn.innerHTML : '';
+                    if (createBtn) {
+                        createBtn.disabled = true;
+                        createBtn.innerHTML = '<i class="ri-loader-4-line"></i> Saving...';
+                    }
                     OVPRE_SUPABASE.createActivity(newAct).then(function(created) {
+                        if (createBtn) {
+                            createBtn.disabled = false;
+                            createBtn.innerHTML = origBtnHtml;
+                        }
                         if (created && created.id) {
                             newAct.id = created.id;
+                            activities.unshift(newAct);
                             saveActivities(activities);
                             renderAll();
+                            closeActivityModal();
+                            showNotice('success', allowApprove ? 'Activity saved and added to the calendar.' : 'Activity submitted and pending Admin/Director approval.');
+                        } else {
+                            const errDetail = OVPRE_SUPABASE.lastActivityError ? ' (' + OVPRE_SUPABASE.lastActivityError + ')' : '';
+                            closeActivityModal();
+                            showNotice('error', 'Failed to submit activity to the database' + errDetail + '. Please check your login session or permissions.');
                         }
                     });
+                } else {
+                    activities.unshift(newAct);
+                    saveActivities(activities);
+                    renderAll();
+                    closeActivityModal();
+                    showNotice('success', allowApprove ? 'Activity saved and added to the calendar.' : 'Activity submitted and pending Admin/Director approval.');
                 }
-                renderAll();
-                closeActivityModal();
-                showNotice('success', allowApprove ? 'Activity saved and added to the calendar.' : 'Activity submitted and pending Admin/Director approval.');
             } else {
                 const item = activities.find(function(a) { return String(a.id) === String(idVal); });
                 if (item) {
