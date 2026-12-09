@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>User Management &amp; Activity | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261109-fixed">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203z">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -114,7 +114,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -209,8 +209,9 @@
                                 <option value="OVPRE Admin">OVPRE Admin</option>
                                 <option value="Research Director">Research Director</option>
                                 <option value="Extension Director">Extension Director</option>
-                                <option value="Research Coordinator">Research Coordinator</option>
-                                <option value="Extension Coordinator">Extension Coordinator</option>
+                                <option value="Research Coordinator">RIUH/COORDINATOR Research</option>
+                                <option value="Extension Coordinator">Extensionist COORDINATOR</option>
+                                <option value="COUNCIL Research">COUNCIL Research</option>
                                 <option value="Faculty Researcher">Faculty Researcher (RIUH)</option>
                                 <option value="Faculty Extensionist">Faculty Extensionist (RIUH)</option>
                             </select>
@@ -223,7 +224,11 @@
                                 <option value="COE">College of Engineering (COE)</option>
                                 <option value="CONAHS">College of Nursing and Allied Health Sciences (CONAHS)</option>
                                 <option value="CAS">College of Arts and Sciences (CAS)</option>
-                                <option value="CBA">College of Business and Accountancy (CBA)</option>
+                                <option value="CBA">College of Business Administration (CBA)</option>
+                                <option value="CHK">College of Human Kinetics (CHK)</option>
+                                <option value="CTE">College of Teacher Education (CTE)</option>
+                                <option value="CTHM">College of Tourism and Hospitality Management (CTHM)</option>
+                                <option value="COA">College of Accountancy (COA)</option>
                             </select>
                         </div>
                     </div>
@@ -245,28 +250,49 @@
     </div>
 
     <script>
-        const DEFAULT_USERS = [
-            { id: 1, fullname: 'Super Administrator', email: 'admin@dlsp.edu.ph', username: 'admin', role: 'Super Admin', college: 'Institutional', created_at: '2026-09-01', status: 'Active' },
-            { id: 2, fullname: 'Dr. Aris Ramos', email: 'aramos@dlsp.edu.ph', username: 'aramos_rd', role: 'Research Director', college: 'Institutional', created_at: '2026-09-15', status: 'Active' },
-            { id: 3, fullname: 'Dr. Maricel Gomez', email: 'mgomez@dlsp.edu.ph', username: 'mgomez_ed', role: 'Extension Director', college: 'Institutional', created_at: '2026-09-18', status: 'Active' },
-            { id: 4, fullname: 'Prof. Engr. Mark Santos', email: 'msantos@dlsp.edu.ph', username: 'msantos_ccst', role: 'Research Coordinator', college: 'CCST', created_at: '2026-10-01', status: 'Active' },
-            { id: 5, fullname: 'Prof. Elena Cruz', email: 'ecruz@dlsp.edu.ph', username: 'ecruz_cba', role: 'Extension Coordinator', college: 'CBA', created_at: '2026-10-05', status: 'Active' },
-            { id: 6, fullname: 'Prof. Juan Dela Cruz', email: 'jdelacruz@dlsp.edu.ph', username: 'jdelacruz', role: 'Faculty Researcher', college: 'CCST', created_at: '2026-10-12', status: 'Active' },
-            { id: 7, fullname: 'Prof. Maria Bautista', email: 'mbautista@dlsp.edu.ph', username: 'mbautista', role: 'Faculty Extensionist', college: 'CONAHS', created_at: '2026-10-14', status: 'Active' },
-            { id: 8, fullname: 'Prof. Lorna Bautista', email: 'lbautista@dlsp.edu.ph', username: 'lbautista', role: 'Faculty Researcher', college: 'CONAHS', created_at: '2026-10-20', status: 'Active' },
-            { id: 'usr_zyrus', fullname: 'Zyrus', email: 'zyrus@plsp.edu.ph', username: 'zyrus', role: 'Faculty Researcher', department: 'College of Computer Studies and Technology (CCST)', college: 'CCST', created_at: '2026-11-18', status: 'Active', is_registered: true }
-        ];
+        let cloudUsersCache = [];
+
+        function getCurrentUsersAdminRole() {
+            try {
+                const u = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
+                return (u && u.role) ? String(u.role) : '';
+            } catch (e) { return ''; }
+        }
 
         function getUsers() {
-            try {
-                let saved = JSON.parse(localStorage.getItem('irecord_registered_users'));
-                if (!saved || !saved.length) {
-                    localStorage.setItem('irecord_registered_users', JSON.stringify(DEFAULT_USERS));
-                    return DEFAULT_USERS;
+            return Array.isArray(cloudUsersCache) ? cloudUsersCache : [];
+        }
+
+        async function loadUsersFromSupabase() {
+            const tbody = document.getElementById('userTableBody');
+            const badge = document.getElementById('userCountBadge');
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) {
+                if (badge) badge.textContent = 'Supabase client not ready';
+                return;
+            }
+            if (badge) badge.textContent = 'Loading accounts from Supabase...';
+            const [sess, remoteUsers] = await Promise.all([
+                OVPRE_SUPABASE.getSessionStatus ? OVPRE_SUPABASE.getSessionStatus() : Promise.resolve({ hasSession: false }),
+                OVPRE_SUPABASE.fetchUsers()
+            ]);
+            if (Array.isArray(remoteUsers) && remoteUsers.length) {
+                cloudUsersCache = remoteUsers;
+                renderUsers(remoteUsers);
+            } else {
+                cloudUsersCache = [];
+                renderUsers([]);
+                let reason = 'No users returned from Supabase.';
+                if (!sess.hasSession) {
+                    reason = 'Walang active Supabase Auth session (huwag gumamit ng Quick Role Testing). Mag-Logout at mag-Login gamit ang Super Admin email/username at password.';
+                } else if (OVPRE_SUPABASE.lastUsersError) {
+                    reason = 'Supabase error: ' + OVPRE_SUPABASE.lastUsersError;
+                } else {
+                    reason = 'Naka-login bilang ' + (sess.email || 'user') + ', pero 0 rows ang ibinalik ng RLS (i-check kung naka-link ang auth_user_id at role = Super Admin sa public.users).';
                 }
-                return saved;
-            } catch(e) {
-                return DEFAULT_USERS;
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#b91c1c;font-weight:600;">' + reason + '</td></tr>';
+                }
+                if (badge) badge.textContent = sess.hasSession ? ('0 Accounts (' + (sess.email || 'Authenticated') + ')') : '0 Accounts (No Supabase Session)';
             }
         }
 
@@ -286,6 +312,10 @@
                 else if (u.role.includes('Admin')) roleBadgeColor = '#fef3c7; color: #b45309;';
                 else if (u.role.includes('Extensionist')) roleBadgeColor = '#ccfbf1; color: #0f766e;';
 
+                const displayRole = u.role === 'Research Coordinator'
+                    ? 'RIUH/COORDINATOR Research'
+                    : (u.role === 'Extension Coordinator' ? 'Extensionist COORDINATOR' : u.role);
+
                 tr.innerHTML = `
                     <td class="table-checkbox-col" style="width: 44px; text-align: center; padding: 14px 8px;">
                         <input form="bulk-usersTable" type="checkbox" name="ids[]" value="${u.id}" aria-label="Select user ${u.id}" data-row-select="usersTable">
@@ -293,10 +323,23 @@
                     <td style="padding: 14px 12px; font-weight: 700; color: #64748b;">#${u.id}</td>
                     <td style="padding: 14px 12px;"><strong style="color: #0f172a;">${u.fullname}</strong></td>
                     <td style="padding: 14px 12px; font-size: 0.88rem; color: #475569;">${u.email}<br><small style="color: #64748b;">@${u.username}</small></td>
-                    <td style="padding: 14px 12px;"><span style="background: ${roleBadgeColor} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${u.role}</span></td>
-                    <td style="padding: 14px 12px; font-size: 0.86rem; color: #334155;">${u.college || u.department || 'CCST'}</td>
+                    <td style="padding: 14px 12px;"><span style="background: ${roleBadgeColor} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${displayRole}</span></td>
+                    <td style="padding: 14px 12px; font-size: 0.86rem; color: #334155;">${u.college || u.department || 'Institutional'}</td>
                     <td style="padding: 14px 12px; font-size: 0.82rem; color: #64748b;">${u.created_at ? u.created_at.slice(0,10) : '2026-11-01'}</td>
-                    <td style="padding: 14px 12px;"><span style="background: ${u.status === 'Inactive' ? '#fee2e2; color: #dc2626;' : '#dcfce7; color: #15803d;'} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${u.status || 'Active'}</span></td>
+                    <td style="padding: 14px 12px;">
+                        <span style="background: ${u.status === 'Inactive' ? '#fee2e2; color: #dc2626;' : '#dcfce7; color: #15803d;'} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${u.status || 'Active'}</span>
+                        ${(() => {
+                            if (u.status === 'Inactive') return '';
+                            const isOnline = window.OVPRE_PRESENCE && typeof window.OVPRE_PRESENCE.isUserOnline === 'function' ? window.OVPRE_PRESENCE.isUserOnline(u) : false;
+                            const lastSeen = window.OVPRE_PRESENCE && typeof window.OVPRE_PRESENCE.getUserLastSeen === 'function' ? window.OVPRE_PRESENCE.getUserLastSeen(u) : u.last_seen_at;
+                            const seenLabel = window.OVPRE_PRESENCE && typeof window.OVPRE_PRESENCE.formatLastSeen === 'function'
+                                ? window.OVPRE_PRESENCE.formatLastSeen(lastSeen, isOnline)
+                                : (isOnline ? 'Online now' : 'Offline');
+                            const dotColor = isOnline ? '#22c55e' : '#94a3b8';
+                            const textColor = isOnline ? '#15803d' : '#64748b';
+                            return `<div style="display:flex;align-items:center;gap:5px;margin-top:4px;font-size:0.72rem;font-weight:600;color:${textColor};"><span style="width:7px;height:7px;border-radius:50%;background:${dotColor};display:inline-block;"></span><span>${seenLabel}</span></div>`;
+                        })()}
+                    </td>
                     <td style="padding: 14px 12px; text-align: right; white-space: nowrap; vertical-align: middle;">
                         <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;">
                             <button type="button" onclick="editUser('${u.id}')" style="display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; cursor: pointer; font-size: 0.78rem; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); transition: all 0.15s ease;" onmouseover="this.style.borderColor='#94a3b8';this.style.background='#f8fafc';" onmouseout="this.style.borderColor='#cbd5e1';this.style.background='#ffffff';">
@@ -331,10 +374,10 @@
                 window.reloadAdminTablePagination(document.getElementById('usersTable'));
             }
 
-            document.getElementById('userCountBadge').textContent = `Showing ${users.length} Active Accounts`;
+            document.getElementById('userCountBadge').textContent = `Showing ${users.length} Account(s)`;
         }
 
-        window.handleBulkUsersSubmit = function(e) {
+        window.handleBulkUsersSubmit = async function(e) {
             e.preventDefault();
             const checkedBoxes = Array.from(document.querySelectorAll('#usersTable [data-row-select]:checked'));
             const ids = checkedBoxes.map(c => String(c.value));
@@ -343,16 +386,39 @@
                 return;
             }
             let users = getUsers();
-            ids.forEach(id => {
+            let updatedCount = 0;
+            let skippedProtected = 0;
+            let failedCount = 0;
+            for (const id of ids) {
                 const u = users.find(item => String(item.id) === id);
-                if (u && u.role !== 'Super Admin') {
-                    u.status = (u.status === 'Inactive') ? 'Active' : 'Inactive';
-                    u.archived = (u.status === 'Inactive');
+                if (!u) continue;
+                if (u.role === 'Super Admin') {
+                    skippedProtected++;
+                    continue;
                 }
-            });
-            localStorage.setItem('irecord_registered_users', JSON.stringify(users));
+                const prevStatus = u.status;
+                const nextStatus = (u.status === 'Inactive') ? 'Active' : 'Inactive';
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(u.id))) {
+                    const res = await OVPRE_SUPABASE.updateUser(u.id, { status: nextStatus });
+                    if (!res) {
+                        u.status = prevStatus;
+                        failedCount++;
+                        continue;
+                    }
+                }
+                u.status = nextStatus;
+                u.archived = (nextStatus === 'Inactive');
+                updatedCount++;
+            }
+            cloudUsersCache = users;
             if (window.OVPRE && OVPRE.toast) {
-                OVPRE.toast(`${ids.length} account status updated / archived successfully.`, 'success');
+                if (failedCount > 0 && updatedCount === 0) {
+                    OVPRE.toast(OVPRE_SUPABASE.lastError || 'Failed to update selected user account(s) in Supabase.', 'error');
+                } else if (updatedCount === 0 && skippedProtected > 0) {
+                    OVPRE.toast('Super Admin accounts cannot be deactivated in bulk.', 'error');
+                } else {
+                    OVPRE.toast(`${updatedCount} account(s) updated in Supabase.` + (failedCount ? ` (${failedCount} failed)` : ''), failedCount ? 'info' : 'success');
+                }
             }
             renderUsers();
         };
@@ -376,13 +442,17 @@
             const users = getUsers();
             const user = users.find(u => String(u.id) === String(id));
             if (!user) return;
+            if (user.role === 'Super Admin' && getCurrentUsersAdminRole() !== 'Super Admin') {
+                if (window.OVPRE && OVPRE.toast) OVPRE.toast('Access Denied: Only a Super Administrator can edit a Super Admin account.', 'error');
+                return;
+            }
 
             document.getElementById('editUserId').value = user.id;
             document.getElementById('editFullName').value = user.fullname;
             document.getElementById('editUsername').value = user.username;
             document.getElementById('editEmail').value = user.email;
             document.getElementById('editRole').value = user.role;
-            document.getElementById('editCollege').value = user.college || 'CCST';
+            document.getElementById('editCollege').value = user.college || 'Institutional';
             document.getElementById('editStatus').value = user.status || 'Active';
 
             document.getElementById('editUserModal').classList.add('open');
@@ -392,33 +462,61 @@
             document.getElementById('editUserModal').classList.remove('open');
         }
 
-        function saveUserChanges(e) {
+        async function saveUserChanges(e) {
             e.preventDefault();
             const id = document.getElementById('editUserId').value;
             let users = getUsers();
             const idx = users.findIndex(u => String(u.id) === String(id));
             if (idx !== -1) {
-                users[idx].fullname = document.getElementById('editFullName').value;
-                users[idx].username = document.getElementById('editUsername').value;
-                users[idx].email = document.getElementById('editEmail').value;
-                users[idx].role = document.getElementById('editRole').value;
-                users[idx].college = document.getElementById('editCollege').value;
-                users[idx].status = document.getElementById('editStatus').value;
-                localStorage.setItem('irecord_registered_users', JSON.stringify(users));
+                if (users[idx].role === 'Super Admin' && getCurrentUsersAdminRole() !== 'Super Admin') {
+                    if (window.OVPRE && OVPRE.toast) OVPRE.toast('Access Denied: Only a Super Administrator can update a Super Admin account.', 'error');
+                    return;
+                }
+                const prevSnapshot = Object.assign({}, users[idx]);
+                const updatedFields = {
+                    fullname: document.getElementById('editFullName').value,
+                    username: document.getElementById('editUsername').value,
+                    email: document.getElementById('editEmail').value,
+                    role: document.getElementById('editRole').value,
+                    college: document.getElementById('editCollege').value,
+                    status: document.getElementById('editStatus').value
+                };
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id))) {
+                    const updatedRow = await OVPRE_SUPABASE.updateUser(id, updatedFields);
+                    if (!updatedRow) {
+                        users[idx] = prevSnapshot;
+                        if (window.OVPRE && OVPRE.toast) {
+                            OVPRE.toast(OVPRE_SUPABASE.lastError || 'Unable to update user account in Supabase. Verify permissions and try again.', 'error');
+                        }
+                        return;
+                    }
+                    Object.assign(users[idx], updatedRow);
+                } else {
+                    Object.assign(users[idx], updatedFields);
+                }
+
+                cloudUsersCache = users;
                 renderUsers();
                 closeEditUserModal();
+                if (window.OVPRE && OVPRE.toast) OVPRE.toast('User account updated in Supabase.', 'success');
             }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             renderUsers();
+            loadUsersFromSupabase();
+            if (window.OVPRE_PRESENCE && typeof window.OVPRE_PRESENCE.subscribe === 'function') {
+                window.OVPRE_PRESENCE.subscribe(() => {
+                    if (cloudUsersCache.length) renderUsers();
+                });
+            }
         });
 
     </script>
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261112"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
 </body>
 </html>

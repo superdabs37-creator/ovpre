@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Reports Management | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261109-fixed">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203z">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -36,6 +36,94 @@
             place-items: center;
             font-size: 1.45rem;
             flex-shrink: 0;
+        }
+        .print-only-summary-header,
+        .print-only-summary-body,
+        .print-only-signatories {
+            display: none;
+        }
+        @media print {
+            @page {
+                size: auto;
+                margin: 14mm 15mm;
+            }
+            body {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .content-area {
+                padding: 0 !important;
+                gap: 14px !important;
+            }
+            .no-print,
+            .btn-toggle-mask {
+                display: none !important;
+            }
+            .print-only-summary-header {
+                display: block !important;
+                margin-bottom: 14px;
+                padding-bottom: 12px;
+                border-bottom: 2.5px solid #15803d;
+            }
+            .print-only-summary-body {
+                display: grid !important;
+                gap: 14px;
+                margin-top: 6px;
+            }
+            .print-only-signatories {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 40px;
+                margin-top: 28px;
+                padding-top: 10px;
+                break-inside: avoid;
+            }
+            .print-summary-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 12px !important;
+                margin-bottom: 6px !important;
+            }
+            .report-stat-card {
+                padding: 14px 16px !important;
+                border-radius: 12px !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+            }
+            .print-box {
+                border: 1px solid #cbd5e1;
+                border-radius: 10px;
+                padding: 12px 14px;
+                background: #ffffff;
+                break-inside: avoid;
+            }
+            .print-summary-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.82rem;
+            }
+            .print-summary-table th,
+            .print-summary-table td {
+                padding: 6px 8px;
+                border-bottom: 1px solid #e2e8f0;
+                text-align: left;
+            }
+            .print-summary-table th {
+                background: #f0fdf4 !important;
+                color: #14532d;
+                font-size: 0.74rem;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+            }
+            .print-summary-table tfoot td {
+                border-top: 2px solid #cbd5e1;
+                border-bottom: none;
+                font-weight: 800;
+                color: #0f172a;
+                background: #f8fafc !important;
+            }
         }
     </style>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
@@ -98,14 +186,32 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
 
             <main class="content-area">
+                <!-- Print-Only Official Summary Header -->
+                <section class="print-only-summary-header" aria-hidden="true">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <img src="assets/img/ovpre-logo.jpg" alt="OVPRE Seal" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #15803d;">
+                            <div>
+                                <div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #15803d;">Dalubhasaan ng Lungsod ng San Pablo</div>
+                                <div style="font-size: 0.78rem; font-weight: 600; color: #475569;">Office of the Vice President for Research and Extension (OVPRE)</div>
+                                <h2 style="margin: 2px 0 0; font-size: 1.32rem; font-weight: 800; color: #0f172a;">Official Reports Summary</h2>
+                            </div>
+                        </div>
+                        <div style="text-align: right; font-size: 0.78rem; color: #475569; line-height: 1.45;">
+                            <div style="white-space: nowrap;"><strong>Date Printed:</strong> <span id="printSummaryDate"></span></div>
+                            <div id="printSummaryScope" style="max-width: 280px; margin-left: auto;">Scope: FY 2026 &bull; All Colleges</div>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- Filter Controls Panel -->
-                <section class="panel" style="margin-bottom: 22px; padding: 20px; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0;">
+                <section class="panel no-print" style="margin-bottom: 22px; padding: 20px; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
                         <strong style="color: #0f172a; font-size: 0.95rem;"><i class="ri-filter-3-line" style="color: #15803d;"></i> Report Scope &amp; Parameters</strong>
                         <div style="display: flex; gap: 8px; align-items: center;">
@@ -164,14 +270,14 @@
                 </section>
 
                 <!-- Summary KPI Stat Cards -->
-                <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 22px;">
+                <section class="print-summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 22px;">
                     <div class="report-stat-card">
                         <div class="report-stat-icon" style="background: #e0f2fe; color: #0284c7;">
                             <i class="ri-flask-line"></i>
                         </div>
                         <div>
                             <span style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Research Outputs</span>
-                            <h3 id="statResearch" style="margin: 4px 0 0; font-size: 1.7rem; font-weight: 800; color: #0f172a;">16</h3>
+                            <h3 id="statResearch" style="margin: 4px 0 0; font-size: 1.7rem; font-weight: 800; color: #0f172a;">0</h3>
                         </div>
                     </div>
 
@@ -181,7 +287,7 @@
                         </div>
                         <div>
                             <span style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Extension Programs</span>
-                            <h3 id="statExtension" style="margin: 4px 0 0; font-size: 1.7rem; font-weight: 800; color: #0f172a;">7</h3>
+                            <h3 id="statExtension" style="margin: 4px 0 0; font-size: 1.7rem; font-weight: 800; color: #0f172a;">0</h3>
                         </div>
                     </div>
 
@@ -191,7 +297,7 @@
                         </div>
                         <div>
                             <div style="display: flex; align-items: center; gap: 6px;"><span style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Grants Allocated</span><button type="button" class="btn-toggle-mask" data-mask-target="grants" aria-label="Toggle grants allocated visibility" title="Hide/Unhide Grants Allocated"><i class="ri-eye-line"></i></button></div>
-                            <h3 id="statGrants" style="margin: 4px 0 0; font-size: 1.7rem; font-weight: 800; color: #0f172a;"><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val">₱1,250,000</span><span class="currency-mask">₱••••••</span></span></h3>
+                            <h3 id="statGrants" style="margin: 4px 0 0; font-size: 1.7rem; font-weight: 800; color: #0f172a;"><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val">₱0</span><span class="currency-mask">₱••••••</span></span></h3>
                         </div>
                     </div>
 
@@ -201,18 +307,32 @@
                         </div>
                         <div>
                             <span style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Accomplishments</span>
-                            <h3 id="statAccomplishments" style="margin: 4px 0 0; font-size: 1.7rem; font-weight: 800; color: #0f172a;">24</h3>
+                            <h3 id="statAccomplishments" style="margin: 4px 0 0; font-size: 1.7rem; font-weight: 800; color: #0f172a;">0</h3>
                         </div>
                     </div>
                 </section>
 
-                <!-- Interactive Charts Row -->
-                <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 22px;">
+                <!-- Empty State (shown when no records/files are uploaded yet) -->
+                <section id="analyticsEmptyState" class="no-print" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 36px 24px; margin-bottom: 22px; background: #ffffff; border-radius: 16px; border: 1.5px dashed #cbd5e1; box-shadow: 0 4px 14px rgba(0,0,0,0.03);">
+                    <div style="width: 52px; height: 52px; border-radius: 14px; background: #f0fdf4; color: #15803d; display: inline-grid; place-items: center; font-size: 1.5rem; margin-bottom: 12px;">
+                        <i class="ri-bar-chart-2-line"></i>
+                    </div>
+                    <strong style="color: #0f172a; font-size: 1rem; margin-bottom: 4px;">No Analytics Data Yet</strong>
+                    <p style="margin: 0 0 14px; font-size: 0.86rem; color: #64748b; max-width: 460px;">
+                        Charts and analytics will automatically appear here in real time once you upload files or submit Research &amp; Extension records.
+                    </p>
+                    <a href="upload-document.html" style="padding: 8px 16px; border-radius: 8px; background: #15803d; color: #ffffff; text-decoration: none; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="ri-upload-cloud-line"></i> Upload Document
+                    </a>
+                </section>
+
+                <!-- Interactive Charts Row (hidden until real data exists) -->
+                <section id="analyticsChartsSection" class="no-print" style="display: none; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 22px;">
                     <!-- Line Chart -->
                     <div style="background: #ffffff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(0,0,0,0.04);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                             <strong style="color: #0f172a; font-size: 0.95rem;">Monthly Output Trajectory</strong>
-                            <span style="font-size: 0.75rem; font-weight: 700; color: #15803d; background: #dcfce7; padding: 3px 8px; border-radius: 999px;">FY 2026</span>
+                            <span id="trendYearBadge" style="font-size: 0.75rem; font-weight: 700; color: #15803d; background: #dcfce7; padding: 3px 8px; border-radius: 999px;">FY 2026</span>
                         </div>
                         <div style="position: relative; height: 230px;">
                             <canvas id="reportTrendChart"></canvas>
@@ -223,7 +343,7 @@
                     <div style="background: #ffffff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(0,0,0,0.04);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                             <strong style="color: #0f172a; font-size: 0.95rem;">Status &amp; Approval Pipeline</strong>
-                            <span style="font-size: 0.75rem; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 3px 8px; border-radius: 999px;">Distribution</span>
+                            <span id="realtimeSyncBadge" style="font-size: 0.75rem; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 3px 8px; border-radius: 999px;">Live Distribution</span>
                         </div>
                         <div style="position: relative; height: 230px;">
                             <canvas id="reportStatusChart"></canvas>
@@ -232,14 +352,14 @@
                 </section>
 
                 <!-- Data Table Panel -->
-                <section class="panel" style="padding: 22px; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0;">
+                <section class="panel no-print" style="padding: 22px; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                         <div>
                             <h3 style="margin: 0 0 4px; font-size: 1.15rem; color: #0f172a;">Institutional Records &amp; Project Roster</h3>
                             <p style="margin: 0; font-size: 0.85rem; color: #64748b;">Comprehensive catalog of research proposals, extension services, and accomplishment reports.</p>
                         </div>
                         <span id="reportRowCount" style="font-size: 0.84rem; font-weight: 700; color: #15803d; background: #f0fdf4; padding: 6px 14px; border-radius: 999px;">
-                            Showing 14 Reports
+                            Showing 0 Reports
                         </span>
                     </div>
 
@@ -256,117 +376,66 @@
                                     <th style="padding: 12px;"><div style="display: inline-flex; align-items: center; gap: 6px;"><span>Approved Grant</span><button type="button" class="btn-toggle-mask" data-mask-target="grants" aria-label="Toggle grants visibility" title="Hide/Unhide Grants"><i class="ri-eye-line"></i></button></div></th>
                                 </tr>
                             </thead>
-                            <tbody id="reportBody">
-                                <tr data-track="Research" data-college="CCST" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>AI-Driven Soil Salinity Mapping</strong><br><small style="color:#64748b;">REC-00104</small></td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Research</span></td>
-                                    <td>CCST</td>
-                                    <td>Prof. Juan Dela Cruz</td>
-                                    <td>Nov 08, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱120,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Research" data-college="CONAHS" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>Pediatric Immunization Hesitancy Dynamics</strong><br><small style="color:#64748b;">REC-00105</small></td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Research</span></td>
-                                    <td>CONAHS</td>
-                                    <td>Prof. Lorna Bautista</td>
-                                    <td>Nov 06, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱95,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Extension" data-college="CONAHS" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>Barangay Health Sanitation &amp; Water Purification</strong><br><small style="color:#64748b;">EXT-00088</small></td>
-                                    <td><span style="background: #ccfbf1; color: #0f766e; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Extension</span></td>
-                                    <td>CONAHS</td>
-                                    <td>Prof. Maria Bautista</td>
-                                    <td>Nov 04, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱150,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Extension" data-college="CBA" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>Community MSME Financial Literacy Clinic</strong><br><small style="color:#64748b;">EXT-00089</small></td>
-                                    <td><span style="background: #ccfbf1; color: #0f766e; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Extension</span></td>
-                                    <td>CBA</td>
-                                    <td>Prof. Elena Cruz</td>
-                                    <td>Nov 02, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱80,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Research" data-college="COE" data-status="Under Review">
-                                    <td style="padding: 14px 12px;"><strong>Renewable Solar-Thermal Hybrid Desalination</strong><br><small style="color:#64748b;">REC-00106</small></td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Research</span></td>
-                                    <td>COE</td>
-                                    <td>Engr. Roberto Lim</td>
-                                    <td>Oct 28, 2026</td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Under Review</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱200,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Research" data-college="CCST" data-status="Pending">
-                                    <td style="padding: 14px 12px;"><strong>Deep Learning for Real-Time Plant Pathogen Identification</strong><br><small style="color:#64748b;">REC-00107</small></td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Research</span></td>
-                                    <td>CCST</td>
-                                    <td>Prof. Engr. Mark Santos</td>
-                                    <td>Oct 20, 2026</td>
-                                    <td><span style="background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Pending</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱110,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Extension" data-college="CAS" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>Mental Wellness and Psychosocial First Aid Network</strong><br><small style="color:#64748b;">EXT-00090</small></td>
-                                    <td><span style="background: #ccfbf1; color: #0f766e; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Extension</span></td>
-                                    <td>CAS</td>
-                                    <td>Dr. Grace Mendoza</td>
-                                    <td>Oct 15, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱95,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Research" data-college="CTE" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>Multimodal Literacy &amp; Differentiated Instructional Delivery</strong><br><small style="color:#64748b;">REC-00108</small></td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Research</span></td>
-                                    <td>CTE</td>
-                                    <td>Dr. Rebecca Hernandez</td>
-                                    <td>Oct 10, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱135,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Research" data-college="CTHM" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>Sustainable Agri-Tourism and Culinary Heritage Preservation</strong><br><small style="color:#64748b;">REC-00110</small></td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Research</span></td>
-                                    <td>CTHM</td>
-                                    <td>Prof. Karen Alcantara</td>
-                                    <td>Sep 14, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱140,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Extension" data-college="CPAG" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>Citizen Participatory Budgeting &amp; Municipal Transparency</strong><br><small style="color:#64748b;">EXT-00094</small></td>
-                                    <td><span style="background: #ccfbf1; color: #0f766e; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Extension</span></td>
-                                    <td>CPAG</td>
-                                    <td>Dr. Teresa Aguilar</td>
-                                    <td>Aug 29, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱115,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Research" data-college="CPE" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>Ergonomic Biomechanics &amp; Sedentary Health Intervention</strong><br><small style="color:#64748b;">REC-00112</small></td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Research</span></td>
-                                    <td>CPE</td>
-                                    <td>Prof. Carlos Dizon</td>
-                                    <td>Aug 10, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱90,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                                <tr data-track="Research" data-college="OVPRE" data-status="Approved">
-                                    <td style="padding: 14px 12px;"><strong>Institutional Research Agenda &amp; IP Commercialization</strong><br><small style="color:#64748b;">REC-00101</small></td>
-                                    <td><span style="background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">Research</span></td>
-                                    <td>OVPRE</td>
-                                    <td>Dr. Aris Thorne</td>
-                                    <td>Jun 12, 2026</td>
-                                    <td><span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">Approved</span></td>
-                                    <td><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>₱250,000.00</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
-                                </tr>
-                            </tbody>
+                            <tbody id="reportBody"></tbody>
                         </table>
+                    </div>
+                </section>
+
+                <!-- Print-Only Summary Breakdown & Signatories -->
+                <section class="print-only-summary-body" aria-hidden="true">
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+                        <div class="print-box">
+                            <div style="font-size: 0.84rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Summary by Track</div>
+                            <table class="print-summary-table">
+                                <thead>
+                                    <tr><th>Track</th><th style="text-align: right;">Projects</th><th style="text-align: right;">Grants</th></tr>
+                                </thead>
+                                <tbody id="printTrackSummaryBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="print-box">
+                            <div style="font-size: 0.84rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Summary by Approval Status</div>
+                            <table class="print-summary-table">
+                                <thead>
+                                    <tr><th>Status</th><th style="text-align: right;">Count</th><th style="text-align: right;">Share</th></tr>
+                                </thead>
+                                <tbody id="printStatusSummaryBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="print-box">
+                        <div style="font-size: 0.84rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">College / Department Breakdown</div>
+                        <table class="print-summary-table">
+                            <thead>
+                                <tr>
+                                    <th>College / Unit</th>
+                                    <th style="text-align: right;">Research</th>
+                                    <th style="text-align: right;">Extension</th>
+                                    <th style="text-align: right;">Total</th>
+                                    <th style="text-align: right;">Total Grants</th>
+                                </tr>
+                            </thead>
+                            <tbody id="printCollegeSummaryBody"></tbody>
+                            <tfoot id="printCollegeSummaryFoot"></tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="print-only-signatories" aria-hidden="true">
+                    <div>
+                        <div style="font-size: 0.76rem; color: #64748b; margin-bottom: 26px;">Prepared by:</div>
+                        <div style="border-top: 1px solid #334155; padding-top: 5px;">
+                            <div id="printPreparedByName" style="font-size: 0.86rem; font-weight: 800; color: #0f172a;">OVPRE Administrator</div>
+                            <div id="printPreparedByRole" style="font-size: 0.76rem; color: #475569;">System User</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.76rem; color: #64748b; margin-bottom: 26px;">Noted / Approved by:</div>
+                        <div style="border-top: 1px solid #334155; padding-top: 5px;">
+                            <div style="font-size: 0.86rem; font-weight: 800; color: #0f172a;">Office of the Vice President for Research and Extension</div>
+                            <div style="font-size: 0.76rem; color: #475569;">Dalubhasaan ng Lungsod ng San Pablo</div>
+                        </div>
                     </div>
                 </section>
             </main>
@@ -374,32 +443,134 @@
     </div>
 
     <script>
-        // Charts Initialization
+        let reportTrendChartInstance = null;
+        let reportStatusChartInstance = null;
+        let allReportRecords = [];
+        let realtimeChannel = null;
+        let realtimeDebounceTimer = null;
+
+        function getTrendMonthBuckets(yearVal) {
+            const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const anchorYear = (yearVal && yearVal !== 'All' && Number(yearVal) !== currentYear)
+                ? Number(yearVal)
+                : currentYear;
+            const anchorMonth = (anchorYear === currentYear) ? now.getMonth() : 11;
+
+            const buckets = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(anchorYear, anchorMonth - i, 1);
+                buckets.push({
+                    ym: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+                    label: mNames[d.getMonth()]
+                });
+            }
+            return buckets;
+        }
+
+        function escapeHtml(str) {
+            if (window.OVPRE && typeof OVPRE.h === 'function') return OVPRE.h(str);
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function normalizeReportCollegeCode(val) {
+            const s = String(val || '').toUpperCase();
+            if (!s || s === 'INSTITUTIONAL' || s === 'NONE') return '';
+            if (s.includes('CCST') || s.includes('COMPUTER STUDIES')) return 'CCST';
+            if (s.includes('COE') || s.includes('ENGINEERING')) return 'COE';
+            if (s.includes('CONAHS') || s.includes('CNAHS') || s.includes('NURSING')) return 'CONAHS';
+            if (s.includes('CAS') || s.includes('ARTS')) return 'CAS';
+            if (s.includes('CBA') || s.includes('BUSINESS')) return 'CBA';
+            if (s.includes('CTE') || s.includes('TEACHER') || s.includes('EDUCATION')) return 'CTE';
+            if (s.includes('CTHM') || s.includes('TOURISM') || s.includes('HOSPITALITY')) return 'CTHM';
+            if (s.includes('CPAG') || s.includes('PUBLIC ADMINISTRATION') || s.includes('GOVERNANCE') || s.includes('COA') || s.includes('ACCOUNTANCY')) return 'CPAG';
+            if (s.includes('CPE') || s.includes('PHYSICAL EDUCATION') || s.includes('CHK') || s.includes('HUMAN KINETICS')) return 'CPE';
+            if (s.includes('OVPRE')) return 'OVPRE';
+            return '';
+        }
+
+        function getReportsRoleScope() {
+            let u = null;
+            try {
+                const raw = sessionStorage.getItem('irecord_user');
+                u = raw ? JSON.parse(raw) : null;
+            } catch (e) {}
+            const role = (u && u.role) ? u.role : '';
+            const isResearchOnly = (role === 'Research Director' || role === 'Research Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher');
+            const isExtensionOnly = (role === 'Extension Director' || role === 'Extension Coordinator' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            const isDeptScoped = (role === 'Research Coordinator' || role === 'Extension Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            const deptCode = isDeptScoped ? normalizeReportCollegeCode((u && (u.department || u.college)) || '') : '';
+            return { user: u, role, isResearchOnly, isExtensionOnly, isDeptScoped, deptCode };
+        }
+
+        // Charts Initialization (no demo data; starts at 0 and stays hidden until real data exists)
         window.addEventListener('DOMContentLoaded', () => {
+            const scope = getReportsRoleScope();
+            const filterTrackEl = document.getElementById('filterTrack');
+            const filterCollegeEl = document.getElementById('filterCollege');
+            const statExtCard = document.getElementById('statExtension')?.closest('.report-stat-card');
+            const statResCard = document.getElementById('statResearch')?.closest('.report-stat-card');
+
+            if (scope.isDeptScoped && scope.deptCode && filterCollegeEl) {
+                Array.from(filterCollegeEl.options).forEach(opt => {
+                    if (opt.value !== scope.deptCode) opt.remove();
+                });
+                filterCollegeEl.value = scope.deptCode;
+                filterCollegeEl.disabled = true;
+            }
+
+            if (scope.isResearchOnly) {
+                if (statExtCard) statExtCard.style.display = 'none';
+                if (filterTrackEl) {
+                    const extOpt = filterTrackEl.querySelector('option[value="Extension"]');
+                    if (extOpt) extOpt.remove();
+                    const allOpt = filterTrackEl.querySelector('option[value="All"]');
+                    if (allOpt) allOpt.textContent = 'Research Track Only';
+                    filterTrackEl.value = 'Research';
+                }
+            } else if (scope.isExtensionOnly) {
+                if (statResCard) statResCard.style.display = 'none';
+                if (filterTrackEl) {
+                    const resOpt = filterTrackEl.querySelector('option[value="Research"]');
+                    if (resOpt) resOpt.remove();
+                    const allOpt = filterTrackEl.querySelector('option[value="All"]');
+                    if (allOpt) allOpt.textContent = 'Extension Track Only';
+                    filterTrackEl.value = 'Extension';
+                }
+            }
+
+            const initialBuckets = getTrendMonthBuckets(document.getElementById('filterYear')?.value || 'All');
             const ctxTrend = document.getElementById('reportTrendChart');
             if (ctxTrend) {
-                new Chart(ctxTrend, {
+                const trendDatasets = [];
+                if (!scope.isExtensionOnly) {
+                    trendDatasets.push({
+                        label: 'Research Proposals',
+                        data: initialBuckets.map(() => 0),
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                        fill: true,
+                        tension: 0.35
+                    });
+                }
+                if (!scope.isResearchOnly) {
+                    trendDatasets.push({
+                        label: 'Extension Projects',
+                        data: initialBuckets.map(() => 0),
+                        borderColor: '#0d9488',
+                        backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                        fill: true,
+                        tension: 0.35
+                    });
+                }
+                reportTrendChartInstance = new Chart(ctxTrend, {
                     type: 'line',
                     data: {
-                        labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
-                        datasets: [
-                            {
-                                label: 'Research Proposals',
-                                data: [2, 3, 2, 4, 3, 5],
-                                borderColor: '#0284c7',
-                                backgroundColor: 'rgba(2, 132, 199, 0.1)',
-                                fill: true,
-                                tension: 0.35
-                            },
-                            {
-                                label: 'Extension Projects',
-                                data: [1, 1, 2, 1, 2, 2],
-                                borderColor: '#0d9488',
-                                backgroundColor: 'rgba(13, 148, 136, 0.1)',
-                                fill: true,
-                                tension: 0.35
-                            }
-                        ]
+                        labels: initialBuckets.map(b => b.label),
+                        datasets: trendDatasets
                     },
                     options: {
                         responsive: true,
@@ -412,12 +583,12 @@
 
             const ctxStatus = document.getElementById('reportStatusChart');
             if (ctxStatus) {
-                new Chart(ctxStatus, {
+                reportStatusChartInstance = new Chart(ctxStatus, {
                     type: 'doughnut',
                     data: {
                         labels: ['Approved / Completed', 'Under Review', 'Pending Screening'],
                         datasets: [{
-                            data: [5, 1, 1],
+                            data: [0, 0, 0],
                             backgroundColor: ['#15803d', '#0284c7', '#f59e0b'],
                             borderWidth: 2,
                             borderColor: '#ffffff'
@@ -433,48 +604,115 @@
             }
         });
 
+        function updateAnalyticsFromFiltered(filteredRecords, yearVal) {
+            const hasData = filteredRecords.length > 0;
+            const chartsSection = document.getElementById('analyticsChartsSection');
+            const emptyState = document.getElementById('analyticsEmptyState');
+
+            if (chartsSection) chartsSection.style.display = hasData ? 'grid' : 'none';
+            if (emptyState) emptyState.style.display = hasData ? 'none' : 'flex';
+
+            const resCount = filteredRecords.filter(x => x.track === 'Research').length;
+            const extCount = filteredRecords.filter(x => x.track === 'Extension').length;
+            const totalGrants = filteredRecords.reduce((sum, x) => sum + (Number(x.grant) || 0), 0);
+            const accCount = filteredRecords.filter(x => x.source === 'document' || x.status === 'Approved').length;
+
+            const elRes = document.getElementById('statResearch');
+            const elExt = document.getElementById('statExtension');
+            const elGrants = document.getElementById('statGrants');
+            const elAcc = document.getElementById('statAccomplishments');
+            if (elRes) elRes.textContent = resCount;
+            if (elExt) elExt.textContent = extCount;
+            if (elAcc) elAcc.textContent = accCount;
+            if (elGrants) {
+                const fmtTotal = '₱' + Math.round(totalGrants).toLocaleString('en-US');
+                elGrants.innerHTML = `<span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val">${fmtTotal}</span><span class="currency-mask">₱••••••</span></span>`;
+            }
+
+            const yearBadge = document.getElementById('trendYearBadge');
+            if (yearBadge) {
+                yearBadge.textContent = (!yearVal || yearVal === 'All') ? 'All Years' : ('FY ' + yearVal);
+            }
+
+            if (reportStatusChartInstance) {
+                const appCount = filteredRecords.filter(x => x.status === 'Approved').length;
+                const revCount = filteredRecords.filter(x => x.status === 'Under Review').length;
+                const penCount = filteredRecords.filter(x => x.status === 'Pending').length;
+                reportStatusChartInstance.data.datasets[0].data = [appCount, revCount, penCount];
+                reportStatusChartInstance.update();
+                if (hasData) reportStatusChartInstance.resize();
+            }
+
+            if (reportTrendChartInstance) {
+                const buckets = getTrendMonthBuckets(yearVal);
+                const rCounts = buckets.map(b => filteredRecords.filter(x => x.track === 'Research' && String(x.date || '').startsWith(b.ym)).length);
+                const eCounts = buckets.map(b => filteredRecords.filter(x => x.track === 'Extension' && String(x.date || '').startsWith(b.ym)).length);
+                reportTrendChartInstance.data.labels = buckets.map(b => b.label);
+                reportTrendChartInstance.data.datasets.forEach(ds => {
+                    if (ds.label === 'Research Proposals') ds.data = rCounts;
+                    else if (ds.label === 'Extension Projects') ds.data = eCounts;
+                });
+                reportTrendChartInstance.update();
+                if (hasData) reportTrendChartInstance.resize();
+            }
+        }
+
         // Filter Functionality
         function applyFilters() {
+            const yrEl = document.getElementById('filterYear');
+            const yearVal = yrEl ? yrEl.value : 'All';
             const college = document.getElementById('filterCollege').value;
             const track = document.getElementById('filterTrack').value;
             const status = document.getElementById('filterStatus').value;
-            const rows = document.querySelectorAll('#reportBody tr');
+            const searchEl = document.getElementById('reportSearch');
+            const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+            const rows = document.querySelectorAll('#reportBody tr[data-track]');
             let count = 0;
 
             rows.forEach(r => {
+                const rYear = r.getAttribute('data-year') || '';
                 const rCollege = r.getAttribute('data-college');
                 const rTrack = r.getAttribute('data-track');
                 const rStatus = r.getAttribute('data-status');
 
+                const matchYear = (yearVal === 'All' || rYear === yearVal);
                 const matchCollege = (college === 'All' || rCollege === college);
                 const matchTrack = (track === 'All' || rTrack === track);
                 const matchStatus = (status === 'All' || rStatus === status);
+                const matchSearch = (!query || r.textContent.toLowerCase().includes(query));
 
-                if (matchCollege && matchTrack && matchStatus) {
+                if (matchYear && matchCollege && matchTrack && matchStatus && matchSearch) {
                     r.style.display = '';
+                    r.dataset.localFilterMatch = 'true';
                     count++;
                 } else {
                     r.style.display = 'none';
+                    r.dataset.localFilterMatch = 'false';
                 }
             });
 
             document.getElementById('reportRowCount').textContent = `Showing ${count} Reports`;
+            if (typeof window.reloadAdminTablePagination === 'function') {
+                window.reloadAdminTablePagination(document.getElementById('reportTable'));
+            }
+
+            const filteredRecords = allReportRecords.filter(item => {
+                const itemYear = String(item.date || '').slice(0, 4);
+                const matchYear = (yearVal === 'All' || itemYear === yearVal);
+                const matchCollege = (college === 'All' || item.college === college);
+                const matchTrack = (track === 'All' || item.track === track);
+                const matchStatus = (status === 'All' || item.status === status);
+                const searchBlob = `${item.title} ${item.code} ${item.track} ${item.college} ${item.lead} ${item.status}`.toLowerCase();
+                const matchSearch = (!query || searchBlob.includes(query));
+                return matchYear && matchCollege && matchTrack && matchStatus && matchSearch;
+            });
+
+            updateAnalyticsFromFiltered(filteredRecords, yearVal);
+            updatePrintSummaryMeta();
         }
 
         function filterReportTable() {
-            const q = document.getElementById('reportSearch').value.toLowerCase();
-            const rows = document.querySelectorAll('#reportBody tr');
-            let count = 0;
-            rows.forEach(r => {
-                const text = r.textContent.toLowerCase();
-                if (text.includes(q)) {
-                    r.style.display = '';
-                    count++;
-                } else {
-                    r.style.display = 'none';
-                }
-            });
-            document.getElementById('reportRowCount').textContent = `Showing ${count} Reports`;
+            applyFilters();
         }
 
         function exportToCSV() {
@@ -496,10 +734,310 @@
             document.body.removeChild(link);
         }
 
+        function updatePrintSummaryMeta() {
+            const yrEl = document.getElementById('filterYear');
+            const colEl = document.getElementById('filterCollege');
+            const trkEl = document.getElementById('filterTrack');
+            const stEl = document.getElementById('filterStatus');
+            const scopeEl = document.getElementById('printSummaryScope');
+            const dateEl = document.getElementById('printSummaryDate');
+            if (scopeEl && yrEl && colEl && trkEl && stEl) {
+                const yr = yrEl.options[yrEl.selectedIndex]?.text || 'All';
+                const col = colEl.options[colEl.selectedIndex]?.text || 'All';
+                const trk = trkEl.options[trkEl.selectedIndex]?.text || 'All';
+                const st = stEl.options[stEl.selectedIndex]?.text || 'All';
+                scopeEl.textContent = `Scope: ${yr} • ${col} • ${trk} • ${st}`;
+            }
+            if (dateEl) {
+                dateEl.textContent = new Date().toLocaleString('en-US', {
+                    month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+            }
+
+            // Populate signatory from current logged-in user
+            try {
+                const u = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
+                const prepName = document.getElementById('printPreparedByName');
+                const prepRole = document.getElementById('printPreparedByRole');
+                if (prepName && u.fullname) prepName.textContent = u.fullname;
+                if (prepRole && u.role) {
+                    const roleDisplay = u.role === 'Research Coordinator' ? 'RIUH/COORDINATOR Research'
+                        : (u.role === 'Extension Coordinator' ? 'Extensionist COORDINATOR' : u.role);
+                    prepRole.textContent = roleDisplay;
+                }
+            } catch (e) {}
+
+            // Aggregate visible rows for Track, Status, and College summary tables
+            const rows = Array.from(document.querySelectorAll('#reportBody tr')).filter(r => r.style.display !== 'none');
+            const trackTotals = { Research: { count: 0, grants: 0 }, Extension: { count: 0, grants: 0 } };
+            const statusTotals = {};
+            const collegeTotals = {};
+            let grandGrants = 0;
+
+            rows.forEach(r => {
+                const trk = r.getAttribute('data-track') || 'Research';
+                const st = r.getAttribute('data-status') || 'Pending';
+                const col = r.getAttribute('data-college') || 'OVPRE';
+                const grantText = (r.cells[6] ? r.cells[6].textContent : '0').replace(/[^0-9.]/g, '');
+                const grantVal = parseFloat(grantText) || 0;
+                grandGrants += grantVal;
+
+                if (!trackTotals[trk]) trackTotals[trk] = { count: 0, grants: 0 };
+                trackTotals[trk].count++;
+                trackTotals[trk].grants += grantVal;
+
+                statusTotals[st] = (statusTotals[st] || 0) + 1;
+
+                if (!collegeTotals[col]) collegeTotals[col] = { research: 0, extension: 0, grants: 0 };
+                if (trk === 'Extension') collegeTotals[col].extension++;
+                else collegeTotals[col].research++;
+                collegeTotals[col].grants += grantVal;
+            });
+
+            const fmtMoney = (n) => '₱' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const trackBody = document.getElementById('printTrackSummaryBody');
+            if (trackBody) {
+                trackBody.innerHTML = Object.entries(trackTotals).map(([k, v]) => `
+                    <tr>
+                        <td><strong>${k}</strong></td>
+                        <td style="text-align: right;">${v.count}</td>
+                        <td style="text-align: right;">${fmtMoney(v.grants)}</td>
+                    </tr>
+                `).join('') + `
+                    <tr>
+                        <td><strong>Total</strong></td>
+                        <td style="text-align: right;"><strong>${rows.length}</strong></td>
+                        <td style="text-align: right;"><strong>${fmtMoney(grandGrants)}</strong></td>
+                    </tr>
+                `;
+            }
+
+            const statusBody = document.getElementById('printStatusSummaryBody');
+            if (statusBody) {
+                const totalRows = rows.length || 1;
+                statusBody.innerHTML = Object.entries(statusTotals).map(([k, v]) => `
+                    <tr>
+                        <td><strong>${k}</strong></td>
+                        <td style="text-align: right;">${v}</td>
+                        <td style="text-align: right;">${Math.round((v / totalRows) * 100)}%</td>
+                    </tr>
+                `).join('');
+            }
+
+            const colBody = document.getElementById('printCollegeSummaryBody');
+            const colFoot = document.getElementById('printCollegeSummaryFoot');
+            if (colBody && colFoot) {
+                let sumRes = 0, sumExt = 0;
+                colBody.innerHTML = Object.entries(collegeTotals).map(([k, v]) => {
+                    sumRes += v.research;
+                    sumExt += v.extension;
+                    return `
+                        <tr>
+                            <td><strong>${k}</strong></td>
+                            <td style="text-align: right;">${v.research}</td>
+                            <td style="text-align: right;">${v.extension}</td>
+                            <td style="text-align: right;">${v.research + v.extension}</td>
+                            <td style="text-align: right;">${fmtMoney(v.grants)}</td>
+                        </tr>
+                    `;
+                }).join('');
+                colFoot.innerHTML = `
+                    <tr>
+                        <td>Grand Total</td>
+                        <td style="text-align: right;">${sumRes}</td>
+                        <td style="text-align: right;">${sumExt}</td>
+                        <td style="text-align: right;">${sumRes + sumExt}</td>
+                        <td style="text-align: right;">${fmtMoney(grandGrants)}</td>
+                    </tr>
+                `;
+            }
+        }
+
+        async function loadReportsFromSupabase() {
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady()) {
+                allReportRecords = [];
+                applyFilters();
+                return;
+            }
+            try {
+                const [rawRes, rawExt, rawDocs] = await Promise.all([
+                    OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : Promise.resolve(null),
+                    OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : Promise.resolve(null),
+                    OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : Promise.resolve(null)
+                ]);
+
+                const resList = Array.isArray(rawRes) ? rawRes.map(r => OVPRE_SUPABASE.mapResearchToLocal(r)).filter(r => !r.archived) : [];
+                const extList = Array.isArray(rawExt) ? rawExt.map(e => OVPRE_SUPABASE.mapExtensionToLocal(e)).filter(e => !e.archived) : [];
+                const docsList = Array.isArray(rawDocs) ? rawDocs.map(d => OVPRE_SUPABASE.mapDocumentToLocal(d)).filter(d => !d.archived) : [];
+
+                const normCol = (val) => normalizeReportCollegeCode(val) || 'OVPRE';
+
+                const normStatus = (st) => {
+                    const s = String(st || '').toLowerCase();
+                    if (s.includes('approved') || s.includes('completed')) return 'Approved';
+                    if (s.includes('review') || s.includes('endorsed') || s.includes('director') || s.includes('executive')) return 'Under Review';
+                    return 'Pending';
+                };
+
+                const scope = getReportsRoleScope();
+                const inferDocTrack = (doc) => {
+                    const cat = String(doc.category_name || doc.category || '').toLowerCase();
+                    const text = `${doc.title || ''} ${doc.description || ''} ${doc.original_filename || doc.filename || ''} ${doc.author || ''}`.toLowerCase();
+                    if (cat.includes('extension') || /extension|community|outreach|barangay/.test(text)) return 'Extension';
+                    return 'Research';
+                };
+
+                const combined = [];
+                if (!scope.isExtensionOnly) {
+                    resList.forEach(r => combined.push({
+                        code: 'RES-' + String(r.id).padStart(4, '0'),
+                        title: r.title,
+                        track: 'Research',
+                        college: normCol(r.college),
+                        lead: r.researchers || 'Faculty Researcher',
+                        date: r.created_at || new Date().toISOString().slice(0, 10),
+                        status: normStatus(r.status),
+                        grant: Number(r.approved_budget || r.budget || 0),
+                        source: 'research'
+                    }));
+                }
+                if (!scope.isResearchOnly) {
+                    extList.forEach(e => combined.push({
+                        code: 'EXT-' + String(e.id).padStart(4, '0'),
+                        title: e.title,
+                        track: 'Extension',
+                        college: normCol(e.college),
+                        lead: e.coordinator || 'Faculty Extensionist',
+                        date: e.created_at || e.start_date || new Date().toISOString().slice(0, 10),
+                        status: normStatus(e.status),
+                        grant: Number(e.approved_budget || e.budget || 0),
+                        source: 'extension'
+                    }));
+                }
+                docsList.forEach(d => {
+                    const track = inferDocTrack(d);
+                    if (scope.isResearchOnly && track === 'Extension') return;
+                    if (scope.isExtensionOnly && track === 'Research') return;
+                    combined.push({
+                        code: 'DOC-' + String(d.id).padStart(4, '0'),
+                        title: d.title || d.original_filename || 'Uploaded Document',
+                        track,
+                        college: normCol(d.college || d.department),
+                        lead: d.author || 'Faculty Member',
+                        date: d.submission_date || d.created_at || new Date().toISOString().slice(0, 10),
+                        status: normStatus(d.status),
+                        grant: 0,
+                        source: 'document'
+                    });
+                });
+
+                const scopedCombined = (scope.isDeptScoped && scope.deptCode)
+                    ? combined.filter(item => item.college === scope.deptCode)
+                    : combined;
+                scopedCombined.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+                allReportRecords = scopedCombined;
+
+                const tbody = document.getElementById('reportBody');
+                if (tbody) {
+                    if (!scopedCombined.length) {
+                        tbody.innerHTML = '<tr><td colspan="7" style="padding: 28px 16px; text-align: center; color: #64748b; font-size: 0.9rem;">No records found yet. Upload a document or submit a proposal to see real-time analytics.</td></tr>';
+                    } else {
+                        tbody.innerHTML = scopedCombined.map(item => {
+                            const trackStyle = item.track === 'Extension'
+                                ? 'background: #ccfbf1; color: #0f766e;'
+                                : 'background: #e0f2fe; color: #0284c7;';
+                            const stStyle = item.status === 'Approved'
+                                ? 'background: #dcfce7; color: #15803d;'
+                                : (item.status === 'Under Review' ? 'background: #e0f2fe; color: #0369a1;' : 'background: #fef3c7; color: #b45309;');
+                            const parsedDate = new Date(item.date);
+                            const fmtDate = isNaN(parsedDate.getTime())
+                                ? escapeHtml(item.date)
+                                : parsedDate.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                            const itemYear = String(item.date || '').slice(0, 4);
+                            const fmtGrant = '₱' + item.grant.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            return `
+                                <tr data-year="${itemYear}" data-track="${item.track}" data-college="${item.college}" data-status="${item.status}">
+                                    <td style="padding: 14px 12px;" data-sort-value="${escapeHtml(item.title)}"><strong>${escapeHtml(item.title)}</strong><br><small style="color:#64748b;">${item.code}</small></td>
+                                    <td data-sort-value="${escapeHtml(item.track)}"><span style="${trackStyle} padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.76rem;">${item.track}</span></td>
+                                    <td data-sort-value="${escapeHtml(item.college)}">${escapeHtml(item.college)}</td>
+                                    <td data-sort-value="${escapeHtml(item.lead)}">${escapeHtml(item.lead)}</td>
+                                    <td data-sort-value="${escapeHtml(item.date)}">${fmtDate}</td>
+                                    <td data-sort-value="${escapeHtml(item.status)}"><span style="${stStyle} padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.78rem;">${item.status}</span></td>
+                                    <td data-sort-value="${item.grant}"><span class="currency-masked-wrap" data-mask-group="grants"><span class="currency-val"><strong>${fmtGrant}</strong></span><span class="currency-mask"><strong>₱••••••</strong></span></span></td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                applyFilters();
+
+                const syncBadge = document.getElementById('realtimeSyncBadge');
+                if (syncBadge) {
+                    syncBadge.textContent = 'Live Sync';
+                    syncBadge.style.color = '#15803d';
+                    syncBadge.style.background = '#dcfce7';
+                }
+            } catch (err) {
+                console.warn('[OVPRE Reports] Supabase sync notice:', err && err.message);
+            }
+        }
+
+        function scheduleRealtimeRefresh() {
+            if (realtimeDebounceTimer) clearTimeout(realtimeDebounceTimer);
+            realtimeDebounceTimer = setTimeout(() => {
+                loadReportsFromSupabase();
+            }, 300);
+        }
+
+        function setupRealtimeReportSync() {
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady() || !OVPRE_SUPABASE.client) return;
+            try {
+                if (realtimeChannel && typeof OVPRE_SUPABASE.client.removeChannel === 'function') {
+                    OVPRE_SUPABASE.client.removeChannel(realtimeChannel);
+                }
+                realtimeChannel = OVPRE_SUPABASE.client
+                    .channel('ovpre-admin-reports-live')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'research_projects' }, scheduleRealtimeRefresh)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'extension_projects' }, scheduleRealtimeRefresh)
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'documents' }, scheduleRealtimeRefresh)
+                    .subscribe((status) => {
+                        const syncBadge = document.getElementById('realtimeSyncBadge');
+                        if (syncBadge && status === 'SUBSCRIBED') {
+                            syncBadge.textContent = 'Live Realtime';
+                            syncBadge.style.color = '#15803d';
+                            syncBadge.style.background = '#dcfce7';
+                        }
+                    });
+            } catch (err) {
+                console.warn('[OVPRE Reports] Realtime subscription notice:', err && err.message);
+            }
+        }
+
+        window.addEventListener('beforeprint', updatePrintSummaryMeta);
+        window.addEventListener('focus', () => loadReportsFromSupabase());
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') loadReportsFromSupabase();
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePrintSummaryMeta();
+            loadReportsFromSupabase();
+            setupRealtimeReportSync();
+            // Fallback polling every 15s in case Supabase Realtime replication is disabled on a table
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    loadReportsFromSupabase();
+                }
+            }, 15000);
+        });
+
     </script>
-    <script src="assets/js/app.js"></script>
+    <script src="assets/js/app.js?v=20261204c"></script>
     <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
 </body>
 </html>
 

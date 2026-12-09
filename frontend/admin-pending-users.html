@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Pending Account Approvals | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261109-fixed">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203z">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -74,7 +74,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -138,21 +138,7 @@
         </div>
     </div>
     <script>
-        const initialPending = [
-            { id: 101, fullname: 'Engr. Rafael Mendoza', username: 'rmendoza', email: 'rmendoza@dlsp.edu.ph', role: 'Faculty Researcher', college: 'College of Engineering (COE)', created_at: 'Nov 02, 2026', status: 'Pending Approval' },
-            { id: 102, fullname: 'Dr. Clarissa Reyes', username: 'creyes', email: 'creyes@dlsp.edu.ph', role: 'Faculty Extensionist', college: 'College of Arts and Sciences (CAS)', created_at: 'Nov 04, 2026', status: 'Pending Approval' },
-            { id: 103, fullname: 'Prof. Benjamin Tan', username: 'btan', email: 'btan@dlsp.edu.ph', role: 'Research Coordinator', college: 'College of Teacher Education (CTE)', created_at: 'Nov 07, 2026', status: 'Pending Approval' }
-        ];
-
-        function getPendingUsers() {
-            try {
-                const stored = localStorage.getItem('irecord_pending_users');
-                if (stored) return JSON.parse(stored);
-            } catch(e) {}
-            return initialPending;
-        }
-
-        let pendingList = getPendingUsers();
+        let pendingList = [];
 
         function renderPending(list) {
             const tbody = document.getElementById('pendingTbody');
@@ -204,46 +190,52 @@
             setTimeout(() => { toast.style.display = 'none'; }, 4000);
         }
 
-        function acceptUser(id) {
-            const user = pendingList.find(u => u.id === id);
+        async function acceptUser(id) {
+            const user = pendingList.find(u => String(u.id) === String(id));
             if (!user) return;
 
-            pendingList = pendingList.filter(u => u.id !== id);
-            localStorage.setItem('irecord_pending_users', JSON.stringify(pendingList));
-
-            // Also add to active users in admin-users
-            try {
-                let activeUsers = JSON.parse(localStorage.getItem('irecord_users_list') || '[]');
-                activeUsers.push({
-                    id: user.id,
-                    fullname: user.fullname,
-                    email: user.email,
-                    username: user.username,
-                    role: user.role,
-                    college: user.college,
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id))) {
+                await OVPRE_SUPABASE.updateUser(id, {
                     status: 'Active',
-                    created_at: new Date().toISOString().split('T')[0]
+                    approved_at: new Date().toISOString()
                 });
-                localStorage.setItem('irecord_users_list', JSON.stringify(activeUsers));
-            } catch(e) {}
+            }
 
+            pendingList = pendingList.filter(u => String(u.id) !== String(id));
             renderPending(pendingList);
-            showToast(`Accepted and activated account for ${user.fullname} (${user.username}).`, true);
+            showToast(`Accepted and activated account for ${user.fullname} (${user.username}) in Supabase.`, true);
         }
 
-        function rejectUser(id) {
-            const user = pendingList.find(u => u.id === id);
+        async function rejectUser(id) {
+            const user = pendingList.find(u => String(u.id) === String(id));
             if (!user) return;
 
             const reason = prompt(`Reason for rejecting account application for ${user.fullname} (optional):`);
             if (reason === null) return; // user cancelled prompt
 
-            pendingList = pendingList.filter(u => u.id !== id);
-            localStorage.setItem('irecord_pending_users', JSON.stringify(pendingList));
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id))) {
+                await OVPRE_SUPABASE.updateUser(id, {
+                    status: 'Inactive',
+                    rejected_at: new Date().toISOString(),
+                    rejection_reason: reason || null
+                });
+            }
 
+            pendingList = pendingList.filter(u => String(u.id) !== String(id));
             renderPending(pendingList);
             showToast(`Rejected account application for ${user.fullname}${reason ? ': ' + reason : ''}.`, false);
         }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            renderPending(pendingList);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const remoteUsers = await OVPRE_SUPABASE.fetchUsers();
+                if (Array.isArray(remoteUsers)) {
+                    pendingList = remoteUsers.filter(u => u.status === 'Pending Approval' || u.status === 'Pending');
+                    renderPending(pendingList);
+                }
+            }
+        });
 
         function handleSearch(q) {
             const term = (q || '').toLowerCase().trim();
@@ -264,6 +256,8 @@
     </script>
     <script src="assets/js/app.js"></script>
     <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
 </body>
 </html>

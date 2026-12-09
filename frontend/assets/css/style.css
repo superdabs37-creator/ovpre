@@ -6749,9 +6749,10 @@ mark.global-search-hit {
 #personPerformanceTable th:nth-child(5) { width: 10%; }
 #personPerformanceTable th:nth-child(6) { width: 14%; }
 
-/* 5-column role views (Research Director, Research Coordinator, Faculty Researcher, Extension Director, Extension Coordinator & Faculty Extensionist) */
+/* 5-column role views (Research Director, Research Coordinator, COUNCIL Research, Faculty Researcher, Extension Director, Extension Coordinator & Faculty Extensionist) */
 .role-research-director #personPerformanceTable th:nth-child(1),
 .role-research-coordinator #personPerformanceTable th:nth-child(1),
+.role-council-research #personPerformanceTable th:nth-child(1),
 .role-faculty-researcher #personPerformanceTable th:nth-child(1),
 .role-extension-director #personPerformanceTable th:nth-child(1),
 .role-extension-coordinator #personPerformanceTable th:nth-child(1),
@@ -6761,6 +6762,7 @@ mark.global-search-hit {
 
 .role-research-director #personPerformanceTable th:nth-child(2),
 .role-research-coordinator #personPerformanceTable th:nth-child(2),
+.role-council-research #personPerformanceTable th:nth-child(2),
 .role-faculty-researcher #personPerformanceTable th:nth-child(2),
 .role-extension-director #personPerformanceTable th:nth-child(2),
 .role-extension-coordinator #personPerformanceTable th:nth-child(2),
@@ -6770,6 +6772,7 @@ mark.global-search-hit {
 
 .role-research-director #personPerformanceTable th#thPersonResearch,
 .role-research-coordinator #personPerformanceTable th#thPersonResearch,
+.role-council-research #personPerformanceTable th#thPersonResearch,
 .role-faculty-researcher #personPerformanceTable th#thPersonResearch,
 .role-extension-director #personPerformanceTable th#thPersonExtension,
 .role-extension-coordinator #personPerformanceTable th#thPersonExtension,
@@ -6780,6 +6783,7 @@ mark.global-search-hit {
 
 .role-research-director #personPerformanceTable th:nth-child(5),
 .role-research-coordinator #personPerformanceTable th:nth-child(5),
+.role-council-research #personPerformanceTable th:nth-child(5),
 .role-faculty-researcher #personPerformanceTable th:nth-child(5),
 .role-extension-director #personPerformanceTable th:nth-child(5),
 .role-extension-coordinator #personPerformanceTable th:nth-child(5),
@@ -6790,6 +6794,7 @@ mark.global-search-hit {
 
 .role-research-director #personPerformanceTable th:nth-child(6),
 .role-research-coordinator #personPerformanceTable th:nth-child(6),
+.role-council-research #personPerformanceTable th:nth-child(6),
 .role-faculty-researcher #personPerformanceTable th:nth-child(6),
 .role-extension-director #personPerformanceTable th:nth-child(6),
 .role-extension-coordinator #personPerformanceTable th:nth-child(6),
@@ -6988,6 +6993,7 @@ body.register-body .stepper-nav {
 
 .role-research-director .super-admin-only,
 .role-research-coordinator .super-admin-only,
+.role-council-research .super-admin-only,
 .role-faculty-researcher .super-admin-only,
 .role-extension-director .super-admin-only,
 .role-extension-coordinator .super-admin-only,
@@ -6995,6 +7001,7 @@ body.register-body .stepper-nav {
 .role-ovpre-admin .super-admin-only,
 .role-research-director .hide-for-faculty-coor-director,
 .role-research-coordinator .hide-for-faculty-coor-director,
+.role-council-research .hide-for-faculty-coor-director,
 .role-faculty-researcher .hide-for-faculty-coor-director,
 .role-extension-director .hide-for-faculty-coor-director,
 .role-extension-coordinator .hide-for-faculty-coor-director,
@@ -9195,7 +9202,8 @@ MODERN REVIEW ACTION BUTTONS (MODALS)
    ========================================================================== */
 /* Submission Folders role-based visibility */
 .role-research-director #extensionFolder,
-.role-research-coordinator #extensionFolder {
+.role-research-coordinator #extensionFolder,
+.role-council-research #extensionFolder {
     display: none !important;
 }
 
@@ -9206,6 +9214,7 @@ MODERN REVIEW ACTION BUTTONS (MODALS)
 
 .role-research-director .submission-folders,
 .role-research-coordinator .submission-folders,
+.role-council-research .submission-folders,
 .role-extension-director .submission-folders,
 .role-extension-coordinator .submission-folders {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -9774,4 +9783,174 @@ body {
         left: auto;
         width: min(260px, calc(100vw - 24px));
     }
+}
+
+
+/* --- Prominent Global Notification Number Badge --- */
+.topbar-icon {
+    overflow: visible;
+}
+
+.topbar-icon.has-notifications {
+    background: #fef2f2;
+    color: #b91c1c;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
+}
+
+.topbar-icon.has-notifications:hover {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* --- Topbar Online Presence Indicator & Popover --- */
+.presence-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.presence-trigger-btn {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+}
+
+.presence-trigger-btn:hover {
+    background: #dcfce7;
+    border-color: #86efac;
+}
+
+.presence-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.presence-popover {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: min(360px, calc(100vw - 24px));
+    background: #ffffff;
+    border: 1px solid #dbe7df;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+    z-index: 1200;
+    overflow: hidden;
+    display: none;
+}
+
+.presence-popover.is-open {
+    display: block;
+}
+
+.presence-popover-header {
+    padding: 13px 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.presence-popover-list {
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.presence-section-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    padding: 6px 8px 2px;
+}
+
+.presence-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid #f1f5f9;
+    background: #ffffff;
+}
+
+.presence-item-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.presence-item-dot.is-online {
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.presence-item-dot.is-offline {
+    background: #cbd5e1;
+}
+
+@media (max-width: 640px) {
+    .presence-trigger-text-full {
+        display: none;
+    }
+}
+
+.topbar-icon span.topbar-notif-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: auto;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.45);
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -0.02em;
+    pointer-events: none;
+    z-index: 4;
+    animation: notifBadgePop 0.25s ease-out;
+}
+
+.topbar-icon span.topbar-notif-badge.is-empty {
+    display: none !important;
+}
+
+@keyframes notifBadgePop {
+    0% { transform: scale(0.6); opacity: 0; }
+    70% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
 }

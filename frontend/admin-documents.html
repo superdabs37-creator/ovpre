@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Record Management | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261030-searchable-select">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203z">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -80,7 +80,7 @@
                     <div>
                         <p>I-Record</p>
                         <h2>Record Management</h2>
-                        <span>Review records with remarks, preview files, assign reviewers, archive with reasons, and track timelines.</span>
+                        <span>Read-and-monitor repository: preview files, track timelines, check version history, and monitor records across all colleges.</span>
                     </div>
                 </section>
 
@@ -132,7 +132,7 @@
                     <details class="submission-folder" id="researchFolder">
                         <summary>
                             <span><i class="ri-flask-line"></i> <span id="researchFolderTitle">Research Management Submissions</span></span>
-                            <strong id="researchSubCount">6</strong>
+                            <strong id="researchSubCount">0</strong>
                         </summary>
                         <div class="table-scroll">
                             <div class="table-selection-toolbar is-hidden" data-selection-toolbar="researchSubmissionTable" hidden style="display: none;">
@@ -153,89 +153,10 @@
                                         <th>Assigned To</th>
                                         <th>Status</th>
                                         <th>Date</th>
-                                        <th>Manage</th>
+                                        <th>Details</th>
                                     </tr>
                                 </thead>
-                                <tbody id="researchSubmissionBody">
-
-    <tr data-table-row data-status="Approved">
-        <td class="table-checkbox-col"><input form="bulk-researchSubmissionTable" type="checkbox" name="ids[]" aria-label="Select research submission 1" value="1" data-row-select="researchSubmissionTable"></td>
-        <td data-sort-value="AI-Driven Early Crop Disease Detection for Calabarzon Farming"><strong>AI-Driven Early Crop Disease Detection for Calabarzon Farming</strong><br><small>DOST-PCAARRD Grant</small></td>
-        <td data-sort-value="College of Computer Studies"><span class="dept-pill">College of Computer Studies</span></td>
-        <td data-sort-value="Dr. Alicia Santos, Engr. Mark Ramos">Dr. Alicia Santos, Engr. Mark Ramos</td>
-        <td data-sort-value="Dr. Alicia Santos">Dr. Alicia Santos</td>
-        <td data-sort-value="Dr. Research Director">Dr. Research Director</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td data-sort-value="2026-01-15">Jan 15, 2026</td>
-        <td><a class="ghost-btn action-btn" href="research.html?status=Approved"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Approved">
-        <td class="table-checkbox-col"><input form="bulk-researchSubmissionTable" type="checkbox" name="ids[]" aria-label="Select research submission 2" value="2" data-row-select="researchSubmissionTable"></td>
-        <td data-sort-value="Isolation and Characterization of Bioactive Flavonoids from Indigenous Calamansi Waste"><strong>Isolation and Characterization of Bioactive Flavonoids from Indigenous Calamansi Waste</strong><br><small>DA-BAR Research Fund</small></td>
-        <td data-sort-value="College of Arts and Sciences"><span class="dept-pill">College of Arts and Sciences</span></td>
-        <td data-sort-value="Dr. Fernando Morales">Dr. Fernando Morales</td>
-        <td data-sort-value="Dr. Fernando Morales">Dr. Fernando Morales</td>
-        <td data-sort-value="Dr. Research Director">Dr. Research Director</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td data-sort-value="2026-01-28">Jan 28, 2026</td>
-        <td><a class="ghost-btn action-btn" href="research.html?status=Approved"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Under Review">
-        <td class="table-checkbox-col"><input form="bulk-researchSubmissionTable" type="checkbox" name="ids[]" aria-label="Select research submission 3" value="3" data-row-select="researchSubmissionTable"></td>
-        <td data-sort-value="Stress Coping Mechanisms and Psychological Resilience of Public Tertiary Educators"><strong>Stress Coping Mechanisms and Psychological Resilience of Public Tertiary Educators</strong><br><small>CHED Zonal Research Grant</small></td>
-        <td data-sort-value="College of Teacher Education"><span class="dept-pill">College of Teacher Education</span></td>
-        <td data-sort-value="Dr. Rebecca Hernandez">Dr. Rebecca Hernandez</td>
-        <td data-sort-value="Dr. Rebecca Hernandez">Dr. Rebecca Hernandez</td>
-        <td data-sort-value="Dr. Research Director">Dr. Research Director</td>
-        <td data-sort-value="Under Review"><span class="status-pill status-under-review">Under Review</span></td>
-        <td data-sort-value="2026-02-20">Feb 20, 2026</td>
-        <td><a class="ghost-btn action-btn" href="research.html?status=Under%20Review"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Pending">
-        <td class="table-checkbox-col"><input form="bulk-researchSubmissionTable" type="checkbox" name="ids[]" aria-label="Select research submission 4" value="4" data-row-select="researchSubmissionTable"></td>
-        <td data-sort-value="Structural Assessment and Low-Cost Seismic Retrofitting of Heritage Masonry Buildings"><strong>Structural Assessment and Low-Cost Seismic Retrofitting of Heritage Masonry Buildings</strong><br><small>DOST-PCIEERD Research Grant</small></td>
-        <td data-sort-value="College of Engineering"><span class="dept-pill">College of Engineering</span></td>
-        <td data-sort-value="Engr. Gabriel Mendoza, Engr. Diana Cruz">Engr. Gabriel Mendoza, Engr. Diana Cruz</td>
-        <td data-sort-value="Engr. Gabriel Mendoza">Engr. Gabriel Mendoza</td>
-        <td data-sort-value="Engr. Mark Ramos">Engr. Mark Ramos</td>
-        <td data-sort-value="Pending"><span class="status-pill status-pending">Pending</span></td>
-        <td data-sort-value="2026-03-02">Mar 02, 2026</td>
-        <td><a class="ghost-btn action-btn" href="research.html?status=Pending"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Pending">
-        <td class="table-checkbox-col"><input form="bulk-researchSubmissionTable" type="checkbox" name="ids[]" aria-label="Select research submission 5" value="5" data-row-select="researchSubmissionTable"></td>
-        <td data-sort-value="Macro-Financial Contagion Modeling of Regional Rural Banks under High Inflation Volatility"><strong>Macro-Financial Contagion Modeling of Regional Rural Banks under High Inflation Volatility</strong><br><small>BSP Research Academy Grant</small></td>
-        <td data-sort-value="College of Business Administration and Accountancy"><span class="dept-pill">College of Business Administration and Accountancy</span></td>
-        <td data-sort-value="Prof. Vicente Reyes">Prof. Vicente Reyes</td>
-        <td data-sort-value="Prof. Vicente Reyes">Prof. Vicente Reyes</td>
-        <td data-sort-value="Unassigned">Unassigned</td>
-        <td data-sort-value="Pending"><span class="status-pill status-pending">Pending</span></td>
-        <td data-sort-value="2026-03-10">Mar 10, 2026</td>
-        <td><a class="ghost-btn action-btn" href="research.html?status=Pending"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Declined">
-        <td class="table-checkbox-col"><input form="bulk-researchSubmissionTable" type="checkbox" name="ids[]" aria-label="Select research submission 6" value="6" data-row-select="researchSubmissionTable"></td>
-        <td data-sort-value="Clinical Efficacy of Tele-Rehabilitation Monitoring in Post-Stroke Geriatric Patients"><strong>Clinical Efficacy of Tele-Rehabilitation Monitoring in Post-Stroke Geriatric Patients</strong><br><small>DOH-PCHRD Health Research Grant</small></td>
-        <td data-sort-value="College of Nursing and Allied Health Sciences"><span class="dept-pill">College of Nursing and Allied Health Sciences</span></td>
-        <td data-sort-value="Prof. Melissa Aquino">Prof. Melissa Aquino</td>
-        <td data-sort-value="Prof. Melissa Aquino">Prof. Melissa Aquino</td>
-        <td data-sort-value="Unassigned">Unassigned</td>
-        <td data-sort-value="Declined"><span class="status-pill status-declined">Rejected</span></td>
-        <td data-sort-value="2026-03-12">Mar 12, 2026</td>
-        <td><a class="ghost-btn action-btn" href="research.html?status=Declined"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-                                </tbody>
+                                <tbody id="researchSubmissionBody"></tbody>
                             </table>
                         </div>
                     </details>
@@ -244,7 +165,7 @@
                     <details class="submission-folder" id="extensionFolder">
                         <summary>
                             <span><i class="ri-community-line"></i> <span id="extensionFolderTitle">Extension Project Submissions</span></span>
-                            <strong id="extensionSubCount">6</strong>
+                            <strong id="extensionSubCount">0</strong>
                         </summary>
                         <div class="table-scroll">
                             <div class="table-selection-toolbar is-hidden" data-selection-toolbar="extensionSubmissionTable" hidden style="display: none;">
@@ -267,86 +188,7 @@
                                         <th>Manage</th>
                                     </tr>
                                 </thead>
-                                <tbody id="extensionSubmissionBody">
-
-    <tr data-table-row data-status="Approved">
-        <td class="table-checkbox-col"><input form="bulk-extensionSubmissionTable" type="checkbox" name="ids[]" aria-label="Select extension submission 1" value="1" data-row-select="extensionSubmissionTable"></td>
-        <td data-sort-value="Community Water Filtration System Installation in Barangay San Lucas"><strong>Community Water Filtration System Installation in Barangay San Lucas</strong><br><small>Jan 25, 2026 - Jul 25, 2026</small></td>
-        <td data-sort-value="College of Engineering"><span class="dept-pill">College of Engineering</span></td>
-        <td data-sort-value="Engr. Katrina Valdez">Engr. Katrina Valdez</td>
-        <td data-sort-value="Barangay San Lucas Council">Barangay San Lucas Council</td>
-        <td data-sort-value="180000">PHP 180,000.00</td>
-        <td data-sort-value="Prof. Extension Director">Prof. Extension Director</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td><a class="ghost-btn action-btn" href="extension.html?status=Approved"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Approved">
-        <td class="table-checkbox-col"><input form="bulk-extensionSubmissionTable" type="checkbox" name="ids[]" aria-label="Select extension submission 2" value="2" data-row-select="extensionSubmissionTable"></td>
-        <td data-sort-value="IT Skills Training & Digital Literacy Bootcamp for Barangay San Juan"><strong>IT Skills Training & Digital Literacy Bootcamp for Barangay San Juan</strong><br><small>Jan 20, 2026 - Apr 20, 2026</small></td>
-        <td data-sort-value="College of Computer Studies"><span class="dept-pill">College of Computer Studies</span></td>
-        <td data-sort-value="Dr. Aris Thorne">Dr. Aris Thorne</td>
-        <td data-sort-value="Barangay San Juan Youth Org">Barangay San Juan Youth Org</td>
-        <td data-sort-value="75000">PHP 75,000.00</td>
-        <td data-sort-value="Dr. Maricel Gomez">Dr. Maricel Gomez</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td><a class="ghost-btn action-btn" href="extension.html?status=Approved"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Under Review">
-        <td class="table-checkbox-col"><input form="bulk-extensionSubmissionTable" type="checkbox" name="ids[]" aria-label="Select extension submission 3" value="3" data-row-select="extensionSubmissionTable"></td>
-        <td data-sort-value="Financial Literacy & Cloud Bookkeeping Coaching for Wet Market Vendors"><strong>Financial Literacy & Cloud Bookkeeping Coaching for Wet Market Vendors</strong><br><small>Feb 22, 2026 - May 22, 2026</small></td>
-        <td data-sort-value="College of Business Administration and Accountancy"><span class="dept-pill">College of Business Administration and Accountancy</span></td>
-        <td data-sort-value="Prof. Raymond Cruz">Prof. Raymond Cruz</td>
-        <td data-sort-value="Market Vendors Cooperative">Market Vendors Cooperative</td>
-        <td data-sort-value="120000">PHP 120,000.00</td>
-        <td data-sort-value="Prof. Extension Director">Prof. Extension Director</td>
-        <td data-sort-value="Under Review"><span class="status-pill status-under-review">Under Review</span></td>
-        <td><a class="ghost-btn action-btn" href="extension.html?status=Under%20Review"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Pending">
-        <td class="table-checkbox-col"><input form="bulk-extensionSubmissionTable" type="checkbox" name="ids[]" aria-label="Select extension submission 4" value="4" data-row-select="extensionSubmissionTable"></td>
-        <td data-sort-value="Modern Organic Backyard Aquaculture for Livelihood Diversification"><strong>Modern Organic Backyard Aquaculture for Livelihood Diversification</strong><br><small>Mar 05, 2026 - Sep 05, 2026</small></td>
-        <td data-sort-value="College of Arts and Sciences"><span class="dept-pill">College of Arts and Sciences</span></td>
-        <td data-sort-value="Dr. Fernando Morales">Dr. Fernando Morales</td>
-        <td data-sort-value="Fisherfolk Association">Fisherfolk Association</td>
-        <td data-sort-value="95000">PHP 95,000.00</td>
-        <td data-sort-value="Unassigned">Unassigned</td>
-        <td data-sort-value="Pending"><span class="status-pill status-pending">Pending</span></td>
-        <td><a class="ghost-btn action-btn" href="extension.html?status=Pending"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Pending">
-        <td class="table-checkbox-col"><input form="bulk-extensionSubmissionTable" type="checkbox" name="ids[]" aria-label="Select extension submission 5" value="5" data-row-select="extensionSubmissionTable"></td>
-        <td data-sort-value="Urban Rooftop Hydroponic Gardening & Nutrition Coaching for Informal Settlers"><strong>Urban Rooftop Hydroponic Gardening & Nutrition Coaching for Informal Settlers</strong><br><small>Mar 10, 2026 - Jun 10, 2026</small></td>
-        <td data-sort-value="College of Arts and Sciences"><span class="dept-pill">College of Arts and Sciences</span></td>
-        <td data-sort-value="Prof. Lilian Santos">Prof. Lilian Santos</td>
-        <td data-sort-value="Urban Farmers Coalition">Urban Farmers Coalition</td>
-        <td data-sort-value="65000">PHP 65,000.00</td>
-        <td data-sort-value="Unassigned">Unassigned</td>
-        <td data-sort-value="Pending"><span class="status-pill status-pending">Pending</span></td>
-        <td><a class="ghost-btn action-btn" href="extension.html?status=Pending"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row data-status="Approved">
-        <td class="table-checkbox-col"><input form="bulk-extensionSubmissionTable" type="checkbox" name="ids[]" aria-label="Select extension submission 6" value="6" data-row-select="extensionSubmissionTable"></td>
-        <td data-sort-value="Solar-Powered Low-Cost Post-Harvest Food Dryer Installation & Training"><strong>Solar-Powered Low-Cost Post-Harvest Food Dryer Installation & Training</strong><br><small>Feb 15, 2026 - Aug 15, 2026</small></td>
-        <td data-sort-value="College of Engineering"><span class="dept-pill">College of Engineering</span></td>
-        <td data-sort-value="Engr. Katrina Valdez">Engr. Katrina Valdez</td>
-        <td data-sort-value="Fruit Growers Cooperative">Fruit Growers Cooperative</td>
-        <td data-sort-value="140000">PHP 140,000.00</td>
-        <td data-sort-value="Prof. Extension Director">Prof. Extension Director</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td><a class="ghost-btn action-btn" href="extension.html?status=Approved"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-                                </tbody>
+                                <tbody id="extensionSubmissionBody"></tbody>
                             </table>
                         </div>
                     </details>
@@ -355,7 +197,7 @@
                     <details class="submission-folder" id="activityFolder">
                         <summary>
                             <span><i class="ri-calendar-event-line"></i> <span id="activityFolderTitle">Activity Submissions</span></span>
-                            <strong id="activitySubCount">5</strong>
+                            <strong id="activitySubCount">0</strong>
                         </summary>
                         <div class="table-scroll">
                             <div class="table-selection-toolbar is-hidden" data-selection-toolbar="activitySubmissionTable" hidden style="display: none;">
@@ -377,68 +219,7 @@
                                         <th>Manage</th>
                                     </tr>
                                 </thead>
-                                <tbody id="activitySubmissionBody">
-
-    <tr data-table-row>
-        <td class="table-checkbox-col"><input form="bulk-activitySubmissionTable" type="checkbox" name="ids[]" aria-label="Select activity 1" value="1" data-row-select="activitySubmissionTable"></td>
-        <td data-sort-value="Annual University Research & Innovation Colloquium 2026"><strong>Annual University Research & Innovation Colloquium 2026</strong><br><small>Flagship academic presentations and multidisciplinary research showcase.</small></td>
-        <td data-sort-value="Office of the Vice President for Research and Extension"><span class="dept-pill">Office of the Vice President for Research and Extension</span></td>
-        <td data-sort-value="Colloquium"><span class="dept-pill">Colloquium</span></td>
-        <td data-sort-value="University Gymnasium">University Gymnasium</td>
-        <td data-sort-value="2026-04-15">Apr 15, 2026</td>
-        <td data-sort-value="Dr. Aris Thorne">Dr. Aris Thorne</td>
-        <td><a class="ghost-btn action-btn" href="activities.html"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row>
-        <td class="table-checkbox-col"><input form="bulk-activitySubmissionTable" type="checkbox" name="ids[]" aria-label="Select activity 2" value="2" data-row-select="activitySubmissionTable"></td>
-        <td data-sort-value="Community Extension Leaders Capacity Building Seminar"><strong>Community Extension Leaders Capacity Building Seminar</strong><br><small>Leadership workshops for barangay coordinators and community facilitators.</small></td>
-        <td data-sort-value="Extension Directorate"><span class="dept-pill">Extension Directorate</span></td>
-        <td data-sort-value="Seminar"><span class="dept-pill">Seminar</span></td>
-        <td data-sort-value="AVR Building C">AVR Building C</td>
-        <td data-sort-value="2026-04-22">Apr 22, 2026</td>
-        <td data-sort-value="Dr. Maricel Gomez">Dr. Maricel Gomez</td>
-        <td><a class="ghost-btn action-btn" href="activities.html"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row>
-        <td class="table-checkbox-col"><input form="bulk-activitySubmissionTable" type="checkbox" name="ids[]" aria-label="Select activity 3" value="3" data-row-select="activitySubmissionTable"></td>
-        <td data-sort-value="Grant Writing & Scopus Publication Bootcamp for Faculty Researchers"><strong>Grant Writing & Scopus Publication Bootcamp for Faculty Researchers</strong><br><small>Intensive 3-day workshop on writing high-impact journal manuscripts.</small></td>
-        <td data-sort-value="Research Directorate"><span class="dept-pill">Research Directorate</span></td>
-        <td data-sort-value="Workshop"><span class="dept-pill">Workshop</span></td>
-        <td data-sort-value="Computer Lab 4">Computer Lab 4</td>
-        <td data-sort-value="2026-05-08">May 08, 2026</td>
-        <td data-sort-value="Dr. Research Director">Dr. Research Director</td>
-        <td><a class="ghost-btn action-btn" href="activities.html"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row>
-        <td class="table-checkbox-col"><input form="bulk-activitySubmissionTable" type="checkbox" name="ids[]" aria-label="Select activity 4" value="4" data-row-select="activitySubmissionTable"></td>
-        <td data-sort-value="Post-Disaster Psychosocial First-Aid Training for Local Volunteers"><strong>Post-Disaster Psychosocial First-Aid Training for Local Volunteers</strong><br><small>Disaster preparedness and psychological first aid modules for local responders.</small></td>
-        <td data-sort-value="College of Nursing and Allied Health Sciences"><span class="dept-pill">College of Nursing and Allied Health Sciences</span></td>
-        <td data-sort-value="Training"><span class="dept-pill">Training</span></td>
-        <td data-sort-value="Community Center">Community Center</td>
-        <td data-sort-value="2026-05-18">May 18, 2026</td>
-        <td data-sort-value="Prof. Melissa Aquino">Prof. Melissa Aquino</td>
-        <td><a class="ghost-btn action-btn" href="activities.html"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-
-    <tr data-table-row>
-        <td class="table-checkbox-col"><input form="bulk-activitySubmissionTable" type="checkbox" name="ids[]" aria-label="Select activity 5" value="5" data-row-select="activitySubmissionTable"></td>
-        <td data-sort-value="Calabarzon Higher Education Agribusiness & Tech Summit"><strong>Calabarzon Higher Education Agribusiness & Tech Summit</strong><br><small>Regional forum bridging academic innovations with agricultural cooperatives.</small></td>
-        <td data-sort-value="College of Arts and Sciences"><span class="dept-pill">College of Arts and Sciences</span></td>
-        <td data-sort-value="Forum"><span class="dept-pill">Forum</span></td>
-        <td data-sort-value="Main Auditorium">Main Auditorium</td>
-        <td data-sort-value="2026-06-02">Jun 02, 2026</td>
-        <td data-sort-value="Dr. Fernando Morales">Dr. Fernando Morales</td>
-        <td><a class="ghost-btn action-btn" href="activities.html"><i class="ri-arrow-right-line"></i><span>Open</span></a></td>
-    </tr>
-
-                                </tbody>
+                                <tbody id="activitySubmissionBody"></tbody>
                             </table>
                         </div>
                     </details>
@@ -580,192 +361,7 @@
                                     <th>Manage</th>
                                 </tr>
                             </thead>
-                            <tbody id="recordsTableBody">
-
-    <tr data-table-row data-status="Approved" data-category="Institutional Report" id="doc-1">
-        <td class="table-checkbox-col"><input form="bulk-recordsTable" type="checkbox" name="ids[]" value="1" aria-label="Select record 1" data-row-select="recordsTable"></td>
-        <td data-sort-value="Institutional Research Agenda and Ethics Protocol 2026-2028">
-            <strong>Institutional Research Agenda and Ethics Protocol 2026-2028</strong>
-            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                <i class="ri-file-line"></i> Institutional Report | OVPRE_Research_Agenda_2026.pdf
-            </div>
-            <small style="color: #64748b; display: block; margin-top: 2px;">Remarks: Adopted by Academic Council under Resolution No. 04-2026.</small>
-        </td>
-        <td data-sort-value="Dr. Aris Thorne">Dr. Aris Thorne</td>
-        <td data-sort-value="Office of the Vice President for Research and Extension"><span class="dept-pill">Office of the Vice President for Research and Extension</span></td>
-        <td data-sort-value="2026-01-10">Jan 10, 2026</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td data-sort-value="Dr. Research Director">Dr. Research Director</td>
-        <td data-sort-value="Dr. Aris Thorne">Dr. Aris Thorne</td>
-        <td>
-            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(1)">
-                <i class="ri-more-2-fill"></i><span>Manage</span>
-            </button>
-        </td>
-    </tr>
-
-
-    <tr data-table-row data-status="Approved" data-category="Special Order / Policy" id="doc-2">
-        <td class="table-checkbox-col"><input form="bulk-recordsTable" type="checkbox" name="ids[]" value="2" aria-label="Select record 2" data-row-select="recordsTable"></td>
-        <td data-sort-value="University Extension Manual and Barangay Partnership Framework">
-            <strong>University Extension Manual and Barangay Partnership Framework</strong>
-            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                <i class="ri-file-line"></i> Special Order / Policy | Extension_Partnership_Manual_v2.pdf
-            </div>
-            <small style="color: #64748b; display: block; margin-top: 2px;">Remarks: Institutional guidelines approved for implementation.</small>
-        </td>
-        <td data-sort-value="Dr. Maricel Gomez">Dr. Maricel Gomez</td>
-        <td data-sort-value="Office of the Vice President for Research and Extension"><span class="dept-pill">Office of the Vice President for Research and Extension</span></td>
-        <td data-sort-value="2026-01-18">Jan 18, 2026</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td data-sort-value="Prof. Extension Director">Prof. Extension Director</td>
-        <td data-sort-value="Dr. Maricel Gomez">Dr. Maricel Gomez</td>
-        <td>
-            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(2)">
-                <i class="ri-more-2-fill"></i><span>Manage</span>
-            </button>
-        </td>
-    </tr>
-
-
-    <tr data-table-row data-status="Approved" data-category="Research Paper" id="doc-3">
-        <td class="table-checkbox-col"><input form="bulk-recordsTable" type="checkbox" name="ids[]" value="3" aria-label="Select record 3" data-row-select="recordsTable"></td>
-        <td data-sort-value="AI-Powered Early Blight Detection in Solanaceous Crops - Full Study">
-            <strong>AI-Powered Early Blight Detection in Solanaceous Crops - Full Study</strong>
-            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                <i class="ri-file-line"></i> Research Paper | AI_Early_Blight_Detection_Study.pdf
-            </div>
-            <small style="color: #64748b; display: block; margin-top: 2px;">Remarks: Recommended for journal publication.</small>
-        </td>
-        <td data-sort-value="Dr. Alicia Santos, Engr. Mark Ramos">Dr. Alicia Santos, Engr. Mark Ramos</td>
-        <td data-sort-value="College of Computer Studies"><span class="dept-pill">College of Computer Studies</span></td>
-        <td data-sort-value="2026-02-02">Feb 02, 2026</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td data-sort-value="Dr. Research Director">Dr. Research Director</td>
-        <td data-sort-value="Dr. Alicia Santos">Dr. Alicia Santos</td>
-        <td>
-            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(3)">
-                <i class="ri-more-2-fill"></i><span>Manage</span>
-            </button>
-        </td>
-    </tr>
-
-
-    <tr data-table-row data-status="Approved" data-category="Extension Project" id="doc-4">
-        <td class="table-checkbox-col"><input form="bulk-recordsTable" type="checkbox" name="ids[]" value="4" aria-label="Select record 4" data-row-select="recordsTable"></td>
-        <td data-sort-value="Digital Financial Literacy & Cloud Bookkeeping for Market Vendors">
-            <strong>Digital Financial Literacy & Cloud Bookkeeping for Market Vendors</strong>
-            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                <i class="ri-file-line"></i> Extension Project | Vendor_Cloud_Bookkeeping_Module.pdf
-            </div>
-            <small style="color: #64748b; display: block; margin-top: 2px;">Remarks: Outreach training materials approved.</small>
-        </td>
-        <td data-sort-value="Prof. Elena Cruz">Prof. Elena Cruz</td>
-        <td data-sort-value="College of Business Administration and Accountancy"><span class="dept-pill">College of Business Administration and Accountancy</span></td>
-        <td data-sort-value="2026-02-14">Feb 14, 2026</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td data-sort-value="Prof. Extension Director">Prof. Extension Director</td>
-        <td data-sort-value="Prof. Elena Cruz">Prof. Elena Cruz</td>
-        <td>
-            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(4)">
-                <i class="ri-more-2-fill"></i><span>Manage</span>
-            </button>
-        </td>
-    </tr>
-
-
-    <tr data-table-row data-status="Approved" data-category="Minutes of Meeting" id="doc-5">
-        <td class="table-checkbox-col"><input form="bulk-recordsTable" type="checkbox" name="ids[]" value="5" aria-label="Select record 5" data-row-select="recordsTable"></td>
-        <td data-sort-value="Minutes of the 1st Regular OVPRE Research Directorate Council 2026">
-            <strong>Minutes of the 1st Regular OVPRE Research Directorate Council 2026</strong>
-            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                <i class="ri-file-line"></i> Minutes of Meeting | Minutes_OVPRE_Council_Jan2026.pdf
-            </div>
-            <small style="color: #64748b; display: block; margin-top: 2px;">Remarks: Duly signed and ratified.</small>
-        </td>
-        <td data-sort-value="Administrative Office">Administrative Office</td>
-        <td data-sort-value="Office of the Vice President for Research and Extension"><span class="dept-pill">Office of the Vice President for Research and Extension</span></td>
-        <td data-sort-value="2026-02-20">Feb 20, 2026</td>
-        <td data-sort-value="Approved"><span class="status-pill status-approved">Approved</span></td>
-        <td data-sort-value="Dr. Aris Thorne">Dr. Aris Thorne</td>
-        <td data-sort-value="Administrative Office">Administrative Office</td>
-        <td>
-            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(5)">
-                <i class="ri-more-2-fill"></i><span>Manage</span>
-            </button>
-        </td>
-    </tr>
-
-
-    <tr data-table-row data-status="Under Review" data-category="Technical Report" id="doc-6">
-        <td class="table-checkbox-col"><input form="bulk-recordsTable" type="checkbox" name="ids[]" value="6" aria-label="Select record 6" data-row-select="recordsTable"></td>
-        <td data-sort-value="Community IoT Flood Early Warning System Technical Blueprints">
-            <strong>Community IoT Flood Early Warning System Technical Blueprints</strong>
-            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                <i class="ri-file-line"></i> Technical Report | IoT_Flood_Sensor_Blueprints.pdf
-            </div>
-            <small style="color: #64748b; display: block; margin-top: 2px;">Remarks: Under review by engineering technical evaluation committee.</small>
-        </td>
-        <td data-sort-value="Engr. Roberto Dimaano">Engr. Roberto Dimaano</td>
-        <td data-sort-value="College of Engineering"><span class="dept-pill">College of Engineering</span></td>
-        <td data-sort-value="2026-02-28">Feb 28, 2026</td>
-        <td data-sort-value="Under Review"><span class="status-pill status-under-review">Under Review</span></td>
-        <td data-sort-value="Engr. Mark Ramos">Engr. Mark Ramos</td>
-        <td data-sort-value="Engr. Roberto Dimaano">Engr. Roberto Dimaano</td>
-        <td>
-            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(6)">
-                <i class="ri-more-2-fill"></i><span>Manage</span>
-            </button>
-        </td>
-    </tr>
-
-
-    <tr data-table-row data-status="Pending" data-category="Extension Project" id="doc-7">
-        <td class="table-checkbox-col"><input form="bulk-recordsTable" type="checkbox" name="ids[]" value="7" aria-label="Select record 7" data-row-select="recordsTable"></td>
-        <td data-sort-value="Modern Organic Backyard Aquaculture Field Manual">
-            <strong>Modern Organic Backyard Aquaculture Field Manual</strong>
-            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                <i class="ri-file-line"></i> Extension Project | Organic_Tilapia_Aquaculture_Guide.docx
-            </div>
-            <small style="color: #64748b; display: block; margin-top: 2px;">Remarks: Awaiting final college coordinator endorsement.</small>
-        </td>
-        <td data-sort-value="Dr. Fernando Morales">Dr. Fernando Morales</td>
-        <td data-sort-value="College of Arts and Sciences"><span class="dept-pill">College of Arts and Sciences</span></td>
-        <td data-sort-value="2026-03-05">Mar 05, 2026</td>
-        <td data-sort-value="Pending"><span class="status-pill status-pending">Pending</span></td>
-        <td data-sort-value="Dr. Maricel Gomez">Dr. Maricel Gomez</td>
-        <td data-sort-value="Dr. Fernando Morales">Dr. Fernando Morales</td>
-        <td>
-            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(7)">
-                <i class="ri-more-2-fill"></i><span>Manage</span>
-            </button>
-        </td>
-    </tr>
-
-
-    <tr data-table-row data-status="Under Review" data-category="Institutional Report" id="doc-8">
-        <td class="table-checkbox-col"><input form="bulk-recordsTable" type="checkbox" name="ids[]" value="8" aria-label="Select record 8" data-row-select="recordsTable"></td>
-        <td data-sort-value="Maternal Nutrition & First 1000 Days Recipe Compilation">
-            <strong>Maternal Nutrition & First 1000 Days Recipe Compilation</strong>
-            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                <i class="ri-file-line"></i> Institutional Report | Maternal_Nutrition_Recipes.pdf
-            </div>
-            <small style="color: #64748b; display: block; margin-top: 2px;">Remarks: Review in progress with RHU nutritionists.</small>
-        </td>
-        <td data-sort-value="Prof. Clara De Jesus">Prof. Clara De Jesus</td>
-        <td data-sort-value="College of Nursing and Allied Health Sciences"><span class="dept-pill">College of Nursing and Allied Health Sciences</span></td>
-        <td data-sort-value="2026-03-14">Mar 14, 2026</td>
-        <td data-sort-value="Under Review"><span class="status-pill status-under-review">Under Review</span></td>
-        <td data-sort-value="Prof. Extension Director">Prof. Extension Director</td>
-        <td data-sort-value="Prof. Clara De Jesus">Prof. Clara De Jesus</td>
-        <td>
-            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(8)">
-                <i class="ri-more-2-fill"></i><span>Manage</span>
-            </button>
-        </td>
-    </tr>
-
-                            </tbody>
+                            <tbody id="recordsTableBody"></tbody>
                         </table>
                     </div>
                 </section>
@@ -774,7 +370,7 @@
                 <section class="panel" id="archivedAnnouncementsPanel" style="display: none;">
                     <div class="panel-heading">
                         <h2>Archived Announcements</h2>
-                        <span id="archivedAnnouncementsCount">1 archived announcement</span>
+                        <span id="archivedAnnouncementsCount">0 archived announcements</span>
                     </div>
                     <div class="table-scroll">
                         <div class="table-selection-toolbar is-hidden" data-selection-toolbar="archivedAnnouncementsTable" hidden style="display: none;">
@@ -795,21 +391,7 @@
                                     <th>Manage</th>
                                 </tr>
                             </thead>
-                            <tbody id="archivedAnnouncementsBody">
-                                <tr data-table-row data-status="Archived">
-                                    <td class="table-checkbox-col"><input form="bulk-archivedAnnouncementsTable" type="checkbox" name="ids[]" aria-label="Select archived announcement 101" value="101" data-row-select="archivedAnnouncementsTable"></td>
-                                    <td data-sort-value="Call for Institutional Research & Extension Proposals CY 2025 (Closed)"><strong>Call for Institutional Research & Extension Proposals CY 2025 (Closed)</strong><br><small>The formal submission window for the 2025 grant cycle is now archived.</small></td>
-                                    <td data-sort-value="All Faculty"><span class="dept-pill">All Faculty</span></td>
-                                    <td><span class="status-pill status-archived">Archived</span></td>
-                                    <td data-sort-value="Super Administrator">Super Administrator</td>
-                                    <td data-sort-value="2025-11-20">Nov 20, 2025</td>
-                                    <td>
-                                        <button class="ghost-btn action-btn" type="button" onclick="handleRestoreAnnouncement(101)">
-                                            <i class="ri-arrow-go-back-line"></i><span>Retrieve</span>
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
+                            <tbody id="archivedAnnouncementsBody"></tbody>
                         </table>
                     </div>
                 </section>
@@ -826,44 +408,15 @@
         <div class="modal-backdrop" data-close-modal></div>
         <article class="modal-card record-manage-modal">
             <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2>Manage Record</h2>
+            <h2>Record Details</h2>
             <p id="manageDocTitle" style="font-weight: 700; color: #0f172a; margin: 0;"></p>
             <small id="manageDocMeta" style="color: #64748b; margin-top: -8px; display: block;"></small>
             <div class="record-modal-actions" style="margin-top: 10px;">
                 <button class="ghost-btn action-btn" type="button" id="managePreviewBtn"><i class="ri-eye-line"></i><span>Preview</span></button>
-                <a class="ghost-btn action-btn" id="manageDownloadBtn" download><i class="ri-download-line"></i><span>Download</span></a>
                 <button class="ghost-btn action-btn" type="button" id="manageTimelineBtn"><i class="ri-time-line"></i><span>Timeline</span></button>
                 <button class="ghost-btn action-btn" type="button" id="manageVersionsBtn"><i class="ri-git-branch-line"></i><span>Versions</span></button>
-                <button class="primary-btn action-btn" type="button" id="manageReviewBtn"><i class="ri-checkbox-circle-line"></i><span>Review</span></button>
-                <button class="action-btn btn-archive-natural" type="button" id="manageArchiveBtn"><i class="ri-download-2-line"></i><span>Archive</span></button>
             </div>
         </article>
-    </div>
-
-    <!-- 2. REVIEW RECORD MODAL -->
-    <div class="modal" id="reviewModal" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="modal-backdrop" data-close-modal></div>
-        <form class="modal-card" id="reviewDocForm" onsubmit="handleSaveReview(event)" style="max-width: 580px;">
-            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2>Review Record</h2>
-            <input type="hidden" id="revDocId">
-            <p><strong id="revDocTitle"></strong></p>
-            <label class="field"><span>Status</span>
-                <select id="revStatus" required>
-                    <option value="Pending">Pending</option>
-                    <option value="Under Review">Under Review</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Declined">Declined</option>
-                </select>
-            </label>
-            <label class="field"><span>Approval / Rejection Remarks</span>
-                <textarea id="revRemarks" rows="4" placeholder="Enter remarks, conditions, or directives..."></textarea>
-            </label>
-            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px;">
-                <button type="button" class="modal-cancel-btn" data-close-modal>Cancel</button>
-                <button type="submit" class="primary-btn mini-btn"><i class="ri-save-line"></i> Save Review</button>
-            </div>
-        </form>
     </div>
 
     <!-- 3. REVIEW TIMELINE MODAL -->
@@ -946,14 +499,18 @@
                 <label class="field"><span>College / Office</span>
                     <select id="upCollege" required>
                         <option value="Office of the Vice President for Research and Extension">Office of the Vice President for Research and Extension</option>
+                        <option value="College of Computer Studies and Technology">College of Computer Studies and Technology</option>
                         <option value="College of Computer Studies">College of Computer Studies</option>
                         <option value="College of Nursing and Allied Health Sciences">College of Nursing and Allied Health Sciences</option>
+                        <option value="College of Accountancy">College of Accountancy</option>
+                        <option value="College of Business Administration">College of Business Administration</option>
                         <option value="College of Business Administration and Accountancy">College of Business Administration and Accountancy</option>
                         <option value="College of Engineering">College of Engineering</option>
                         <option value="College of Arts and Sciences">College of Arts and Sciences</option>
                         <option value="College of Teacher Education">College of Teacher Education</option>
                         <option value="College of Tourism and Hospitality Management">College of Tourism and Hospitality Management</option>
                         <option value="College of Public Administration and Governance">College of Public Administration and Governance</option>
+                        <option value="College of Human Kinetics">College of Human Kinetics</option>
                         <option value="College of Physical Education">College of Physical Education</option>
                     </select>
                 </label>
@@ -1038,560 +595,121 @@
          JAVASCRIPT DATA ENGINE (EXACT PHP CORRESPONDENCE)
          ========================================================= -->
     <script>
-        const initialDocuments = [
-        {
-                "id": 1,
-                "title": "Institutional Research Agenda and Ethics Protocol 2026-2028",
-                "category_name": "Institutional Report",
-                "original_filename": "OVPRE_Research_Agenda_2026.pdf",
-                "size": "4.8 MB",
-                "author": "Dr. Aris Thorne",
-                "department_name": "Office of the Vice President for Research and Extension",
-                "submission_date": "2026-01-10",
-                "status": "Approved",
-                "status_remarks": "Adopted by Academic Council under Resolution No. 04-2026.",
-                "assignee": "Dr. Research Director",
-                "uploader": "Dr. Aris Thorne",
-                "archived": false,
-                "timeline": [
-                        {
-                                "action": "Approved",
-                                "remarks": "Adopted by Academic Council under Resolution No. 04-2026.",
-                                "fullname": "Dr. Research Director",
-                                "date": "Jan 12, 2026 10:30 AM"
-                        },
-                        {
-                                "action": "Under Review",
-                                "remarks": "Forwarded for Academic Council evaluation.",
-                                "fullname": "Dr. Aris Thorne",
-                                "date": "Jan 10, 2026 02:15 PM"
-                        },
-                        {
-                                "action": "Uploaded",
-                                "remarks": "Initial submission of Institutional Research Agenda.",
-                                "fullname": "Dr. Aris Thorne",
-                                "date": "Jan 10, 2026 09:00 AM"
-                        }
-                ],
-                "versions": [
-                        {
-                                "version_label": "Version 1.0 (Final Ratified)",
-                                "filename": "OVPRE_Research_Agenda_2026.pdf",
-                                "fullname": "Dr. Aris Thorne",
-                                "date": "Jan 10, 2026 09:00 AM"
-                        }
-                ]
-        },
-        {
-                "id": 2,
-                "title": "University Extension Manual and Barangay Partnership Framework",
-                "category_name": "Special Order / Policy",
-                "original_filename": "Extension_Partnership_Manual_v2.pdf",
-                "size": "3.2 MB",
-                "author": "Dr. Maricel Gomez",
-                "department_name": "Office of the Vice President for Research and Extension",
-                "submission_date": "2026-01-18",
-                "status": "Approved",
-                "status_remarks": "Institutional guidelines approved for implementation.",
-                "assignee": "Prof. Extension Director",
-                "uploader": "Dr. Maricel Gomez",
-                "archived": false,
-                "timeline": [
-                        {
-                                "action": "Approved",
-                                "remarks": "Institutional guidelines approved for implementation.",
-                                "fullname": "Prof. Extension Director",
-                                "date": "Jan 20, 2026 04:00 PM"
-                        },
-                        {
-                                "action": "Uploaded",
-                                "remarks": "Extension Partnership Framework submitted.",
-                                "fullname": "Dr. Maricel Gomez",
-                                "date": "Jan 18, 2026 11:20 AM"
-                        }
-                ],
-                "versions": [
-                        {
-                                "version_label": "Version 2.0 (Official Manual)",
-                                "filename": "Extension_Partnership_Manual_v2.pdf",
-                                "fullname": "Dr. Maricel Gomez",
-                                "date": "Jan 18, 2026 11:20 AM"
-                        }
-                ]
-        },
-        {
-                "id": 3,
-                "title": "AI-Powered Early Blight Detection in Solanaceous Crops - Full Study",
-                "category_name": "Research Paper",
-                "original_filename": "AI_Early_Blight_Detection_Study.pdf",
-                "size": "8.5 MB",
-                "author": "Dr. Alicia Santos, Engr. Mark Ramos",
-                "department_name": "College of Computer Studies",
-                "submission_date": "2026-02-02",
-                "status": "Approved",
-                "status_remarks": "Recommended for journal publication.",
-                "assignee": "Dr. Research Director",
-                "uploader": "Dr. Alicia Santos",
-                "archived": false,
-                "timeline": [
-                        {
-                                "action": "Approved",
-                                "remarks": "Recommended for Scopus journal submission.",
-                                "fullname": "Dr. Research Director",
-                                "date": "Feb 05, 2026 03:30 PM"
-                        },
-                        {
-                                "action": "Uploaded",
-                                "remarks": "Full study submitted.",
-                                "fullname": "Dr. Alicia Santos",
-                                "date": "Feb 02, 2026 08:45 AM"
-                        }
-                ],
-                "versions": [
-                        {
-                                "version_label": "Version 1.0 (Full Preprint)",
-                                "filename": "AI_Early_Blight_Detection_Study.pdf",
-                                "fullname": "Dr. Alicia Santos",
-                                "date": "Feb 02, 2026 08:45 AM"
-                        }
-                ]
-        },
-        {
-                "id": 4,
-                "title": "Digital Financial Literacy & Cloud Bookkeeping for Market Vendors",
-                "category_name": "Extension Project",
-                "original_filename": "Vendor_Cloud_Bookkeeping_Module.pdf",
-                "size": "5.1 MB",
-                "author": "Prof. Elena Cruz",
-                "department_name": "College of Business Administration and Accountancy",
-                "submission_date": "2026-02-14",
-                "status": "Approved",
-                "status_remarks": "Outreach training materials approved.",
-                "assignee": "Prof. Extension Director",
-                "uploader": "Prof. Elena Cruz",
-                "archived": false,
-                "timeline": [
-                        {
-                                "action": "Approved",
-                                "remarks": "Outreach training materials approved.",
-                                "fullname": "Prof. Extension Director",
-                                "date": "Feb 16, 2026 01:10 PM"
-                        },
-                        {
-                                "action": "Uploaded",
-                                "remarks": "Module draft submitted.",
-                                "fullname": "Prof. Elena Cruz",
-                                "date": "Feb 14, 2026 10:00 AM"
-                        }
-                ],
-                "versions": [
-                        {
-                                "version_label": "Version 1.0",
-                                "filename": "Vendor_Cloud_Bookkeeping_Module.pdf",
-                                "fullname": "Prof. Elena Cruz",
-                                "date": "Feb 14, 2026 10:00 AM"
-                        }
-                ]
-        },
-        {
-                "id": 5,
-                "title": "Minutes of the 1st Regular OVPRE Research Directorate Council 2026",
-                "category_name": "Minutes of Meeting",
-                "original_filename": "Minutes_OVPRE_Council_Jan2026.pdf",
-                "size": "1.4 MB",
-                "author": "Administrative Office",
-                "department_name": "Office of the Vice President for Research and Extension",
-                "submission_date": "2026-02-20",
-                "status": "Approved",
-                "status_remarks": "Duly signed and ratified.",
-                "assignee": "Dr. Aris Thorne",
-                "uploader": "Administrative Office",
-                "archived": false,
-                "timeline": [
-                        {
-                                "action": "Approved",
-                                "remarks": "Duly signed and ratified.",
-                                "fullname": "Dr. Aris Thorne",
-                                "date": "Feb 21, 2026 09:15 AM"
-                        },
-                        {
-                                "action": "Uploaded",
-                                "remarks": "Minutes prepared.",
-                                "fullname": "Administrative Office",
-                                "date": "Feb 20, 2026 04:30 PM"
-                        }
-                ],
-                "versions": [
-                        {
-                                "version_label": "Version 1.0 (Signed)",
-                                "filename": "Minutes_OVPRE_Council_Jan2026.pdf",
-                                "fullname": "Administrative Office",
-                                "date": "Feb 20, 2026 04:30 PM"
-                        }
-                ]
-        },
-        {
-                "id": 6,
-                "title": "Community IoT Flood Early Warning System Technical Blueprints",
-                "category_name": "Technical Report",
-                "original_filename": "IoT_Flood_Sensor_Blueprints.pdf",
-                "size": "12.3 MB",
-                "author": "Engr. Roberto Dimaano",
-                "department_name": "College of Engineering",
-                "submission_date": "2026-02-28",
-                "status": "Under Review",
-                "status_remarks": "Under review by engineering technical evaluation committee.",
-                "assignee": "Engr. Mark Ramos",
-                "uploader": "Engr. Roberto Dimaano",
-                "archived": false,
-                "timeline": [
-                        {
-                                "action": "Under Review",
-                                "remarks": "Assigned to Engineering Tech Committee.",
-                                "fullname": "Engr. Mark Ramos",
-                                "date": "Mar 01, 2026 11:00 AM"
-                        },
-                        {
-                                "action": "Uploaded",
-                                "remarks": "Blueprints submitted.",
-                                "fullname": "Engr. Roberto Dimaano",
-                                "date": "Feb 28, 2026 05:00 PM"
-                        }
-                ],
-                "versions": [
-                        {
-                                "version_label": "Version 1.0",
-                                "filename": "IoT_Flood_Sensor_Blueprints.pdf",
-                                "fullname": "Engr. Roberto Dimaano",
-                                "date": "Feb 28, 2026 05:00 PM"
-                        }
-                ]
-        },
-        {
-                "id": 7,
-                "title": "Modern Organic Backyard Aquaculture Field Manual",
-                "category_name": "Extension Project",
-                "original_filename": "Organic_Tilapia_Aquaculture_Guide.docx",
-                "size": "6.7 MB",
-                "author": "Dr. Fernando Morales",
-                "department_name": "College of Arts and Sciences",
-                "submission_date": "2026-03-05",
-                "status": "Pending",
-                "status_remarks": "Awaiting final college coordinator endorsement.",
-                "assignee": "Dr. Maricel Gomez",
-                "uploader": "Dr. Fernando Morales",
-                "archived": false,
-                "timeline": [
-                        {
-                                "action": "Uploaded",
-                                "remarks": "Manual uploaded for extension accreditation.",
-                                "fullname": "Dr. Fernando Morales",
-                                "date": "Mar 05, 2026 01:20 PM"
-                        }
-                ],
-                "versions": [
-                        {
-                                "version_label": "Version 1.0",
-                                "filename": "Organic_Tilapia_Aquaculture_Guide.docx",
-                                "fullname": "Dr. Fernando Morales",
-                                "date": "Mar 05, 2026 01:20 PM"
-                        }
-                ]
-        },
-        {
-                "id": 8,
-                "title": "Maternal Nutrition & First 1000 Days Recipe Compilation",
-                "category_name": "Institutional Report",
-                "original_filename": "Maternal_Nutrition_Recipes.pdf",
-                "size": "2.9 MB",
-                "author": "Prof. Clara De Jesus",
-                "department_name": "College of Nursing and Allied Health Sciences",
-                "submission_date": "2026-03-14",
-                "status": "Under Review",
-                "status_remarks": "Review in progress with RHU nutritionists.",
-                "assignee": "Prof. Extension Director",
-                "uploader": "Prof. Clara De Jesus",
-                "archived": false,
-                "timeline": [
-                        {
-                                "action": "Under Review",
-                                "remarks": "Under review with RHU partners.",
-                                "fullname": "Prof. Extension Director",
-                                "date": "Mar 15, 2026 09:30 AM"
-                        },
-                        {
-                                "action": "Uploaded",
-                                "remarks": "Recipe guide uploaded.",
-                                "fullname": "Prof. Clara De Jesus",
-                                "date": "Mar 14, 2026 03:00 PM"
-                        }
-                ],
-                "versions": [
-                        {
-                                "version_label": "Version 1.0",
-                                "filename": "Maternal_Nutrition_Recipes.pdf",
-                                "fullname": "Prof. Clara De Jesus",
-                                "date": "Mar 14, 2026 03:00 PM"
-                        }
-                ]
-        },
-        {
-                "id": 9,
-                "title": "Historical Tour Guide Training Handbook 2025 Edition",
-                "category_name": "Special Order / Policy",
-                "original_filename": "Tour_Guide_Handbook_2025.pdf",
-                "size": "3.8 MB",
-                "author": "Prof. Manuel Valenzuela",
-                "department_name": "College of Arts and Sciences",
-                "submission_date": "2025-10-15",
-                "status": "Approved",
-                "status_remarks": "Archived following completion of outreach series.",
-                "assignee": "Unassigned",
-                "uploader": "Prof. Manuel Valenzuela",
-                "archived": true,
-                "timeline": [
-                        {
-                                "action": "Archived",
-                                "remarks": "Archived following completion of outreach series.",
-                                "fullname": "Dr. Aris Thorne",
-                                "date": "Dec 18, 2025 04:00 PM"
-                        },
-                        {
-                                "action": "Approved",
-                                "remarks": "Approved for regional heritage training.",
-                                "fullname": "Dr. Research Director",
-                                "date": "Oct 20, 2025 10:15 AM"
-                        },
-                        {
-                                "action": "Uploaded",
-                                "remarks": "Handbook submitted.",
-                                "fullname": "Prof. Manuel Valenzuela",
-                                "date": "Oct 15, 2025 09:00 AM"
-                        }
-                ],
-                "versions": [
-                        {
-                                "version_label": "Version 1.0 (Archived)",
-                                "filename": "Tour_Guide_Handbook_2025.pdf",
-                                "fullname": "Prof. Manuel Valenzuela",
-                                "date": "Oct 15, 2025 09:00 AM"
-                        }
-                ]
-        }
-];
-        const researchSubmissions = [
-        {
-                "id": 1,
-                "title": "AI-Driven Early Crop Disease Detection for Calabarzon Farming",
-                "funding_source": "DOST-PCAARRD Grant",
-                "department_name": "College of Computer Studies",
-                "researchers": "Dr. Alicia Santos, Engr. Mark Ramos",
-                "fullname": "Dr. Alicia Santos",
-                "assignee": "Dr. Research Director",
-                "status": "Approved",
-                "created_at": "2026-01-15"
-        },
-        {
-                "id": 2,
-                "title": "Isolation and Characterization of Bioactive Flavonoids from Indigenous Calamansi Waste",
-                "funding_source": "DA-BAR Research Fund",
-                "department_name": "College of Arts and Sciences",
-                "researchers": "Dr. Fernando Morales",
-                "fullname": "Dr. Fernando Morales",
-                "assignee": "Dr. Research Director",
-                "status": "Approved",
-                "created_at": "2026-01-28"
-        },
-        {
-                "id": 3,
-                "title": "Stress Coping Mechanisms and Psychological Resilience of Public Tertiary Educators",
-                "funding_source": "CHED Zonal Research Grant",
-                "department_name": "College of Teacher Education",
-                "researchers": "Dr. Rebecca Hernandez",
-                "fullname": "Dr. Rebecca Hernandez",
-                "assignee": "Dr. Research Director",
-                "status": "Under Review",
-                "created_at": "2026-02-20"
-        },
-        {
-                "id": 4,
-                "title": "Structural Assessment and Low-Cost Seismic Retrofitting of Heritage Masonry Buildings",
-                "funding_source": "DOST-PCIEERD Research Grant",
-                "department_name": "College of Engineering",
-                "researchers": "Engr. Gabriel Mendoza, Engr. Diana Cruz",
-                "fullname": "Engr. Gabriel Mendoza",
-                "assignee": "Engr. Mark Ramos",
-                "status": "Pending",
-                "created_at": "2026-03-02"
-        },
-        {
-                "id": 5,
-                "title": "Macro-Financial Contagion Modeling of Regional Rural Banks under High Inflation Volatility",
-                "funding_source": "BSP Research Academy Grant",
-                "department_name": "College of Business Administration and Accountancy",
-                "researchers": "Prof. Vicente Reyes",
-                "fullname": "Prof. Vicente Reyes",
-                "assignee": "Unassigned",
-                "status": "Pending",
-                "created_at": "2026-03-10"
-        },
-        {
-                "id": 6,
-                "title": "Clinical Efficacy of Tele-Rehabilitation Monitoring in Post-Stroke Geriatric Patients",
-                "funding_source": "DOH-PCHRD Health Research Grant",
-                "department_name": "College of Nursing and Allied Health Sciences",
-                "researchers": "Prof. Melissa Aquino",
-                "fullname": "Prof. Melissa Aquino",
-                "assignee": "Unassigned",
-                "status": "Declined",
-                "created_at": "2026-03-12"
-        }
-];
-        const extensionSubmissions = [
-        {
-                "id": 1,
-                "project_title": "Community Water Filtration System Installation in Barangay San Lucas",
-                "start_date": "2026-01-25",
-                "end_date": "2026-07-25",
-                "department_name": "College of Engineering",
-                "coordinator": "Engr. Katrina Valdez",
-                "community_partner": "Barangay San Lucas Council",
-                "budget": 180000,
-                "assignee": "Prof. Extension Director",
-                "progress_status": "Approved"
-        },
-        {
-                "id": 2,
-                "project_title": "IT Skills Training & Digital Literacy Bootcamp for Barangay San Juan",
-                "start_date": "2026-01-20",
-                "end_date": "2026-04-20",
-                "department_name": "College of Computer Studies",
-                "coordinator": "Dr. Aris Thorne",
-                "community_partner": "Barangay San Juan Youth Org",
-                "budget": 75000,
-                "assignee": "Dr. Maricel Gomez",
-                "progress_status": "Approved"
-        },
-        {
-                "id": 3,
-                "project_title": "Financial Literacy & Cloud Bookkeeping Coaching for Wet Market Vendors",
-                "start_date": "2026-02-22",
-                "end_date": "2026-05-22",
-                "department_name": "College of Business Administration and Accountancy",
-                "coordinator": "Prof. Raymond Cruz",
-                "community_partner": "Market Vendors Cooperative",
-                "budget": 120000,
-                "assignee": "Prof. Extension Director",
-                "progress_status": "Under Review"
-        },
-        {
-                "id": 4,
-                "project_title": "Modern Organic Backyard Aquaculture for Livelihood Diversification",
-                "start_date": "2026-03-05",
-                "end_date": "2026-09-05",
-                "department_name": "College of Arts and Sciences",
-                "coordinator": "Dr. Fernando Morales",
-                "community_partner": "Fisherfolk Association",
-                "budget": 95000,
-                "assignee": "Unassigned",
-                "progress_status": "Pending"
-        },
-        {
-                "id": 5,
-                "project_title": "Urban Rooftop Hydroponic Gardening & Nutrition Coaching for Informal Settlers",
-                "start_date": "2026-03-10",
-                "end_date": "2026-06-10",
-                "department_name": "College of Arts and Sciences",
-                "coordinator": "Prof. Lilian Santos",
-                "community_partner": "Urban Farmers Coalition",
-                "budget": 65000,
-                "assignee": "Unassigned",
-                "progress_status": "Pending"
-        },
-        {
-                "id": 6,
-                "project_title": "Solar-Powered Low-Cost Post-Harvest Food Dryer Installation & Training",
-                "start_date": "2026-02-15",
-                "end_date": "2026-08-15",
-                "department_name": "College of Engineering",
-                "coordinator": "Engr. Katrina Valdez",
-                "community_partner": "Fruit Growers Cooperative",
-                "budget": 140000,
-                "assignee": "Prof. Extension Director",
-                "progress_status": "Approved"
-        }
-];
-        const activitySubmissions = [
-        {
-                "id": 1,
-                "title": "Annual University Research & Innovation Colloquium 2026",
-                "description": "Flagship academic presentations and multidisciplinary research showcase.",
-                "department_name": "Office of the Vice President for Research and Extension",
-                "activity_type": "Colloquium",
-                "venue": "University Gymnasium",
-                "date": "2026-04-15",
-                "fullname": "Dr. Aris Thorne"
-        },
-        {
-                "id": 2,
-                "title": "Community Extension Leaders Capacity Building Seminar",
-                "description": "Leadership workshops for barangay coordinators and community facilitators.",
-                "department_name": "Extension Directorate",
-                "activity_type": "Seminar",
-                "venue": "AVR Building C",
-                "date": "2026-04-22",
-                "fullname": "Dr. Maricel Gomez"
-        },
-        {
-                "id": 3,
-                "title": "Grant Writing & Scopus Publication Bootcamp for Faculty Researchers",
-                "description": "Intensive 3-day workshop on writing high-impact journal manuscripts.",
-                "department_name": "Research Directorate",
-                "activity_type": "Workshop",
-                "venue": "Computer Lab 4",
-                "date": "2026-05-08",
-                "fullname": "Dr. Research Director"
-        },
-        {
-                "id": 4,
-                "title": "Post-Disaster Psychosocial First-Aid Training for Local Volunteers",
-                "description": "Disaster preparedness and psychological first aid modules for local responders.",
-                "department_name": "College of Nursing and Allied Health Sciences",
-                "activity_type": "Training",
-                "venue": "Community Center",
-                "date": "2026-05-18",
-                "fullname": "Prof. Melissa Aquino"
-        },
-        {
-                "id": 5,
-                "title": "Calabarzon Higher Education Agribusiness & Tech Summit",
-                "description": "Regional forum bridging academic innovations with agricultural cooperatives.",
-                "department_name": "College of Arts and Sciences",
-                "activity_type": "Forum",
-                "venue": "Main Auditorium",
-                "date": "2026-06-02",
-                "fullname": "Dr. Fernando Morales"
-        }
-];
+        const initialDocuments = [];
+        const researchSubmissions = [];
+        const extensionSubmissions = [];
+        const activitySubmissions = [];
 
         let currentTab = 'active'; // 'active' or 'archived'
         let selectedDocForManage = null;
 
-        function getDocs() {
+        function getRecordsRoleScope() {
+            let u = null;
             try {
-                const raw = localStorage.getItem('ovpre_admin_documents');
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length && parsed[0].category_name) return parsed;
+                const raw = sessionStorage.getItem('irecord_user');
+                u = raw ? JSON.parse(raw) : null;
+            } catch (e) {}
+            const role = (u && u.role) ? u.role : '';
+            const isResearchOnly = (role === 'Research Director' || role === 'Research Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher');
+            const isExtensionOnly = (role === 'Extension Director' || role === 'Extension Coordinator' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            const isDeptScoped = (role === 'Research Coordinator' || role === 'Extension Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            const deptCode = (isDeptScoped && typeof normalizeCompletedCollegeDept === 'function')
+                ? normalizeCompletedCollegeDept((u && (u.department || u.college)) || '')
+                : '';
+            return { user: u, role, isResearchOnly, isExtensionOnly, isDeptScoped, deptCode };
+        }
+
+        function getRecordsActorName() {
+            const scope = getRecordsRoleScope();
+            return (scope.user && (scope.user.fullname || scope.user.username)) || 'Authorized Officer';
+        }
+
+        function isExtensionRecordDoc(d) {
+            if (!d) return false;
+            const cat = String(d.category_name || d.category || '').toLowerCase();
+            const idStr = String(d.id || '').toLowerCase();
+            const author = String(d.author || d.uploader || '').toLowerCase();
+            return cat.includes('extension') || idStr.startsWith('ext-') || author.includes('faculty extensionist');
+        }
+
+        function isResearchRecordDoc(d) {
+            if (!d) return false;
+            const cat = String(d.category_name || d.category || '').toLowerCase();
+            const idStr = String(d.id || '').toLowerCase();
+            const author = String(d.author || d.uploader || '').toLowerCase();
+            return cat.includes('research') || idStr.startsWith('res-') || author.includes('faculty researcher');
+        }
+
+        function getDocs() {
+            const scope = getRecordsRoleScope();
+            let baseDocs = [];
+            try {
+                const mem = window.__OVPRE_MEM_STORE__ || {};
+                if (Array.isArray(mem['ovpre_admin_documents'])) {
+                    baseDocs = mem['ovpre_admin_documents'].map(d => ({
+                        ...d,
+                        category_name: d.category_name || d.category || 'Submitted File',
+                        department_name: d.department_name || d.department || d.college || 'Institutional',
+                        original_filename: d.original_filename || d.filename || 'document.pdf',
+                        file_url: d.file_url || d.document_url || ''
+                    }));
+                }
+                const appendApprovedFrom = (list, typeLabel, catName) => {
+                    if (!Array.isArray(list)) return;
+                    list.forEach(p => {
+                        if (!p) return;
+                        const st = String(p.status || '').toLowerCase();
+                        if (st !== 'approved' && st !== 'completed') return;
+                        const matched = baseDocs.find(d => (p.document_id && String(d.id) === String(p.document_id)) || (d.title && p.title && d.title.trim().toLowerCase() === p.title.trim().toLowerCase()));
+                        if (matched) {
+                            matched.status = 'Approved';
+                            return;
+                        }
+                        const fname = p.document_filename || ((p.title || 'proposal').replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
+                        baseDocs.unshift({
+                            id: (typeLabel === 'Research' ? 'res-' : 'ext-') + p.id,
+                            title: p.title || (typeLabel + ' Proposal'),
+                            category_name: catName,
+                            description: p.abstract || p.description || '',
+                            author: p.researchers || p.coordinator || p.created_by || 'Faculty Member',
+                            department_name: p.college || 'Institutional',
+                            original_filename: fname,
+                            filename: fname,
+                            file_url: p.document_url || ('uploads/records/' + fname),
+                            document_url: p.document_url || ('uploads/records/' + fname),
+                            submission_date: p.executive_approved_at || p.created_at || new Date().toISOString().slice(0, 10),
+                            status: 'Approved',
+                            assignee: p.executive_name || p.director_name || 'Super Admin',
+                            uploader: p.created_by || p.researchers || p.coordinator || 'Faculty Member',
+                            archived: Boolean(p.archived),
+                            status_remarks: p.executive_remarks || p.director_remarks || ''
+                        });
+                    });
+                };
+                if (!scope.isExtensionOnly) {
+                    appendApprovedFrom(mem['ovpre_research_projects'], 'Research', 'Research Paper');
+                }
+                if (!scope.isResearchOnly) {
+                    appendApprovedFrom(mem['ovpre_extension_projects'], 'Extension', 'Extension Project');
                 }
             } catch (e) {}
-            localStorage.setItem('ovpre_admin_documents', JSON.stringify(initialDocuments));
-            return initialDocuments;
+            if (scope.isResearchOnly) {
+                baseDocs = baseDocs.filter(d => !isExtensionRecordDoc(d));
+            } else if (scope.isExtensionOnly) {
+                baseDocs = baseDocs.filter(d => !isResearchRecordDoc(d));
+            }
+            if (scope.isDeptScoped && scope.deptCode && typeof normalizeCompletedCollegeDept === 'function') {
+                baseDocs = baseDocs.filter(d => {
+                    const dc = normalizeCompletedCollegeDept(d.department_name || d.department || d.college || '');
+                    return !dc || dc === scope.deptCode;
+                });
+            }
+            return baseDocs;
         }
 
         function saveDocs(list) {
             try {
-                localStorage.setItem('ovpre_admin_documents', JSON.stringify(list));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',list);
             } catch (e) {}
         }
 
@@ -1615,15 +733,15 @@
             if (sfTitle) sfTitle.innerHTML = `<i class="ri-folder-shared-line" style="color: #15803d; font-size: 1.25rem;"></i><span>${isArchived ? 'Archived Submission Folders' : 'Submission Folders'}</span>`;
             const _currentUser = (function() {
                 try {
-                    const u = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user');
+                    const u = sessionStorage.getItem('irecord_user');
                     return u ? JSON.parse(u) : null;
                 } catch(e) { return null; }
             })();
             const _role = (_currentUser && _currentUser.role) ? _currentUser.role : '';
             if (sfSub) {
-                if (_role === 'Research Director') {
+                if (_role === 'Research Director' || _role === 'Research Coordinator' || _role === 'COUNCIL Research') {
                     sfSub.textContent = isArchived ? 'Archived research and activity submissions' : 'Research and activity submissions';
-                } else if (_role === 'Extension Director') {
+                } else if (_role === 'Extension Director' || _role === 'Extension Coordinator') {
                     sfSub.textContent = isArchived ? 'Archived extension and activity submissions' : 'Extension and activity submissions';
                 } else {
                     sfSub.textContent = isArchived ? 'Archived research, extension, and activity submissions' : 'Research, extension, and activity submissions';
@@ -1647,10 +765,14 @@
             const pTitle = document.getElementById('recordsPanelTitle');
             if (pTitle) pTitle.innerHTML = `<i class="ri-file-list-3-line" style="color: #15803d; font-size: 1.25rem;"></i><span>${isArchived ? 'Archived Records' : 'All Records'}</span>`;
 
-            // Show / Hide Archived Announcements Panel
+            // Show / Hide Archived Announcements Panel (Executive Admins only)
             const annPanel = document.getElementById('archivedAnnouncementsPanel');
+            const isExecAdmin = (_role === 'Super Admin' || _role === 'OVPRE Admin');
             if (annPanel) {
-                annPanel.style.display = isArchived ? 'block' : 'none';
+                annPanel.style.display = (isArchived && isExecAdmin) ? 'block' : 'none';
+                if (isArchived && isExecAdmin && typeof renderArchivedAnnouncements === 'function') {
+                    renderArchivedAnnouncements();
+                }
             }
 
             renderRecordsTable();
@@ -1677,7 +799,85 @@
         }
 
         // --- RENDER RECORDS TABLE ---
+        function renderSubmissionFolders() {
+            const isArchived = (currentTab === 'archived');
+            const scope = getRecordsRoleScope();
+            const matchFolderDept = (p) => {
+                if (!scope.isDeptScoped || !scope.deptCode || typeof normalizeCompletedCollegeDept !== 'function') return true;
+                const dc = normalizeCompletedCollegeDept(p.department_code || p.college || p.department || '');
+                return !dc || dc === scope.deptCode;
+            };
+            const mem = window.__OVPRE_MEM_STORE__ || {};
+            const resList = (Array.isArray(mem['ovpre_research_projects']) ? mem['ovpre_research_projects'] : []).filter(p => (isArchived ? p.archived : !p.archived) && matchFolderDept(p));
+            const extList = (Array.isArray(mem['ovpre_extension_projects']) ? mem['ovpre_extension_projects'] : []).filter(p => (isArchived ? p.archived : !p.archived) && matchFolderDept(p));
+            const actList = (Array.isArray(mem['ovpre_activities']) ? mem['ovpre_activities'] : []).filter(a => isArchived ? a.archived : !a.archived);
+
+            const resCount = document.getElementById('researchSubCount');
+            if (resCount) resCount.textContent = resList.length;
+            const resBody = document.getElementById('researchSubmissionBody');
+            if (resBody) {
+                resBody.innerHTML = resList.length ? resList.map(p => `
+                    <tr data-table-row>
+                        <td class="table-checkbox-col"><input form="bulk-researchSubmissionTable" type="checkbox" name="ids[]" value="${p.id}" data-row-select="researchSubmissionTable"></td>
+                        <td data-sort-value="${OVPRE.h(p.title)}"><strong>${OVPRE.h(p.title)}</strong></td>
+                        <td data-sort-value="${OVPRE.h(p.college || 'College')}"><span class="dept-pill">${OVPRE.h(p.college || 'College')}</span></td>
+                        <td data-sort-value="${OVPRE.h(p.researchers || 'Faculty Researcher')}">${OVPRE.h(p.researchers || 'Faculty Researcher')}</td>
+                        <td data-sort-value="${OVPRE.h(p.researchers || 'Faculty Proponent')}">${OVPRE.h(p.researchers || 'Faculty Proponent')}</td>
+                        <td data-sort-value="${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}">${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}</td>
+                        <td data-sort-value="${OVPRE.h(p.status || 'Pending')}"><span class="status-pill status-${OVPRE.statusClass(p.status)}">${OVPRE.h(p.status || 'Pending')}</span></td>
+                        <td data-sort-value="${OVPRE.h(p.created_at || '')}">${OVPRE.date(p.created_at)}</td>
+                        <td><a class="ghost-btn action-btn" href="research.html?open_modal=1#proposal-${p.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
+                    </tr>
+                `).join('') : '<tr data-pagination-empty><td colspan="9" style="text-align:center;padding:20px;color:#64748b;">No research submissions found.</td></tr>';
+            }
+
+            const extCount = document.getElementById('extensionSubCount');
+            if (extCount) extCount.textContent = extList.length;
+            const extBody = document.getElementById('extensionSubmissionBody');
+            if (extBody) {
+                extBody.innerHTML = extList.length ? extList.map(p => `
+                    <tr data-table-row>
+                        <td class="table-checkbox-col"><input form="bulk-extensionSubmissionTable" type="checkbox" name="ids[]" value="${p.id}" data-row-select="extensionSubmissionTable"></td>
+                        <td data-sort-value="${OVPRE.h(p.title)}"><strong>${OVPRE.h(p.title)}</strong></td>
+                        <td data-sort-value="${OVPRE.h(p.college || 'College')}"><span class="dept-pill">${OVPRE.h(p.college || 'College')}</span></td>
+                        <td data-sort-value="${OVPRE.h(p.coordinator || 'Faculty Lead')}">${OVPRE.h(p.coordinator || 'Faculty Lead')}</td>
+                        <td data-sort-value="${OVPRE.h(p.partner || 'Community Partner')}">${OVPRE.h(p.partner || 'Community Partner')}</td>
+                        <td data-sort-value="${Number(p.approved_budget || p.budget || 0)}">PHP ${Number(p.approved_budget || p.budget || 0).toLocaleString()}</td>
+                        <td data-sort-value="${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}">${OVPRE.h(p.stage || 'Stage 1: Coordinator Screening')}</td>
+                        <td data-sort-value="${OVPRE.h(p.status || 'Pending')}"><span class="status-pill status-${OVPRE.statusClass(p.status)}">${OVPRE.h(p.status || 'Pending')}</span></td>
+                        <td><a class="ghost-btn action-btn" href="extension.html?open_modal=1#project-${p.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
+                    </tr>
+                `).join('') : '<tr data-pagination-empty><td colspan="9" style="text-align:center;padding:20px;color:#64748b;">No extension submissions found.</td></tr>';
+            }
+
+            const actCount = document.getElementById('activitySubCount');
+            if (actCount) actCount.textContent = actList.length;
+            const actBody = document.getElementById('activitySubmissionBody');
+            if (actBody) {
+                actBody.innerHTML = actList.length ? actList.map(a => `
+                    <tr data-table-row>
+                        <td class="table-checkbox-col"><input form="bulk-activitySubmissionTable" type="checkbox" name="ids[]" value="${a.id}" data-row-select="activitySubmissionTable"></td>
+                        <td data-sort-value="${OVPRE.h(a.title)}"><strong>${OVPRE.h(a.title)}</strong></td>
+                        <td data-sort-value="${OVPRE.h(a.college || a.department || 'Institutional')}"><span class="dept-pill">${OVPRE.h(a.college || a.department || 'Institutional')}</span></td>
+                        <td data-sort-value="${OVPRE.h(a.activity_type || a.type || 'Activity')}">${OVPRE.h(a.activity_type || a.type || 'Activity')}</td>
+                        <td data-sort-value="${OVPRE.h(a.venue || a.organizer || a.proponent || 'OVPRE')}">${OVPRE.h(a.venue || a.organizer || a.proponent || 'OVPRE')}</td>
+                        <td data-sort-value="${OVPRE.h(a.start_date || a.date || '')}">${OVPRE.date(a.start_date || a.date)}</td>
+                        <td data-sort-value="${OVPRE.h(a.approval_status || a.status || 'Scheduled')}"><span class="status-pill status-${OVPRE.statusClass(a.approval_status || a.status || 'Approved')}">${OVPRE.h(a.approval_status || a.status || 'Scheduled')}</span></td>
+                        <td><a class="ghost-btn action-btn" href="activities.html?open_modal=1#activity-${a.id}"><i class="ri-arrow-right-up-line"></i><span>Open</span></a></td>
+                    </tr>
+                `).join('') : '<tr data-pagination-empty><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">No activity submissions found.</td></tr>';
+            }
+
+            if (typeof window.reloadAdminTablePagination === 'function') {
+                ['researchSubmissionTable', 'extensionSubmissionTable', 'activitySubmissionTable'].forEach(tid => {
+                    const tbl = document.getElementById(tid);
+                    if (tbl) window.reloadAdminTablePagination(tbl);
+                });
+            }
+        }
+
         function renderRecordsTable() {
+            renderSubmissionFolders();
             const all = getDocs();
             updateCategoryCounts(all);
 
@@ -1719,8 +919,8 @@
                         <td data-sort-value="${OVPRE.h(doc.assignee)}">${OVPRE.h(doc.assignee || 'Unassigned')}</td>
                         <td data-sort-value="${OVPRE.h(doc.uploader)}">${OVPRE.h(doc.uploader || 'Administrator')}</td>
                         <td>
-                            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal(${doc.id})">
-                                <i class="ri-more-2-fill"></i><span>Manage</span>
+                            <button class="primary-btn action-btn" type="button" onclick="openManageDocModal('${String(doc.id).replace(/'/g, "\\'")}')">
+                                <i class="ri-eye-line"></i><span>Details</span>
                             </button>
                         </td>
                     `;
@@ -1753,16 +953,12 @@
         // --- MANAGE MODAL WORKFLOWS ---
         function openManageDocModal(docId) {
             const all = getDocs();
-            const doc = all.find(d => Number(d.id) === Number(docId));
+            const doc = all.find(d => String(d.id) === String(docId));
             if (!doc) return;
             selectedDocForManage = doc;
 
             document.getElementById('manageDocTitle').textContent = doc.title;
             document.getElementById('manageDocMeta').textContent = doc.category_name + ' | ' + doc.original_filename + ' | Author: ' + doc.author;
-
-            const dl = document.getElementById('manageDownloadBtn');
-            dl.setAttribute('download', doc.original_filename);
-            dl.setAttribute('href', 'data:application/pdf;charset=utf-8,' + encodeURIComponent('OVPRE Document: ' + doc.title));
 
             document.getElementById('managePreviewBtn').onclick = () => {
                 OVPRE.closeModal('manageDocModal');
@@ -1778,82 +974,82 @@
                 OVPRE.closeModal('manageDocModal');
                 openVersionsModal(doc.id);
             };
-
-            document.getElementById('manageReviewBtn').onclick = () => {
-                OVPRE.closeModal('manageDocModal');
-                openReviewModal(doc.id);
-            };
-
-            const archBtn = document.getElementById('manageArchiveBtn');
-            if (doc.archived) {
-                archBtn.innerHTML = '<i class="ri-arrow-go-back-line"></i><span>Retrieve</span>';
-                archBtn.onclick = () => {
-                    OVPRE.closeModal('manageDocModal');
-                    openRestoreModal(doc.id);
-                };
-            } else {
-                archBtn.innerHTML = '<i class="ri-download-2-line"></i><span>Archive</span>';
-                archBtn.onclick = () => {
-                    toggleArchiveDoc(doc.id);
-                };
-            }
-
             OVPRE.openModal('manageDocModal');
         }
 
         // --- PREVIEW MODAL ---
-        function openDocPreview(docId) {
+        async function openDocPreview(docId) {
             const all = getDocs();
-            const d = all.find(item => Number(item.id) === Number(docId));
+            const d = all.find(item => String(item.id) === String(docId));
             if (!d) return;
             document.getElementById('prevDocTitle').innerHTML = '<i class="ri-file-pdf-2-line" style="color: #dc2626;"></i> <span>' + OVPRE.h(d.title) + '</span>';
-            const pdfUrl = d.file_url || ('uploads/records/' + d.original_filename);
+            const rawUrl = d.file_url || ('uploads/records/' + d.original_filename);
+            const meta = { title: d.title, author: d.author || 'Faculty Member', department: d.department_name || d.college || '', category: d.category_name || 'Official Record', filename: d.original_filename || 'document.pdf', description: d.description || '' };
+            const resolved = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(rawUrl, meta)
+                : { url: rawUrl, isFallback: false };
+            const pdfUrl = resolved.url;
             const iframe = document.getElementById('previewIframe');
+            const lowerTarget = resolved.isFallback ? 'summary.pdf' : String(d.original_filename || pdfUrl || '').toLowerCase().split('?')[0];
+            const isOfficeDoc = !resolved.isFallback && /\.(docx?|xlsx?|pptx?)$/.test(lowerTarget);
             if (iframe) {
-                iframe.onload = function () {
-                    try {
-                        const doc = iframe.contentDocument || iframe.contentWindow.document;
-                        if (doc && doc.body && (doc.title.includes('404') || doc.body.innerText.includes('404 NOT FOUND') || doc.body.innerText.includes('Page or Resource Not Found'))) {
-                            doc.open();
-                            doc.write(`
-                                <!DOCTYPE html>
-                                <html>
-                                <head>
-                                    <meta charset="utf-8">
-                                    <style>
-                                        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; margin: 0; padding: 40px 20px; display: flex; justify-content: center; align-items: center; min-height: 80vh; box-sizing: border-box; }
-                                        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); max-width: 650px; width: 100%; padding: 36px 32px; text-align: center; }
-                                        .badge { display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; margin-bottom: 16px; }
-                                        h2 { margin: 0 0 10px 0; color: #0f172a; font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
-                                        p { color: #64748b; font-size: 0.92rem; line-height: 1.6; margin: 0 0 20px 0; }
-                                        .doc-box { background: #f1f5f9; border-radius: 8px; padding: 16px; margin-bottom: 24px; text-align: left; font-family: monospace; font-size: 0.88rem; color: #334155; word-break: break-all; }
-                                    </style>
-                                </head>
-                                <body>
-                                    <div class="card">
-                                        <div class="badge">OVPRE Digital Repository Document</div>
-                                        <h2>` + OVPRE.h(d.title) + `</h2>
-                                        <div class="doc-box">
-                                            <strong>Document:</strong> ` + OVPRE.h(d.original_filename) + `<br>
-                                            <strong>Author:</strong> ` + OVPRE.h(d.author) + `<br>
-                                            <strong>Category:</strong> ` + OVPRE.h(d.category_name) + `<br>
-                                            <strong>Repository:</strong> OVPRE Central Archive
-                                        </div>
-                                        <p>This document is registered in the institutional repository. The file is accessible via the download action or institutional backup.</p>
-                                    </div>
-                                </body>
-                                </html>
-                            `);
-                            doc.close();
-                        }
-                    } catch (e) {
-                        // Handled natively by browser PDF viewer
+                iframe.removeAttribute('srcdoc');
+                if (isOfficeDoc) {
+                    const absUrl = /^https?:\/\//i.test(pdfUrl) ? pdfUrl : new URL(pdfUrl, window.location.href).href;
+                    const isPublicHost = /^https?:\/\//i.test(absUrl) && !/localhost|127\.0\.0\.1/i.test(absUrl);
+                    iframe.onload = null;
+                    if (isPublicHost) {
+                        iframe.src = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(absUrl);
+                    } else {
+                        iframe.src = 'about:blank';
+                        iframe.srcdoc = '<!DOCTYPE html><html><body style="font-family:Inter,Arial,sans-serif;background:#f8fafc;margin:0;padding:40px 20px;display:flex;justify-content:center;align-items:center;min-height:80vh;box-sizing:border-box;"><div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;max-width:560px;width:100%;padding:32px;text-align:center;"><h3 style="margin:0 0 8px;color:#0f172a;">Office Document Preview</h3><p style="color:#64748b;font-size:0.92rem;margin:0 0 14px;">' + OVPRE.h(d.original_filename || d.title) + '</p><p style="color:#475569;font-size:0.88rem;margin:0;">Click <strong>Download</strong> above to open this Word/Office document.</p></div></body></html>';
                     }
-                };
-                iframe.src = pdfUrl;
+                } else {
+                    iframe.onload = function () {
+                        try {
+                            const doc = iframe.contentDocument || iframe.contentWindow.document;
+                            if (doc && doc.body && (doc.title.includes('404') || doc.body.innerText.includes('404 NOT FOUND') || doc.body.innerText.includes('Page or Resource Not Found'))) {
+                                doc.open();
+                                doc.write(`
+                                    <!DOCTYPE html>
+                                    <html>
+                                    <head>
+                                        <meta charset="utf-8">
+                                        <style>
+                                            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; margin: 0; padding: 40px 20px; display: flex; justify-content: center; align-items: center; min-height: 80vh; box-sizing: border-box; }
+                                            .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); max-width: 650px; width: 100%; padding: 36px 32px; text-align: center; }
+                                            .badge { display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; margin-bottom: 16px; }
+                                            h2 { margin: 0 0 10px 0; color: #0f172a; font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
+                                            p { color: #64748b; font-size: 0.92rem; line-height: 1.6; margin: 0 0 20px 0; }
+                                            .doc-box { background: #f1f5f9; border-radius: 8px; padding: 16px; margin-bottom: 24px; text-align: left; font-family: monospace; font-size: 0.88rem; color: #334155; word-break: break-all; }
+                                        </style>
+                                    </head>
+                                    <body>
+                                        <div class="card">
+                                            <div class="badge">OVPRE Digital Repository Document</div>
+                                            <h2>` + OVPRE.h(d.title) + `</h2>
+                                            <div class="doc-box">
+                                                <strong>Document:</strong> ` + OVPRE.h(d.original_filename) + `<br>
+                                                <strong>Author:</strong> ` + OVPRE.h(d.author) + `<br>
+                                                <strong>Category:</strong> ` + OVPRE.h(d.category_name) + `<br>
+                                                <strong>Repository:</strong> OVPRE Central Archive
+                                            </div>
+                                            <p>This document is registered in the institutional repository. The file is accessible via the download action or institutional backup.</p>
+                                        </div>
+                                    </body>
+                                    </html>
+                                `);
+                                doc.close();
+                            }
+                        } catch (e) {
+                            // Handled natively by browser PDF viewer
+                        }
+                    };
+                    iframe.src = pdfUrl;
+                }
             }
             const openTab = document.getElementById('prevOpenTabBtn');
-            if (openTab) openTab.href = pdfUrl;
+            if (openTab) openTab.href = isOfficeDoc && iframe && iframe.src && iframe.src.includes('officeapps.live.com') ? iframe.src : pdfUrl;
             const dl = document.getElementById('prevDownloadBtn');
             if (dl) {
                 dl.setAttribute('download', d.original_filename);
@@ -1865,7 +1061,7 @@
         // --- TIMELINE MODAL ---
         function openTimelineModal(docId) {
             const all = getDocs();
-            const d = all.find(item => Number(item.id) === Number(docId));
+            const d = all.find(item => String(item.id) === String(docId));
             if (!d) return;
 
             const listEl = document.getElementById('timelineListContent');
@@ -1892,7 +1088,7 @@
         // --- VERSIONS MODAL ---
         function openVersionsModal(docId) {
             const all = getDocs();
-            const d = all.find(item => Number(item.id) === Number(docId));
+            const d = all.find(item => String(item.id) === String(docId));
             if (!d) return;
 
             const listEl = document.getElementById('versionsListContent');
@@ -1915,55 +1111,10 @@
             OVPRE.openModal('versionsModal');
         }
 
-        // --- REVIEW MODAL ---
-        function openReviewModal(docId) {
-            const all = getDocs();
-            const d = all.find(item => Number(item.id) === Number(docId));
-            if (!d) return;
-            document.getElementById('revDocId').value = d.id;
-            document.getElementById('revDocTitle').textContent = d.title;
-            document.getElementById('revStatus').value = d.status || 'Approved';
-            if (document.getElementById('revAssignee')) {
-                document.getElementById('revAssignee').value = d.assignee || 'Unassigned';
-            }
-            document.getElementById('revRemarks').value = d.status_remarks || '';
-            OVPRE.openModal('reviewModal');
-        }
-
-        function handleSaveReview(event) {
-            event.preventDefault();
-            const id = Number(document.getElementById('revDocId').value);
-            const status = document.getElementById('revStatus').value;
-            const assigneeEl = document.getElementById('revAssignee');
-            const remarks = document.getElementById('revRemarks').value.trim();
-
-            const all = getDocs();
-            const doc = all.find(d => Number(d.id) === id);
-            if (doc) {
-                doc.status = status;
-                if (assigneeEl) {
-                    doc.assignee = assigneeEl.value;
-                }
-                doc.status_remarks = remarks;
-                doc.timeline = doc.timeline || [];
-                doc.timeline.unshift({
-                    action: status,
-                    remarks: remarks || "Status changed to " + status,
-                    fullname: "Super Administrator",
-                    date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                });
-                saveDocs(all);
-            }
-
-            OVPRE.closeModal('reviewModal');
-            OVPRE.toast('Record review saved successfully!', 'success');
-            renderRecordsTable();
-        }
-
         // --- ARCHIVE & RETRIEVE ---
         function toggleArchiveDoc(docId) {
             const all = getDocs();
-            const doc = all.find(d => Number(d.id) === Number(docId));
+            const doc = all.find(d => String(d.id) === String(docId));
             if (!doc) return;
 
             doc.archived = true;
@@ -1971,11 +1122,14 @@
             doc.timeline.unshift({
                 action: "Archived",
                 remarks: "Archived from Record Management.",
-                fullname: "Super Administrator",
+                fullname: getRecordsActorName(),
                 date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
             });
 
             saveDocs(all);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(doc.id))) {
+                OVPRE_SUPABASE.updateDocument(doc.id, { archived_at: new Date().toISOString() });
+            }
             OVPRE.closeModal('manageDocModal');
             OVPRE.toast('Record successfully moved to archived records.', 'success');
             renderRecordsTable();
@@ -1983,7 +1137,7 @@
 
         function openRestoreModal(docId) {
             const all = getDocs();
-            const doc = all.find(d => Number(d.id) === Number(docId));
+            const doc = all.find(d => String(d.id) === String(docId));
             if (!doc) return;
             document.getElementById('restoreDocId').value = doc.id;
             document.getElementById('restoreDocTitle').textContent = doc.title;
@@ -1992,19 +1146,22 @@
 
         function handleConfirmRestore(event) {
             event.preventDefault();
-            const id = Number(document.getElementById('restoreDocId').value);
+            const id = document.getElementById('restoreDocId').value;
             const all = getDocs();
-            const doc = all.find(d => Number(d.id) === id);
+            const doc = all.find(d => String(d.id) === String(id));
             if (doc) {
                 doc.archived = false;
                 doc.timeline = doc.timeline || [];
                 doc.timeline.unshift({
                     action: "Retrieved",
                     remarks: "Retrieved to active repository workflow.",
-                    fullname: "Super Administrator",
+                    fullname: getRecordsActorName(),
                     date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
                 });
                 saveDocs(all);
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(doc.id))) {
+                    OVPRE_SUPABASE.updateDocument(doc.id, { archived_at: null });
+                }
             }
 
             OVPRE.closeModal('restoreDocModal');
@@ -2013,41 +1170,77 @@
         }
 
         // --- UPLOAD RECORD ---
-        function handleUploadDoc(event) {
+        async function handleUploadDoc(event) {
             event.preventDefault();
             const title = document.getElementById('upTitle').value.trim();
             const category_name = document.getElementById('upCategory').value;
             const author = document.getElementById('upAuthor').value.trim();
             const department_name = document.getElementById('upCollege').value;
+            const fileInput = document.getElementById('upFile');
+            const fileObj = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0] : null;
 
             const all = getDocs();
             const newId = (all.reduce((max, d) => Math.max(max, Number(d.id) || 0), 0)) + 1;
-            const original_filename = title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Record.pdf';
+            const original_filename = fileObj ? fileObj.name : (title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Record.pdf');
+            let storageFilename = 'summary/' + original_filename;
+            let fileUrl = '';
+
+            if (fileObj && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const uploadRes = await OVPRE_SUPABASE.uploadDocument(fileObj, 'records');
+                if (!uploadRes || !uploadRes.path) {
+                    OVPRE.toast('File upload failed: ' + (OVPRE_SUPABASE.lastError || 'Check storage permissions and try again.'), 'error');
+                    return;
+                }
+                storageFilename = uploadRes.path;
+                fileUrl = uploadRes.url || '';
+            }
 
             const newDoc = {
                 id: newId,
                 title,
                 category_name,
                 original_filename,
-                size: '2.5 MB',
+                filename: storageFilename,
+                file_url: fileUrl,
+                document_url: fileUrl,
+                size: fileObj ? Math.max(1, Math.round(fileObj.size / 1024)) + ' KB' : 'Repository Summary',
                 author,
                 department_name,
                 submission_date: new Date().toISOString().slice(0, 10),
                 status: 'Under Review',
                 status_remarks: 'Uploaded by administrator for repository indexing.',
                 assignee: 'Unassigned',
-                uploader: 'Super Administrator',
+                uploader: getRecordsActorName(),
                 archived: false,
                 timeline: [
-                    { action: "Uploaded", remarks: "Uploaded by administrator for repository indexing.", fullname: "Super Administrator", date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
+                    { action: "Uploaded", remarks: "Uploaded by administrator for repository indexing.", fullname: getRecordsActorName(), date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
                 ],
                 versions: [
-                    { version_label: "Version 1.0", filename: original_filename, fullname: "Super Administrator", date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
+                    { version_label: "Version 1.0", filename: original_filename, fullname: getRecordsActorName(), date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }
                 ]
             };
 
             all.unshift(newDoc);
             saveDocs(all);
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const created = await OVPRE_SUPABASE.createDocument({
+                    title,
+                    author,
+                    department: department_name,
+                    original_filename,
+                    filename: storageFilename,
+                    submission_date: newDoc.submission_date,
+                    status: 'Under Review',
+                    status_remarks: newDoc.status_remarks
+                });
+                if (created && created.id) {
+                    newDoc.id = created.id;
+                    saveDocs(all);
+                    renderRecordsTable();
+                } else if (OVPRE_SUPABASE.lastError) {
+                    OVPRE.toast('Cloud database save error: ' + OVPRE_SUPABASE.lastError, 'error');
+                }
+            }
 
             OVPRE.closeModal('uploadModal');
             document.getElementById('uploadDocForm').reset();
@@ -2056,7 +1249,7 @@
         }
 
         // --- BULK ACTION HANDLER ---
-        function handleBulkAction(event, tableId) {
+        async function handleBulkAction(event, tableId) {
             event.preventDefault();
             const table = document.getElementById(tableId);
             if (!table) return;
@@ -2068,39 +1261,158 @@
                 const isArchived = (currentTab === 'archived');
                 selected.forEach(id => {
                     const doc = all.find(d => Number(d.id) === Number(id));
-                    if (doc) doc.archived = !isArchived;
+                    if (doc) {
+                        doc.archived = !isArchived;
+                        if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(doc.id))) {
+                            OVPRE_SUPABASE.updateDocument(doc.id, { archived_at: doc.archived ? new Date().toISOString() : null });
+                        }
+                    }
                 });
                 saveDocs(all);
                 OVPRE.toast(selected.length + ' record(s) successfully ' + (isArchived ? 'retrieved' : 'archived') + '.', 'success');
                 renderRecordsTable();
+            } else if (tableId === 'archivedAnnouncementsTable') {
+                let restoredCount = 0;
+                for (const id of selected) {
+                    if (await restoreAnnouncementById(id)) restoredCount++;
+                }
+                if (restoredCount > 0) {
+                    OVPRE.toast(restoredCount + ' announcement(s) successfully restored to published announcements!', 'success');
+                    await renderArchivedAnnouncements();
+                } else {
+                    OVPRE.toast('Unable to restore selected announcement(s).', 'error');
+                }
             } else {
                 OVPRE.toast(selected.length + ' item(s) processed.', 'success');
             }
         }
+        window.renderDocuments = function () { renderRecordsTable(); if (typeof renderCompletedColleges === 'function') renderCompletedColleges(); };
 
-        function handleRestoreAnnouncement(id) {
+        async function restoreAnnouncementById(id) {
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && /^\d+$/.test(String(id)) && typeof OVPRE_SUPABASE.archiveAnnouncement === 'function') {
+                const res = await OVPRE_SUPABASE.archiveAnnouncement(Number(id), false);
+                if (!res) return false;
+            }
+            try {
+                const storeList = (window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_announcements']) || null;
+                if (Array.isArray(storeList)) {
+                    const found = storeList.find(a => String(a.id) === String(id));
+                    if (found) { found.archived = false; found.status = 'Published'; found.archived_at = null; }
+                }
+            } catch (e) {}
+            return true;
+        }
+
+        async function renderArchivedAnnouncements() {
+            const tbody = document.getElementById('archivedAnnouncementsBody');
+            const countEl = document.getElementById('archivedAnnouncementsCount');
+            if (!tbody) return;
+            let archived = [];
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && typeof OVPRE_SUPABASE.fetchAnnouncements === 'function') {
+                const raw = await OVPRE_SUPABASE.fetchAnnouncements();
+                if (Array.isArray(raw)) {
+                    archived = raw.filter(a => a && (a.archived_at || String(a.status || '').toLowerCase() === 'archived')).map(a => (
+                        typeof OVPRE_SUPABASE.mapAnnouncementToLocal === 'function' ? OVPRE_SUPABASE.mapAnnouncementToLocal(a) : a
+                    ));
+                }
+            } else {
+                const mem = (window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_announcements']) || [];
+                if (Array.isArray(mem)) archived = mem.filter(a => a && (a.archived || a.archived_at || String(a.status || '').toLowerCase() === 'archived'));
+            }
+            if (countEl) countEl.textContent = `${archived.length} archived announcement${archived.length === 1 ? '' : 's'}`;
+            tbody.replaceChildren();
+            if (!archived.length) {
+                tbody.innerHTML = '<tr data-pagination-empty><td colspan="7" style="text-align: center; padding: 24px; color: #64748b;">No archived announcements found.</td></tr>';
+                return;
+            }
+            archived.forEach(a => {
+                const tr = document.createElement('tr');
+                tr.id = 'archived-ann-' + a.id;
+                tr.setAttribute('data-table-row', '');
+                tr.innerHTML = `
+                    <td class="table-checkbox-col"><input form="bulk-archivedAnnouncementsTable" type="checkbox" name="ids[]" value="${OVPRE.h(String(a.id))}" data-row-select="archivedAnnouncementsTable" aria-label="Select archived announcement ${OVPRE.h(String(a.id))}"></td>
+                    <td><strong>${OVPRE.h(a.title || 'Announcement')}</strong></td>
+                    <td>${OVPRE.h(a.audience || 'All')}</td>
+                    <td><span class="status-pill status-archived">Archived</span></td>
+                    <td>${OVPRE.h(a.created_by || 'OVPRE Admin')}</td>
+                    <td>${OVPRE.date(a.date || a.created_at || '')}</td>
+                    <td><button class="ghost-btn action-btn" type="button" onclick="handleRestoreAnnouncement('${String(a.id).replace(/'/g, "\\'")}')"><i class="ri-arrow-go-back-line"></i><span>Restore</span></button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function handleRestoreAnnouncement(id) {
+            const ok = await restoreAnnouncementById(id);
+            if (!ok) {
+                OVPRE.toast('Unable to restore announcement in Supabase.', 'error');
+                return;
+            }
             OVPRE.toast('Announcement successfully restored to published announcements!', 'success');
+            await renderArchivedAnnouncements();
         }
 
         function applyRoleFolders() {
             try {
-                const u = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user');
-                const user = u ? JSON.parse(u) : null;
-                const role = (user && user.role) ? user.role : '';
+                const scope = getRecordsRoleScope();
                 const rf = document.getElementById('researchFolder');
                 const ef = document.getElementById('extensionFolder');
                 const wrap = document.querySelector('.submission-folders');
                 const sfSub = document.getElementById('submissionFoldersSubtitle');
-                if (role === 'Extension Director') {
-                    if (rf) rf.style.display = 'none';
+                const extCatCard = document.querySelector('.category-filter-card[data-category-filter="Extension Project"]');
+                const resCatCard = document.querySelector('.category-filter-card[data-category-filter="Research Paper"]');
+                const upCat = document.getElementById('upCategory');
+                const completedTypeFilter = document.getElementById('completedProjectTypeFilter');
+
+                if (scope.isExtensionOnly) {
+                    if (rf) rf.style.setProperty('display', 'none', 'important');
                     if (ef) ef.style.display = '';
                     if (wrap) wrap.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
                     if (sfSub) sfSub.textContent = (currentTab === 'archived') ? 'Archived extension and activity submissions' : 'Extension and activity submissions';
-                } else if (role === 'Research Director') {
-                    if (ef) ef.style.display = 'none';
+                    if (resCatCard) resCatCard.style.display = 'none';
+                    if (extCatCard) extCatCard.style.display = '';
+                    if (upCat) {
+                        const resOpt = upCat.querySelector('option[value="Research Paper"]');
+                        if (resOpt) resOpt.remove();
+                    }
+                    if (completedTypeFilter) {
+                        const resFilterOpt = completedTypeFilter.querySelector('option[value="research"]');
+                        if (resFilterOpt) resFilterOpt.remove();
+                        const allOpt = completedTypeFilter.querySelector('option[value="all"]');
+                        if (allOpt) allOpt.textContent = 'All Extension Projects';
+                        completedTypeFilter.value = 'extension';
+                    }
+                } else if (scope.isResearchOnly) {
+                    if (ef) ef.style.setProperty('display', 'none', 'important');
                     if (rf) rf.style.display = '';
                     if (wrap) wrap.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
                     if (sfSub) sfSub.textContent = (currentTab === 'archived') ? 'Archived research and activity submissions' : 'Research and activity submissions';
+                    if (extCatCard) extCatCard.style.display = 'none';
+                    if (resCatCard) resCatCard.style.display = '';
+                    if (upCat) {
+                        const extOpt = upCat.querySelector('option[value="Extension Project"]');
+                        if (extOpt) extOpt.remove();
+                    }
+                    if (completedTypeFilter) {
+                        const extFilterOpt = completedTypeFilter.querySelector('option[value="extension"]');
+                        if (extFilterOpt) extFilterOpt.remove();
+                        const allOpt = completedTypeFilter.querySelector('option[value="all"]');
+                        if (allOpt) allOpt.textContent = 'All Research Projects';
+                        completedTypeFilter.value = 'research';
+                    }
+                }
+                const upCol = document.getElementById('upCollege');
+                const isDeptScopedDocRole = ['Research Coordinator', 'Extension Coordinator', 'COUNCIL Research', 'Faculty Researcher', 'Researcher', 'Faculty Extensionist', 'Extensionist'].includes(scope.role);
+                const userDeptCode = isDeptScopedDocRole && typeof normalizeCompletedCollegeDept === 'function'
+                    ? normalizeCompletedCollegeDept((scope.user && (scope.user.department || scope.user.college)) || '')
+                    : '';
+                if (upCol && userDeptCode) {
+                    const matched = Array.from(upCol.options).filter(opt => normalizeCompletedCollegeDept(opt.value) === userDeptCode);
+                    if (matched.length > 0) {
+                        Array.from(upCol.options).forEach(opt => {
+                            if (opt !== matched[0]) opt.remove();
+                        });
+                        upCol.value = matched[0].value;
+                    }
                 }
             } catch(e) {}
         }
@@ -2108,36 +1420,7 @@
         // =========================================================
         // COMPLETED COLLEGES DIRECTORY LOGIC & PREVIEW
         // =========================================================
-        const completedColleges = [
-            {
-                department_name: 'College of Computer Studies and Technology',
-                projects: [
-                    { id: 1, type: 'Research', title: 'AI-Driven Early Crop Disease Detection for Calabarzon Farming', status: 'Completed', description: 'Machine learning model trained on local agrarian crop foliage images to detect leaf blight before visible manifestation.', submitter_name: 'Dr. Aris Thorne', file_name: 'AI-Driven-Crop-Disease-Detection-Model.pdf', file_url: 'research.html#proposal-1' },
-                    { id: 5, type: 'Research', title: 'Smart Campus IoT Energy Consumption Monitor', status: 'Completed', description: 'Real-time telemetry measuring sub-station electrical loads across campus academic wings.', submitter_name: 'Dr. Aris Thorne', file_name: 'Smart-Campus-IoT-Energy-System.pdf', file_url: 'research.html#proposal-5' },
-                    { id: 2, type: 'Extension', title: 'IT Skills Training & Digital Literacy for Barangay San Juan', status: 'Completed', description: 'Four-weekend computer literacy bootcamp for senior citizens and out-of-school youth in Barangay San Juan.', submitter_name: 'Prof. Clara Reyes', file_name: 'IT-Digital-Literacy-BrgySanJuan.pdf', file_url: 'extension.html#project-2' }
-                ]
-            },
-            {
-                department_name: 'College of Engineering',
-                projects: [
-                    { id: 3, type: 'Extension', title: 'Community Water Filtration System Installation in Barangay San Lucas', status: 'Completed', description: 'Design and local fabrication of gravity-fed bio-sand water filters for clean drinking water.', submitter_name: 'Engr. Katrina Valdez', file_name: 'Water-Filtration-Community-Design.pdf', file_url: 'extension.html#project-3' },
-                    { id: 6, type: 'Research', title: 'Solar-Powered Low-Cost Post-Harvest Food Dryer', status: 'Completed', description: 'Convective drying chamber powered by photovoltaic thermal panels for fruit and vegetable preservation.', submitter_name: 'Engr. Katrina Valdez', file_name: 'Solar-Dryer-Apparatus-Documentation.pdf', file_url: 'research.html#proposal-6' }
-                ]
-            },
-            {
-                department_name: 'College of Nursing and Allied Health Sciences',
-                projects: [
-                    { id: 4, type: 'Research', title: 'Pediatric Immunization Hesitancy Dynamics in Post-Pandemic Households', status: 'Completed', description: 'Mixed-method epidemiological survey on rural maternal attitudes regarding primary childhood vaccines.', submitter_name: 'Dr. Elena Ramos', file_name: 'Pediatric-Immunization-Survey-Report.pdf', file_url: 'research.html#proposal-4' }
-                ]
-            },
-            {
-                department_name: 'College of Business Administration',
-                projects: [
-                    { id: 7, type: 'Research', title: 'Micro-Enterprise E-Commerce Adoption and Supply Chain Resiliency', status: 'Completed', description: 'Empirical assessment of digital point-of-sale adoption among public market retail cooperatives.', submitter_name: 'Dr. Michael Chen', file_name: 'Micro-Enterprise-ECommerce-Adoption.pdf', file_url: 'research.html#proposal-7' },
-                    { id: 8, type: 'Extension', title: 'Financial Literacy & Bookkeeping Coaching for Market Vendors', status: 'Completed', description: 'Weekly accounting clinic assisting micro-traders in basic ledger balancing and microfinance navigation.', submitter_name: 'Prof. Leo Gomez', file_name: 'Financial-Literacy-Coaching-Modules.pdf', file_url: 'extension.html#project-8' }
-                ]
-            }
-        ];
+        const completedColleges = [];
 
         function normalizeCompletedCollegeDept(dept) {
             const s = String(dept || '').toLowerCase();
@@ -2156,6 +1439,7 @@
         }
 
         function buildMergedCompletedColleges() {
+            const scope = getRecordsRoleScope();
             const map = new Map();
             completedColleges.forEach(c => {
                 map.set(c.department_name, {
@@ -2164,8 +1448,8 @@
                 });
             });
 
-            try {
-                const resStored = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null');
+            if (!scope.isExtensionOnly) try {
+                const resStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null');
                 if (Array.isArray(resStored)) {
                     resStored.forEach(r => {
                         if (r.archived) return;
@@ -2192,8 +1476,8 @@
                 }
             } catch (e) {}
 
-            try {
-                const extStored = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null');
+            if (!scope.isResearchOnly) try {
+                const extStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null');
                 if (Array.isArray(extStored)) {
                     extStored.forEach(ex => {
                         if (ex.archived) return;
@@ -2274,41 +1558,39 @@
             return new Blob([out], { type: 'application/pdf' });
         }
 
-        function downloadAcademicFile(fileUrl, fileName, title, author, dept, desc) {
-            const isRealPdfUrl = fileUrl && fileUrl !== '#' && !fileUrl.includes('.html') && (fileUrl.includes('.pdf') || fileUrl.includes('download-document.php'));
-            if (isRealPdfUrl) {
-                let dlUrl = fileUrl;
-                if (dlUrl.includes('download-document.php') && !dlUrl.includes('download=1')) {
-                    dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'download=1';
-                }
-                const a = document.createElement('a');
-                a.href = dlUrl;
-                a.download = fileName || 'Academic-Document.pdf';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                return;
+        async function downloadAcademicFile(fileUrl, fileName, title, author, dept, desc) {
+            const meta = { title, author, department: dept, filename: fileName, description: desc };
+            const resolved = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(fileUrl, meta)
+                : { url: '', isFallback: true };
+            let dlUrl = resolved.url;
+            if (!dlUrl) {
+                dlUrl = URL.createObjectURL(createDocumentPdfBlob(title, author, dept, desc));
+            } else if (dlUrl.includes('download-document.php') && !dlUrl.includes('download=1')) {
+                dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'download=1';
             }
-            const blob = createDocumentPdfBlob(title, author, dept, desc);
-            const blobUrl = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = blobUrl;
+            a.href = dlUrl;
             a.download = fileName || 'Academic-Document.pdf';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
         }
 
         function viewAcademicFile(fileUrl, title, author, dept, desc) {
-            const isRealPdfUrl = fileUrl && fileUrl !== '#' && !fileUrl.includes('.html') && (fileUrl.includes('.pdf') || fileUrl.includes('download-document.php'));
-            if (isRealPdfUrl) {
-                window.open(fileUrl, '_blank', 'noopener');
+            const meta = { title, author, department: dept, filename: title ? title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32) + '.pdf' : 'Academic-Document.pdf', description: desc };
+            const fallbackBlobUrl = () => URL.createObjectURL(createDocumentPdfBlob(title, author, dept, desc));
+            if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function') {
+                const win = window.open('about:blank', '_blank');
+                OVPRE_SUPABASE.resolveViewableDocumentUrl(fileUrl, meta).then(res => {
+                    const target = (res && res.url) ? res.url : fallbackBlobUrl();
+                    if (win && !win.closed) win.location.replace(target);
+                }).catch(() => {
+                    if (win && !win.closed) win.location.replace(fallbackBlobUrl());
+                });
                 return;
             }
-            const blob = createDocumentPdfBlob(title, author, dept, desc);
-            const blobUrl = URL.createObjectURL(blob);
-            window.open(blobUrl, '_blank', 'noopener');
+            window.open(fallbackBlobUrl(), '_blank', 'noopener');
         }
 
         function openQuickPreview(sub, personName, deptName) {
@@ -2333,8 +1615,8 @@
 
             const subId = encodeURIComponent(sub.id || '');
             const targetUrl = isResearch
-                ? `research.html?highlight=${subId}#proposal-${subId}`
-                : `extension.html?highlight=${subId}#project-${subId}`;
+                ? `research.html?open_modal=1&highlight=${subId}#proposal-${subId}`
+                : `extension.html?open_modal=1&highlight=${subId}#project-${subId}`;
             const fileUrl = sub.file_url || sub.document_url || targetUrl;
             const fileName = sub.file_name || (sub.title ? sub.title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32) + '-Report.pdf' : 'Academic-Document.pdf');
 
@@ -2369,7 +1651,10 @@
             const completedTotalBadgeEl = document.getElementById('completedTotalBadge');
             if (!completedCollegesList) return;
 
-            const filterVal = completedProjectFilter ? completedProjectFilter.value : 'all';
+            const scope = getRecordsRoleScope();
+            let filterVal = completedProjectFilter ? completedProjectFilter.value : 'all';
+            if (scope.isResearchOnly) filterVal = 'research';
+            else if (scope.isExtensionOnly) filterVal = 'extension';
             const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
             completedCollegesList.replaceChildren();
 
@@ -2535,9 +1820,9 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261112"></script>
-    <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
+    <script src="assets/js/app.js?v=20261204c"></script>
+    <script src="assets/js/static-bridge.js?v=20261204c"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
 </body>
 </html>

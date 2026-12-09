@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Notifications | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261109-fixed">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203z">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -136,24 +136,14 @@
     </div>
 
     <script>
+        let cloudNotifs = [];
+
         function getStoredNotifs() {
-            try {
-                const s = localStorage.getItem('ovpre_notifications');
-                if (s) return JSON.parse(s);
-            } catch(e) {}
-            const defaults = [
-                {"id":1,"message":"Your research proposal \"AI-Driven Early Crop Disease Detection\" was approved by Executive VP.","time":"2026-03-10 • 10:15 AM","status":"Unread","link":"research.html"},
-                {"id":2,"message":"New research proposal submitted by Prof. Lorna Bautista awaiting coordinator screening.","time":"2026-03-09 • 02:40 PM","status":"Unread","link":"research.html"},
-                {"id":3,"message":"Extension proposal \"Community Water Filtration System\" endorsed by Extension Director.","time":"2026-03-08 • 11:20 AM","status":"Read","link":"extension.html"},
-                {"id":4,"message":"Quarterly physical accomplishment reporting deadline is approaching on March 31.","time":"2026-03-05 • 09:00 AM","status":"Read","link":"announcements.html"},
-                {"id":5,"message":"New campus activity \"Annual University Research Colloquium 2026\" published.","time":"2026-03-02 • 04:15 PM","status":"Read","link":"activities.html"}
-            ];
-            localStorage.setItem('ovpre_notifications', JSON.stringify(defaults));
-            return defaults;
+            return Array.isArray(cloudNotifs) ? cloudNotifs : [];
         }
 
         function saveNotifs(data) {
-            localStorage.setItem('ovpre_notifications', JSON.stringify(data));
+            cloudNotifs = Array.isArray(data) ? data : [];
         }
 
         function getNotificationCategory(item) {
@@ -172,6 +162,9 @@
             const unreadCount = list.filter(n => n.status === 'Unread').length;
             const unreadSpan = document.getElementById('unreadCountSpan');
             if (unreadSpan) unreadSpan.textContent = unreadCount;
+            if (window.OVPRE && typeof window.OVPRE.renderNotificationBadge === 'function') {
+                window.OVPRE.renderNotificationBadge(unreadCount);
+            }
 
             const tbody = document.getElementById('notifTableBody');
             if (!tbody) return;
@@ -234,7 +227,7 @@
                         <td style="vertical-align: middle; text-align: right; white-space: nowrap;">
                             <div style="display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end;">
                                 ${n.link ? `<a class="ghost-btn action-btn notification-btn-open" href="${n.link}" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-arrow-right-up-line"></i> Open</a>` : ''}
-                                ${isUnread ? `<button class="ghost-btn action-btn notification-btn-mark" type="button" onclick="markSingleAsRead(${n.id})" title="Mark as Read" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-check-line"></i> Mark as Read</button>` : ''}
+                                ${isUnread ? `<button class="ghost-btn action-btn notification-btn-mark" type="button" onclick="markSingleAsRead('${String(n.id).replace(/'/g, "\\'")}')" title="Mark as Read" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-check-line"></i> Mark as Read</button>` : ''}
                             </div>
                         </td>
                     `;
@@ -264,35 +257,65 @@
             }
         }
 
-        function markSingleAsRead(id) {
+        async function markSingleAsRead(id) {
             const list = getStoredNotifs();
-            const n = list.find(item => item.id === id);
+            const n = list.find(item => String(item.id) === String(id));
             if (n) n.status = 'Read';
             saveNotifs(list);
+            const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                if (/^\d+$/.test(String(id))) {
+                    await OVPRE_SUPABASE.updateNotification(Number(id), { status: 'Read' });
+                } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
+                    OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, id);
+                }
+            }
             showToastAlert('Notification marked as read.');
             renderNotifs();
         }
 
-        function markAllAsRead() {
+        async function markAllAsRead() {
             const list = getStoredNotifs();
-            list.forEach(n => { n.status = 'Read'; });
+            const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
+            for (const n of list) {
+                if (n.status !== 'Read' && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                    if (/^\d+$/.test(String(n.id))) {
+                        await OVPRE_SUPABASE.updateNotification(Number(n.id), { status: 'Read' });
+                    } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
+                        OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, n.id);
+                    }
+                }
+                n.status = 'Read';
+            }
             saveNotifs(list);
             showToastAlert('All notifications marked as read.');
             renderNotifs();
         }
 
-        function markSelectedAsRead() {
+        async function markSelectedAsRead() {
             const checked = Array.from(document.querySelectorAll('#notificationsTable [data-row-select]:checked'));
-            const ids = checked.map(c => Number(c.value));
+            const ids = checked.map(c => String(c.value));
             if (!ids.length) return;
             const list = getStoredNotifs();
-            list.forEach(n => {
-                if (ids.includes(n.id)) n.status = 'Read';
-            });
+            const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
+            for (const n of list) {
+                if (ids.includes(String(n.id))) {
+                    n.status = 'Read';
+                    if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                        if (/^\d+$/.test(String(n.id))) {
+                            await OVPRE_SUPABASE.updateNotification(Number(n.id), { status: 'Read' });
+                        } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
+                            OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, n.id);
+                        }
+                    }
+                }
+            }
             saveNotifs(list);
             showToastAlert(`${ids.length} notification(s) marked as read.`);
             renderNotifs();
         }
+
+        window.renderNotifications = renderNotifs;
 
         function showToastAlert(msg) {
             const t = document.getElementById('toastAlert');
@@ -302,12 +325,24 @@
             setTimeout(() => { t.style.display = 'none'; }, 3000);
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             renderNotifs();
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
+                const remoteNotifs = typeof OVPRE_SUPABASE.fetchLiveNotifications === 'function'
+                    ? await OVPRE_SUPABASE.fetchLiveNotifications(u)
+                    : await OVPRE_SUPABASE.fetchNotifications(u ? u.id : null);
+                if (Array.isArray(remoteNotifs)) {
+                    cloudNotifs = remoteNotifs;
+                    renderNotifs();
+                }
+            }
         });
     </script>
-    <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/app.js?v=20261204c"></script>
+    <script src="assets/js/static-bridge.js?v=20261204c"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
 </body>
 </html>

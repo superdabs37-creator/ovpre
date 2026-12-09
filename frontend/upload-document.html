@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Upload Record | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261109-fixed">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203z">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -85,12 +85,12 @@
                         <div>
                             <p style="margin: 0; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #15803d;">Secure File Upload</p>
                             <h2 style="margin: 2px 0 4px; font-size: 1.45rem; font-weight: 800; color: #0f172a;">Upload Record</h2>
-                            <span style="font-size: 0.84rem; color: #64748b;">Accepted file types: PDF, DOCX, XLSX, and PPTX (max 25MB per upload).</span>
+                            <span id="uploadRulesHint" style="font-size: 0.84rem; color: #64748b;">Accepted file types: PDF, DOCX, XLSX, PPTX, JPG, and PNG (max 15MB per upload).</span>
                         </div>
                     </div>
                     <div>
-                        <a href="admin-documents.html" class="ghost-btn" style="padding: 9px 16px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-weight: 700; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px;">
-                            <i class="ri-arrow-left-line"></i> Back to Repository
+                        <a href="submitted-files.html" id="backToRepoBtn" class="ghost-btn" style="padding: 9px 16px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-weight: 700; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="ri-arrow-left-line"></i> Back to Submitted Files
                         </a>
                     </div>
                 </section>
@@ -143,7 +143,7 @@
                             </div>
                             <div>
                                 <label style="display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 6px;">Select File <span style="color: #ef4444;">*</span></label>
-                                <input type="file" id="docFile" name="document" accept=".pdf,.docx,.xlsx,.pptx" required style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.85rem; background: #f8fafc;">
+                                <input type="file" id="docFile" name="document" accept=".pdf,.docx,.xlsx,.pptx,.jpg,.png" required style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 0.85rem; background: #f8fafc;">
                             </div>
                         </div>
 
@@ -153,7 +153,7 @@
                         </div>
 
                         <div style="display: flex; justify-content: flex-end; gap: 12px;">
-                            <a href="admin-documents.html" class="ghost-btn" style="padding: 10px 20px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-weight: 700;">Cancel</a>
+                            <a href="submitted-files.html" id="cancelUploadBtn" class="ghost-btn" style="padding: 10px 20px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; text-decoration: none; font-weight: 700;">Cancel</a>
                             <button class="primary-btn post-btn" type="submit" id="submitBtn" style="padding: 10px 24px; border-radius: 8px; background: #15803d; color: #ffffff; border: none; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);">
                                 <i class="ri-save-line"></i> Save Record
                             </button>
@@ -167,19 +167,106 @@
         // Set today's date
         document.getElementById('docDate').value = new Date().toISOString().split('T')[0];
 
-        // Autofill author based on logged in user
-        try {
-            const user = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user'));
-            if (user && user.fullname) {
-                document.getElementById('docAuthor').value = user.fullname;
-            }
-        } catch(e) {}
+        const CATEGORY_ID_MAP = {
+            'Research Proposal': 1,
+            'Community Extension': 3,
+            'Accomplishment Report': 4,
+            'Policies & Manuals': 6,
+            'Official Forms': 7,
+            'Minutes of Meeting': 7
+        };
 
-        function handleUploadSubmit(e) {
+        let activeUploadRules = {
+            maxMb: 15,
+            extensions: ['pdf', 'docx', 'xlsx', 'pptx', 'jpg', 'png']
+        };
+
+        function parseUploadRules(meta) {
+            if (!meta || typeof meta !== 'object') return;
+            const parsedMb = parseInt(meta.ovpre_max_upload_mb, 10);
+            if (!Number.isNaN(parsedMb) && parsedMb > 0) {
+                activeUploadRules.maxMb = parsedMb;
+            }
+            if (typeof meta.ovpre_allowed_extensions === 'string' && meta.ovpre_allowed_extensions.trim()) {
+                const list = meta.ovpre_allowed_extensions
+                    .split(',')
+                    .map(ext => ext.trim().replace(/^\./, '').toLowerCase())
+                    .filter(Boolean);
+                if (list.length) {
+                    activeUploadRules.extensions = Array.from(new Set(list));
+                }
+            }
+        }
+
+        function applyUploadRulesUI() {
+            const hintEl = document.getElementById('uploadRulesHint');
+            if (hintEl) {
+                const extLabels = activeUploadRules.extensions.map(e => e.toUpperCase()).join(', ');
+                hintEl.textContent = `Accepted file types: ${extLabels} (max ${activeUploadRules.maxMb}MB per upload).`;
+            }
+            const fileInput = document.getElementById('docFile');
+            if (fileInput) {
+                fileInput.setAttribute('accept', activeUploadRules.extensions.map(e => '.' + e).join(','));
+            }
+        }
+
+        function showUploadFeedback(isError, message) {
+            const toast = document.getElementById('uploadToast');
+            if (!toast) return;
+            toast.style.display = 'flex';
+            toast.style.background = isError ? '#fef2f2' : '#f0fdf4';
+            toast.style.border = isError ? '1px solid #fecaca' : '1px solid #86efac';
+            toast.style.color = isError ? '#b91c1c' : '#166534';
+            toast.innerHTML = isError
+                ? `<i class="ri-error-warning-line" style="font-size: 1.25rem;"></i> <span></span>`
+                : `<i class="ri-checkbox-circle-line" style="font-size: 1.25rem;"></i> <span></span>`;
+            const span = toast.querySelector('span');
+            if (span) span.textContent = message;
+            toast.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Autofill author and return target based on logged-in user
+            try {
+                const user = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
+                if (user && user.fullname) {
+                    document.getElementById('docAuthor').value = user.fullname;
+                }
+                const role = String(user.role || '').toLowerCase();
+                const isRepoAdmin = role === 'super admin' || role === 'ovpre admin' || role === 'research director' || role === 'extension director';
+                if (isRepoAdmin) {
+                    const backBtn = document.getElementById('backToRepoBtn');
+                    const cancelBtn = document.getElementById('cancelUploadBtn');
+                    if (backBtn) {
+                        backBtn.href = 'admin-documents.html';
+                        backBtn.innerHTML = '<i class="ri-arrow-left-line"></i> Back to Repository';
+                    }
+                    if (cancelBtn) cancelBtn.href = 'admin-documents.html';
+                }
+            } catch (e) {}
+
+            // Load upload rules from saved admin settings
+            try {
+                const cached = JSON.parse(localStorage.getItem('ovpre_admin_settings') || 'null');
+                if (cached) parseUploadRules(cached);
+            } catch (e) {}
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.client && OVPRE_SUPABASE.client.auth && typeof OVPRE_SUPABASE.client.auth.getUser === 'function') {
+                try {
+                    const { data } = await OVPRE_SUPABASE.client.auth.getUser();
+                    const meta = (data && data.user && data.user.user_metadata) ? data.user.user_metadata : {};
+                    parseUploadRules(meta);
+                } catch (e) {}
+            }
+            applyUploadRulesUI();
+        });
+
+        async function handleUploadSubmit(e) {
             e.preventDefault();
             const submitBtn = document.getElementById('submitBtn');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Uploading & Saving...';
+            const resetBtn = () => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="ri-save-line"></i> Save Record';
+            };
 
             const title = document.getElementById('docTitle').value.trim();
             const author = document.getElementById('docAuthor').value.trim();
@@ -188,53 +275,87 @@
             const subDate = document.getElementById('docDate').value;
             const desc = document.getElementById('docDescription').value.trim();
             const fileInput = document.getElementById('docFile');
-            const fileName = fileInput.files[0] ? fileInput.files[0].name : `${title.toLowerCase().replace(/\\s+/g, '_')}.pdf`;
+            const fileObj = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0] : null;
 
+            if (!fileObj) {
+                showUploadFeedback(true, 'Please select a file to upload.');
+                return;
+            }
+
+            const ext = String(fileObj.name.split('.').pop() || '').toLowerCase();
+            if (!activeUploadRules.extensions.includes(ext)) {
+                showUploadFeedback(true, `Invalid file type (.${ext || 'unknown'}). Allowed extensions: ${activeUploadRules.extensions.map(x => x.toUpperCase()).join(', ')}.`);
+                return;
+            }
+
+            const maxBytes = activeUploadRules.maxMb * 1024 * 1024;
+            if (fileObj.size > maxBytes) {
+                const sizeMb = (fileObj.size / (1024 * 1024)).toFixed(2);
+                showUploadFeedback(true, `File is too large (${sizeMb} MB). Maximum allowed upload size is ${activeUploadRules.maxMb} MB.`);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Uploading & Saving...';
+
+            const fileName = fileObj.name;
             let currentUser = {};
             try {
-                currentUser = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user') || '{}');
+                currentUser = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
             } catch (e) {}
 
+            let uploadedFileName = fileName;
+            let cloudDoc = null;
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
+                const storageRes = await OVPRE_SUPABASE.uploadDocument(fileObj, 'records');
+                if (!storageRes || !storageRes.path) {
+                    showUploadFeedback(true, 'Hindi na-upload ang file sa cloud storage: ' + (OVPRE_SUPABASE.lastError || 'Check storage permissions and try again.'));
+                    resetBtn();
+                    return;
+                }
+                uploadedFileName = storageRes.path;
+
+                cloudDoc = await OVPRE_SUPABASE.createDocument({
+                    title,
+                    category_id: CATEGORY_ID_MAP[category] || 7,
+                    description: desc ? `[${category}] ${desc}` : category,
+                    author,
+                    department,
+                    filename: uploadedFileName,
+                    original_filename: fileName,
+                    submission_date: subDate,
+                    status: 'Pending'
+                });
+                if (!cloudDoc) {
+                    showUploadFeedback(true, 'Hindi na-save sa cloud database: ' + (OVPRE_SUPABASE.lastError || 'Please check your permissions and try again.'));
+                    resetBtn();
+                    return;
+                }
+            }
+
             const newDoc = {
-                id: Date.now(),
+                id: (cloudDoc && cloudDoc.id) || Date.now(),
                 title: title,
                 desc: desc,
                 category: category,
                 uploader: author,
                 college: department.includes('(') ? department.split('(')[1].replace(')', '') : department,
-                status: 'Under Review',
+                status: (cloudDoc && cloudDoc.status) || 'Pending',
                 date: new Date(subDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                filename: fileName,
+                filename: uploadedFileName,
+                original_filename: fileName,
                 submitted_by_id: currentUser.id || '',
                 submitted_by_username: (currentUser.username || '').toLowerCase(),
                 submitted_by_email: (currentUser.email || '').toLowerCase()
             };
-            // Save to submitted files
+            // Save to local store fallback
             try {
-                let existing = JSON.parse(localStorage.getItem('irecord_submitted_files') || '[]');
+                const existing = (window.OVPRE && OVPRE.store) ? OVPRE.store.get('irecord_submitted_files', []) : [];
                 existing.unshift(newDoc);
-                localStorage.setItem('irecord_submitted_files', JSON.stringify(existing));
-            } catch(err) {}
+                if (window.OVPRE && OVPRE.store) OVPRE.store.set('irecord_submitted_files', existing);
+            } catch (err) {}
 
-            // Save to admin documents
-            try {
-                let adminDocs = JSON.parse(localStorage.getItem('irecord_admin_documents') || '[]');
-                adminDocs.unshift({
-                    id: newDoc.id,
-                    title: newDoc.title,
-                    author: newDoc.uploader,
-                    category: newDoc.category,
-                    department: newDoc.college,
-                    date: newDoc.date,
-                    status: newDoc.status,
-                    description: newDoc.desc,
-                    file_name: newDoc.filename
-                });
-                localStorage.setItem('irecord_admin_documents', JSON.stringify(adminDocs));
-            } catch(err) {}
-
-            const toast = document.getElementById('uploadToast');
-            toast.style.display = 'flex';
+            showUploadFeedback(false, 'Record uploaded and successfully saved! Redirecting...');
 
             setTimeout(() => {
                 window.location.href = 'submitted-files.html';
@@ -243,7 +364,9 @@
 
     </script>
     <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/static-bridge.js?v=20261204c"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
 </body>
 </html>

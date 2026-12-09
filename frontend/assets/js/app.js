@@ -675,7 +675,7 @@ function initTableSelectionEngine() {
             if (openSelected) {
                 openSelected.addEventListener('click', () => {
                     const ids = rowCheckboxes().filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value);
-                    if (ids.length) window.location.href = `research.html?ids=${encodeURIComponent(ids.join(','))}`;
+                    if (ids.length) window.location.href = `research.html?open_modal=1&ids=${encodeURIComponent(ids.join(','))}#proposal-${encodeURIComponent(ids[0])}`;
                 });
             }
             toolbar.querySelectorAll('[data-confirm-delete]').forEach((button) => {
@@ -903,7 +903,7 @@ window.initAdminTablePagination = function(table) {
         searchLabel.innerHTML = '<i class="ri-search-line" aria-hidden="true"></i><span class="sr-only">Search this table</span>';
         tableSearchInput = document.createElement('input');
         tableSearchInput.type = 'search';
-        const placeholderText = table.id === 'recordsTable' ? 'Search records...' : (table.id === 'usersTable' ? 'Search users...' : (table.id === 'researchSubmissionTable' ? 'Search research...' : (table.id === 'extensionSubmissionTable' ? 'Search extension...' : (table.id === 'activitySubmissionTable' ? 'Search activities...' : (table.id === 'systemActivityTable' ? 'Search system activity...' : (table.id === 'notificationsTable' ? 'Search notifications...' : 'Search this table'))))));
+        const placeholderText = table.id === 'recordsTable' ? 'Search records...' : (table.id === 'usersTable' ? 'Search users...' : (table.id === 'researchSubmissionTable' ? 'Search research...' : (table.id === 'extensionSubmissionTable' ? 'Search extension...' : (table.id === 'activitySubmissionTable' ? 'Search activities...' : (table.id === 'systemActivityTable' ? 'Search system activity...' : (table.id === 'notificationsTable' ? 'Search notifications...' : (table.id === 'personalHistoryTable' ? 'Search activity history...' : 'Search this table')))))));
         tableSearchInput.placeholder = placeholderText;
         tableSearchInput.setAttribute('aria-label', placeholderText);
         if (tableSearch && table.id === 'recordsTable' && tableSearch.value) {
@@ -1007,7 +1007,8 @@ window.initAdminTablePagination = function(table) {
     };
     adminTablePages.set(table, state);
     lengthSelect.addEventListener('change', () => {
-        state.pageSize = lengthSelect.value === 'all' ? Math.max(rows.length, 1) : Number(lengthSelect.value);
+        const curRows = state ? state.rows : rows;
+        state.pageSize = lengthSelect.value === 'all' ? Math.max(curRows.length, 1) : Number(lengthSelect.value);
         state.page = 1;
         refreshAdminTablePagination();
     });
@@ -1032,11 +1033,60 @@ window.initAdminTablePagination = function(table) {
         }
     }
 
+    const classifySortColumn = (headerText) => {
+        const h = String(headerText || '').trim();
+        if (/date|submitted|published|registered|created|time|expiry/i.test(h)) return 'date';
+        if (/grant|budget|allocation|amount|score|rating|size|progress|^id$/i.test(h)) return 'number';
+        return 'text';
+    };
+
+    const extractCellSortValue = (cell) => {
+        if (!cell) return '';
+        if (cell.dataset && cell.dataset.sortValue !== undefined && cell.dataset.sortValue !== '') {
+            return String(cell.dataset.sortValue).trim();
+        }
+        const curVal = cell.querySelector ? cell.querySelector('.currency-val') : null;
+        if (curVal) {
+            return String(curVal.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+        return String(cell.innerText || cell.textContent || '').replace(/\s+/g, ' ').trim();
+    };
+
+    const parseFlexibleDateMs = (str) => {
+        const s = String(str || '').trim();
+        if (!s) return NaN;
+        if (/^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}/.test(s)) {
+            const t = Date.parse(s);
+            if (!Number.isNaN(t)) return t;
+        }
+        const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})/);
+        if (isoMatch) {
+            const t = Date.parse(isoMatch[1] + 'T00:00:00');
+            if (!Number.isNaN(t)) return t;
+        }
+        const monthMatch = s.match(/([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})/);
+        if (monthMatch) {
+            const t = Date.parse(monthMatch[1]);
+            if (!Number.isNaN(t)) return t;
+        }
+        if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(s)) {
+            const t = Date.parse(s);
+            if (!Number.isNaN(t)) return t;
+        }
+        return NaN;
+    };
+
+    const parseNumericSortValue = (str) => {
+        const clean = String(str || '').replace(/,/g, '').trim();
+        const m = clean.match(/[-+]?\d+(?:\.\d+)?/);
+        return m ? Number(m[0]) : NaN;
+    };
+
     const sortableHeaders = [];
     table.querySelectorAll('thead th').forEach((header, columnIndex) => {
-        const text = header.textContent.trim();
-        if (!text || /^(manage|review|actions?|select\s*all|file|files|document|documents)$/i.test(text) || header.querySelector('[data-select-all]') || header.querySelector('input[type="checkbox"]') || header.classList.contains('table-checkbox-col')) return;
-        sortableHeaders.push({ header, columnIndex, text });
+        const text = header.textContent.replace(/\s+/g, ' ').trim();
+        if (!text || /^(manage|review|details?|actions?|manage\s*\/\s*action|select\s*all|file|files|document|documents)$/i.test(text) || header.querySelector('[data-select-all]') || header.querySelector('input[type="checkbox"]') || header.classList.contains('table-checkbox-col')) return;
+        sortableHeaders.push({ header, columnIndex, text, sortType: classifySortColumn(text) });
     });
 
     if (sortableHeaders.length > 0) {
@@ -1082,19 +1132,43 @@ window.initAdminTablePagination = function(table) {
         state.sortSelect = sortSelect;
         state.orderSelect = orderSelect;
 
+        const updateOrderOptionLabels = (sortType) => {
+            if (sortType === 'date') {
+                descOption.textContent = 'Newest to Oldest';
+                ascOption.textContent = 'Oldest to Newest';
+                orderSelect.append(descOption, ascOption);
+            } else if (sortType === 'number') {
+                descOption.textContent = 'Highest to Lowest';
+                ascOption.textContent = 'Lowest to Highest';
+                orderSelect.append(descOption, ascOption);
+            } else {
+                ascOption.textContent = 'A to Z';
+                descOption.textContent = 'Z to A';
+                orderSelect.append(ascOption, descOption);
+            }
+        };
+
         const applyTableSort = (columnIndex, direction) => {
+            const colMeta = sortableHeaders.find(h => h.columnIndex === columnIndex);
+            const sortType = colMeta ? colMeta.sortType : 'text';
             state.currentSortColumn = columnIndex;
             state.currentSortOrder = direction;
+
+            updateOrderOptionLabels(sortType);
 
             table.querySelectorAll('thead th[data-sort-direction]').forEach((otherHeader) => {
                 otherHeader.removeAttribute('data-sort-direction');
                 otherHeader.setAttribute('aria-sort', 'none');
             });
-            const targetHeader = sortableHeaders.find(h => h.columnIndex === columnIndex)?.header;
+            const targetHeader = colMeta ? colMeta.header : null;
             if (targetHeader) {
                 targetHeader.dataset.sortDirection = direction;
                 targetHeader.setAttribute('aria-sort', direction === 'desc' ? 'descending' : 'ascending');
-                targetHeader.title = direction === 'desc' ? 'Sorted: Newest to Oldest (Click to sort Oldest to Newest)' : 'Sorted: Oldest to Newest (Click to sort Newest to Oldest)';
+                targetHeader.title = sortType === 'date'
+                    ? (direction === 'desc' ? 'Sorted: Newest to Oldest' : 'Sorted: Oldest to Newest')
+                    : sortType === 'number'
+                        ? (direction === 'desc' ? 'Sorted: Highest to Lowest' : 'Sorted: Lowest to Highest')
+                        : (direction === 'asc' ? 'Sorted: A to Z' : 'Sorted: Z to A');
             }
 
             if (sortSelect.value !== String(columnIndex)) {
@@ -1105,42 +1179,55 @@ window.initAdminTablePagination = function(table) {
             }
             const orderIcon = orderLabel.querySelector('i');
             if (orderIcon) {
-                orderIcon.className = direction === 'desc' ? 'ri-time-line' : 'ri-history-line';
+                if (sortType === 'date') {
+                    orderIcon.className = direction === 'desc' ? 'ri-time-line' : 'ri-history-line';
+                } else {
+                    orderIcon.className = direction === 'desc' ? 'ri-sort-desc' : 'ri-sort-asc';
+                }
                 orderIcon.style.color = direction === 'desc' ? '#15803d' : '#0369a1';
             }
 
+            const numericPattern = /^[-+]?(?:₱|PHP|\$|€)?\s*[\d,]+(?:\.\d+)?%?$/i;
             const sortTargetRows = state ? state.rows : rows;
             sortTargetRows.sort((rowA, rowB) => {
-                const cellA = rowA.cells[columnIndex];
-                const cellB = rowB.cells[columnIndex];
-                const valueA = (cellA?.dataset.sortValue || cellA?.innerText || cellA?.textContent || '').trim();
-                const valueB = (cellB?.dataset.sortValue || cellB?.innerText || cellB?.textContent || '').trim();
-                const numericPattern = /^[-+]?[^\dA-Za-z]*[\d,]+(?:\.\d+)?%?$/;
+                const valueA = extractCellSortValue(rowA.cells[columnIndex]);
+                const valueB = extractCellSortValue(rowB.cells[columnIndex]);
                 let comparison;
-                if (numericPattern.test(valueA) && numericPattern.test(valueB)) {
-                    const numberA = Number(valueA.replace(/[^\d.+-]/g, '')) || 0;
-                    const numberB = Number(valueB.replace(/[^\d.+-]/g, '')) || 0;
-                    comparison = numberA - numberB;
+                if (sortType === 'number' || (numericPattern.test(valueA) && numericPattern.test(valueB))) {
+                    const numA = parseNumericSortValue(valueA);
+                    const numB = parseNumericSortValue(valueB);
+                    if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
+                        comparison = numA - numB;
+                    } else {
+                        comparison = valueA.localeCompare(valueB, undefined, { numeric: true, sensitivity: 'base' });
+                    }
+                } else if (sortType === 'date') {
+                    const dateA = parseFlexibleDateMs(valueA);
+                    const dateB = parseFlexibleDateMs(valueB);
+                    if (!Number.isNaN(dateA) && !Number.isNaN(dateB)) {
+                        comparison = dateA - dateB;
+                    } else {
+                        comparison = valueA.localeCompare(valueB, undefined, { numeric: true, sensitivity: 'base' });
+                    }
                 } else {
-                    const dateA = Date.parse(valueA);
-                    const dateB = Date.parse(valueB);
-                    comparison = Number.isNaN(dateA) || Number.isNaN(dateB)
-                        ? valueA.localeCompare(valueB, undefined, { numeric: true, sensitivity: 'base' })
-                        : dateA - dateB;
+                    comparison = valueA.localeCompare(valueB, undefined, { numeric: true, sensitivity: 'base' });
                 }
                 return direction === 'asc' ? comparison : -comparison;
             });
 
             const appendTargetRows = state ? state.rows : rows;
             appendTargetRows.forEach((row) => body.append(row));
-            emptyRows.forEach((row) => body.append(row));
+            (state.emptyRows || emptyRows).forEach((row) => body.append(row));
             if (state) state.page = 1;
             refreshAdminTablePagination();
         };
         state.applyTableSort = applyTableSort;
 
         sortSelect.addEventListener('change', () => {
-            applyTableSort(Number(sortSelect.value), orderSelect.value);
+            const colIdx = Number(sortSelect.value);
+            const colMeta = sortableHeaders.find(h => h.columnIndex === colIdx);
+            const nextDir = (colMeta && colMeta.sortType === 'text') ? 'asc' : 'desc';
+            applyTableSort(colIdx, nextDir);
         });
         orderSelect.addEventListener('change', () => {
             applyTableSort(Number(sortSelect.value), orderSelect.value);
@@ -1303,13 +1390,55 @@ function activityById(id) {
     return (window.activityEditorEvents || window.activityCalendarEvents || []).find((event) => String(event.id) === String(id));
 }
 
+function getAppActivityRole() {
+    try {
+        const u = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
+        const raw = String((u && u.role) || '').trim().toLowerCase();
+        if (!raw || raw.includes('super admin')) return 'Super Admin';
+        if (raw.includes('ovpre admin')) return 'OVPRE Admin';
+        if (raw.includes('research director') || raw.includes('director research')) return 'Research Director';
+        if (raw.includes('extension director') || raw.includes('director extension')) return 'Extension Director';
+        if (raw.includes('research coordinator') || (raw.includes('riuh') && raw.includes('research'))) return 'Research Coordinator';
+        if (raw.includes('extension coordinator') || raw.includes('extensionist coordinator') || (raw.includes('riuh') && raw.includes('extension'))) return 'Extension Coordinator';
+        if (raw.includes('council')) return 'COUNCIL Research';
+        if (raw.includes('extensionist') || (raw.includes('faculty') && raw.includes('extension'))) return 'Faculty Extensionist';
+        if (raw.includes('researcher') || (raw.includes('faculty') && raw.includes('research'))) return 'Faculty Researcher';
+        return String((u && u.role) || 'Super Admin');
+    } catch (e) {
+        return 'Super Admin';
+    }
+}
+function appCanApproveActivities() {
+    return ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director'].includes(getAppActivityRole());
+}
+function appCanManageActivities() {
+    return ['Super Admin', 'OVPRE Admin', 'Research Director', 'Extension Director', 'Research Coordinator', 'Extension Coordinator'].includes(getAppActivityRole());
+}
+
+function isOwnAppActivity(props) {
+    try {
+        const raw = sessionStorage.getItem('irecord_user');
+        const u = raw ? JSON.parse(raw) : null;
+        if (!u || !props) return false;
+        const uid = u.id ? String(u.id) : '';
+        if (uid && props.createdById && String(props.createdById) === uid) return true;
+        const myNames = [u.fullname, u.username, u.role].filter(Boolean).map((v) => String(v).trim().toLowerCase());
+        const creator = String(props.createdBy || '').trim().toLowerCase();
+        return Boolean(creator && myNames.includes(creator));
+    } catch (e) {
+        return false;
+    }
+}
+
 function openActivityEditor(eventData) {
     if (!activityModal || !activityForm || !eventData) return;
 
+    const allowApprove = appCanApproveActivities();
     const props = eventData.extendedProps || {};
     const approvalStatus = props.approvalStatus || 'Approved';
+    const canEditFields = allowApprove || (approvalStatus === 'Pending' && isOwnAppActivity(props));
     document.getElementById('activityModalMode').textContent = props.type || 'Activity';
-    document.getElementById('activityModalTitle').textContent = 'Edit Activity';
+    document.getElementById('activityModalTitle').textContent = canEditFields ? 'Edit Activity' : 'Activity Details';
     document.getElementById('activityAction').value = 'update';
     document.getElementById('activityId').value = eventData.id || '';
     document.getElementById('activityTitle').value = eventData.title || '';
@@ -1328,8 +1457,14 @@ function openActivityEditor(eventData) {
     if (endTimeEl) endTimeEl.value = props.endTime || '';
     document.getElementById('activityVenue').value = props.venue || '';
     document.getElementById('activityDescription').value = props.description || '';
+    ['activityTitle', 'activityType', 'activityDateFrom', 'activityDateTo', 'activityStartTime', 'activityEndTime', 'activityVenue', 'activityDescription'].forEach((fid) => {
+        const el = document.getElementById(fid);
+        if (el) el.disabled = !canEditFields;
+    });
+    const cancelButton = document.getElementById('cancelActivityButton');
+    if (cancelButton) cancelButton.textContent = canEditFields ? 'Cancel' : 'Close';
     document.getElementById('createActivityButton').style.display = 'none';
-    document.getElementById('saveActivityButton').style.display = 'inline-flex';
+    document.getElementById('saveActivityButton').style.display = canEditFields ? 'inline-flex' : 'none';
     const approveButton = document.getElementById('approveActivityButton');
     const rejectButton = document.getElementById('rejectActivityButton');
     const archiveButton = document.getElementById('archiveActivityButton');
@@ -1359,7 +1494,7 @@ function openActivityEditor(eventData) {
     }
 
     if (approveButton) {
-        if (approvalStatus === 'Approved') {
+        if (!allowApprove || approvalStatus === 'Approved') {
             approveButton.style.display = 'none';
         } else {
             approveButton.style.display = 'inline-flex';
@@ -1368,10 +1503,10 @@ function openActivityEditor(eventData) {
         }
     }
     if (rejectButton) {
-        rejectButton.style.display = (approvalStatus === 'Rejected') ? 'none' : 'inline-flex';
+        rejectButton.style.display = (!allowApprove || approvalStatus === 'Rejected') ? 'none' : 'inline-flex';
     }
-    if (archiveButton) archiveButton.style.display = 'inline-flex';
-    if (deleteButton) deleteButton.style.display = 'inline-flex';
+    if (archiveButton) archiveButton.style.display = allowApprove ? 'inline-flex' : 'none';
+    if (deleteButton) deleteButton.style.display = allowApprove ? 'inline-flex' : 'none';
 
     activityModal.classList.add('open');
     activityModal.setAttribute('aria-hidden', 'false');
@@ -1380,6 +1515,12 @@ function openActivityEditor(eventData) {
 
 function openActivityCreator(dateStr) {
     if (!activityModal || !activityForm) return;
+    ['activityTitle', 'activityType', 'activityDateFrom', 'activityDateTo', 'activityStartTime', 'activityEndTime', 'activityVenue', 'activityDescription'].forEach((fid) => {
+        const el = document.getElementById(fid);
+        if (el) el.disabled = false;
+    });
+    const cancelButton = document.getElementById('cancelActivityButton');
+    if (cancelButton) cancelButton.textContent = 'Cancel';
 
     document.getElementById('activityModalMode').textContent = 'New Activity';
     document.getElementById('activityModalTitle').textContent = 'Add Activity';
@@ -1435,7 +1576,7 @@ if (activityCalendarEl && window.FullCalendar) {
     const calendar = new FullCalendar.Calendar(activityCalendarEl, {
         initialView: 'dayGridMonth',
         height: 'auto',
-        editable: true,
+        editable: appCanApproveActivities(),
         selectable: true,
         dayMaxEvents: true,
         nowIndicator: true,
@@ -1746,7 +1887,10 @@ function handleLocationHashTarget() {
     const urlParams = new URLSearchParams(window.location.search);
     const rawHash = window.location.hash ? window.location.hash.substring(1) : '';
 
-    let targetId = urlParams.get('highlight') || urlParams.get('proposal') || urlParams.get('project') || urlParams.get('id') || '';
+    let targetId = urlParams.get('highlight') || urlParams.get('proposal') || urlParams.get('project') || urlParams.get('activity') || urlParams.get('id') || '';
+    if (!targetId && urlParams.get('ids')) {
+        targetId = urlParams.get('ids').split(',').map(s => s.trim()).find(Boolean) || '';
+    }
     let targetType = '';
 
     if (!targetId && rawHash) {
@@ -1756,6 +1900,9 @@ function handleLocationHashTarget() {
         } else if (rawHash.startsWith('project-')) {
             targetId = rawHash.replace('project-', '');
             targetType = 'extension';
+        } else if (rawHash.startsWith('activity-')) {
+            targetId = rawHash.replace('activity-', '');
+            targetType = 'activity';
         } else if (rawHash.startsWith('research-project-')) {
             targetId = rawHash.replace('research-project-', '');
             targetType = 'research';
@@ -1775,6 +1922,7 @@ function handleLocationHashTarget() {
         selectors.push(
             `#proposal-${targetId}`,
             `#project-${targetId}`,
+            `#activity-${targetId}`,
             `#research-project-${targetId}`,
             `#ext-project-${targetId}`,
             `tr[data-id="${targetId}"]`,
@@ -1798,7 +1946,16 @@ function handleLocationHashTarget() {
         } catch (e) {}
     }
 
-    if (!targetRow) return;
+    if (!targetRow) {
+        if ((urlParams.get('open_modal') === '1' || urlParams.get('modal') === '1') && targetId && typeof window.openDetailsModal === 'function') {
+            const openKey = `${window.location.pathname}|${targetId}|${rawHash}`;
+            if (window.__ovpreAutoOpenedHash !== openKey) {
+                window.__ovpreAutoOpenedHash = openKey;
+                setTimeout(() => window.openDetailsModal(Number(targetId)), 150);
+            }
+        }
+        return;
+    }
 
     // If row is inside an archived/inactive tab pane, switch tab if available
     const tabPane = targetRow.closest('.tab-pane, [data-tab-content]');
@@ -1954,15 +2111,19 @@ function handleLocationHashTarget() {
 
     // Optional modal auto-open if explicitly requested in URL query
     if (urlParams.get('open_modal') === '1' || urlParams.get('modal') === '1') {
-        setTimeout(() => {
-            if (typeof window.openDetailsModal === 'function' && targetId) {
-                window.openDetailsModal(Number(targetId));
-            } else if (modal) {
-                modal.classList.add('open');
-                modal.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
-            }
-        }, 500);
+        const openKey = `${window.location.pathname}|${targetId}|${rawHash}`;
+        if (window.__ovpreAutoOpenedHash !== openKey) {
+            window.__ovpreAutoOpenedHash = openKey;
+            setTimeout(() => {
+                if (typeof window.openDetailsModal === 'function' && targetId) {
+                    window.openDetailsModal(Number(targetId));
+                } else if (modal) {
+                    modal.classList.add('open');
+                    modal.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                }
+            }, 250);
+        }
     }
 }
 

@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Dashboard | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261109-fixed">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203z">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,6 +15,7 @@
     <style>
         .role-research-director .hide-for-research-director,
         .role-research-coordinator .hide-for-research-director,
+        .role-council-research .hide-for-research-director,
         .role-faculty-researcher .hide-for-research-director {
             display: none !important;
         }
@@ -25,6 +26,7 @@
         }
         .role-research-director .super-admin-only,
         .role-research-coordinator .super-admin-only,
+        .role-council-research .super-admin-only,
         .role-faculty-researcher .super-admin-only,
         .role-extension-director .super-admin-only,
         .role-extension-coordinator .super-admin-only,
@@ -32,6 +34,7 @@
         .role-ovpre-admin .super-admin-only,
         .role-research-director .hide-for-faculty-coor-director,
         .role-research-coordinator .hide-for-faculty-coor-director,
+        .role-council-research .hide-for-faculty-coor-director,
         .role-faculty-researcher .hide-for-faculty-coor-director,
         .role-extension-director .hide-for-faculty-coor-director,
         .role-extension-coordinator .hide-for-faculty-coor-director,
@@ -40,6 +43,7 @@
         }
         .role-research-director .kpi-capsules-grid,
         .role-research-coordinator .kpi-capsules-grid,
+        .role-council-research .kpi-capsules-grid,
         .role-faculty-researcher .kpi-capsules-grid,
         .role-extension-director .kpi-capsules-grid,
         .role-extension-coordinator .kpi-capsules-grid,
@@ -62,12 +66,19 @@
     <script>
         (function() {
             try {
-                var u = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user'));
+                var rawUser = sessionStorage.getItem('irecord_user');
+                if (!rawUser && localStorage.getItem('ovpre_remember_enabled') === '1') {
+                    rawUser = localStorage.getItem('ovpre_remembered_user');
+                    if (rawUser) sessionStorage.setItem('irecord_user', rawUser);
+                }
+                var u = JSON.parse(rawUser || 'null');
                 if (u) {
                     if (u.role === 'Research Director') {
                         document.documentElement.classList.add('role-research-director');
                     } else if (u.role === 'Research Coordinator') {
                         document.documentElement.classList.add('role-research-coordinator');
+                    } else if (u.role === 'COUNCIL Research') {
+                        document.documentElement.classList.add('role-council-research');
                     } else if (u.role === 'Faculty Researcher') {
                         document.documentElement.classList.add('role-faculty-researcher');
                     } else if (u.role === 'Extension Director') {
@@ -144,7 +155,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -162,7 +173,7 @@
                                 <i class="ri-file-text-line"></i>
                             </span>
                         </div>
-                        <div id="kpiAcademicRecordsCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">25</div>
+                        <div id="kpiAcademicRecordsCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">0</div>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                             <small id="kpiAcademicRecordsSub" style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Cataloged in repository</small>
                             <span class="kpi-card-action"><i class="ri-arrow-right-up-line"></i></span>
@@ -177,7 +188,7 @@
                                 <i class="ri-flask-line"></i>
                             </span>
                         </div>
-                        <div id="kpiResearchCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">16</div>
+                        <div id="kpiResearchCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">0</div>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                             <small id="kpiResearchSub" style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Faculty submissions</small>
                             <div style="display: flex; align-items: center; gap: 6px;">
@@ -197,7 +208,7 @@
                                 <i class="ri-calendar-event-line"></i>
                             </span>
                         </div>
-                        <div id="kpiUpcomingActivitiesCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">5</div>
+                        <div id="kpiUpcomingActivitiesCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">0</div>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                             <small id="kpiUpcomingActivitiesSub" style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Next: Nov 22, 2026</small>
                             <span class="kpi-card-action"><i class="ri-arrow-right-up-line"></i></span>
@@ -212,7 +223,7 @@
                                 <i class="ri-community-line"></i>
                             </span>
                         </div>
-                        <div id="kpiExtensionCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">7</div>
+                        <div id="kpiExtensionCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">0</div>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                             <small id="kpiExtensionSub" style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Community outreach</small>
                             <div style="display: flex; align-items: center; gap: 6px;">
@@ -247,7 +258,7 @@
                                 <i class="ri-team-line"></i>
                             </span>
                         </div>
-                        <div style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">15 <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">/ 15</span></div>
+                        <div id="kpiUsersCount" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.02em;">0 <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">/ 0</span></div>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
                             <small style="color: rgba(255, 255, 255, 0.88); font-size: 0.78rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Active accounts</small>
                             <span class="kpi-card-action"><i class="ri-arrow-right-up-line"></i></span>
@@ -682,7 +693,7 @@
                         <table id="personPerformanceTable" class="data-table portal-table" style="width: 100%; border-collapse: collapse;">
                             <thead>
                                 <tr style="border-bottom: 2px solid #e2e8f0; text-align: left; font-size: 0.82rem; color: #64748b;">
-                                    <th style="padding: 12px 14px; text-align: left; vertical-align: middle; white-space: nowrap;">Submitter</th>
+                                    <th style="padding: 12px 14px; text-align: left; vertical-align: middle; white-space: nowrap;">Submit By</th>
                                     <th style="padding: 12px 14px; text-align: left; vertical-align: middle; white-space: nowrap;">College</th>
                                     <th id="thPersonResearch" class="hide-for-extension-director" style="padding: 12px 14px; text-align: center; vertical-align: middle; white-space: nowrap;">Research Submissions</th>
                                     <th id="thPersonExtension" class="hide-for-research-director" style="padding: 12px 14px; text-align: center; vertical-align: middle; white-space: nowrap;">Extension Submissions</th>
@@ -878,34 +889,39 @@
     <script>
         const currentUserRole = (function() {
             try {
-                const u = JSON.parse(localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user'));
+                const u = JSON.parse(sessionStorage.getItem('irecord_user'));
                 return u && u.role ? u.role : 'Super Admin';
             } catch(e) { return 'Super Admin'; }
         })();
         const isSuperAdmin = currentUserRole === 'Super Admin';
         const isResearchDirector = currentUserRole === 'Research Director';
         const isResearchCoordinator = currentUserRole === 'Research Coordinator';
+        const isCouncilResearch = currentUserRole === 'COUNCIL Research';
         const isFacultyResearcher = currentUserRole === 'Faculty Researcher' || currentUserRole === 'Researcher';
-        const isResearchOnlyRole = isResearchDirector || isResearchCoordinator || isFacultyResearcher;
+        const isResearchOnlyRole = isResearchDirector || isResearchCoordinator || isCouncilResearch || isFacultyResearcher;
         const isExtensionDirector = currentUserRole === 'Extension Director';
         const isExtensionCoordinator = currentUserRole === 'Extension Coordinator';
         const isFacultyExtensionist = currentUserRole === 'Faculty Extensionist';
         const isExtensionOnlyRole = isExtensionDirector || isExtensionCoordinator || isFacultyExtensionist;
-        const isDeptScopedRole = isFacultyResearcher || isFacultyExtensionist || isResearchCoordinator || isExtensionCoordinator;
+        const isDeptScopedRole = isFacultyResearcher || isFacultyExtensionist || isResearchCoordinator || isExtensionCoordinator || isCouncilResearch;
 
-        // Registered Users & Academic Records KPI capsules are exclusive to Super Admin
+        // Registered Users & Academic Records KPI capsules are exclusive to Super Admin (must override .kpi-solid-card !important)
         const kpiUsersCard = document.getElementById('kpiUsersCard');
         if (kpiUsersCard && !isSuperAdmin) {
-            kpiUsersCard.style.display = 'none';
+            kpiUsersCard.style.setProperty('display', 'none', 'important');
         }
         const kpiAcademicRecordsCard = document.getElementById('kpiAcademicRecordsCard');
         if (kpiAcademicRecordsCard && !isSuperAdmin) {
-            kpiAcademicRecordsCard.style.display = 'none';
+            kpiAcademicRecordsCard.style.setProperty('display', 'none', 'important');
+        }
+        const kpiExtensionCardEarly = document.getElementById('kpiExtensionCard');
+        if (kpiExtensionCardEarly && isResearchOnlyRole) {
+            kpiExtensionCardEarly.style.setProperty('display', 'none', 'important');
         }
 
         function getCurrentDashboardUser() {
             try {
-                const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+                const raw = sessionStorage.getItem('irecord_user');
                 if (raw) return JSON.parse(raw);
             } catch (e) {}
             return { id: 1, username: 'admin', fullname: 'Super Administrator', role: 'Super Admin' };
@@ -916,7 +932,7 @@
             if (u.is_registered === true) return true;
             if (u.is_demo === true) return false;
             try {
-                const regList = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
+                const regList = JSON.parse('[]');
                 if (regList.some(r =>
                     (u.id && r.id && String(r.id) === String(u.id)) ||
                     (u.username && r.username && r.username.toLowerCase() === u.username.toLowerCase()) ||
@@ -981,20 +997,16 @@
         function getDashboardMySubmissions(u) {
             let resList = null;
             let extList = null;
-            try { resList = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null'); } catch (e) {}
-            try { extList = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null'); } catch (e) {}
+            try { resList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null'); } catch (e) {}
+            try { extList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null'); } catch (e) {}
 
             let myRes = [];
             let myExt = [];
             if (Array.isArray(resList)) {
                 myRes = resList.filter(p => !p.archived && isMyDashboardResearch(p, u));
-            } else if (!isRegisteredDashboardUser(u) && isFacultyResearcher) {
-                myRes = [{ id: 1, title: 'AI-Driven Early Crop Disease Detection for Calabarzon Farming', status: 'Approved', created_at: '2026-01-15' }, { id: 8 }, { id: 9 }, { id: 10 }];
             }
             if (Array.isArray(extList)) {
                 myExt = extList.filter(p => !p.archived && isMyDashboardExtension(p, u));
-            } else if (!isRegisteredDashboardUser(u) && isFacultyExtensionist) {
-                myExt = [{ id: 2, title: 'Digital Financial Literacy & Cloud Bookkeeping for San Pablo Wet Market Vendors', status: 'Pending Coordinator Review', created_at: '2026-02-05' }, { id: 6 }];
             }
             return { myRes, myExt };
         }
@@ -1017,8 +1029,8 @@
         function getDashboardDeptSubmissions(deptCode) {
             let resList = null;
             let extList = null;
-            try { resList = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null'); } catch (e) {}
-            try { extList = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null'); } catch (e) {}
+            try { resList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null'); } catch (e) {}
+            try { extList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null'); } catch (e) {}
             const deptRes = Array.isArray(resList)
                 ? resList.filter(p => !p.archived && normalizeDashboardDept(p.department_code || p.college) === deptCode)
                 : [];
@@ -1058,12 +1070,12 @@
                 }
                 if (resTitle) resTitle.textContent = 'My Research Proposals';
                 if (resCount) resCount.innerHTML = `${myRes.length} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">submitted</span>`;
-                if (resSub) resSub.textContent = `Routed to ${userDeptCode || 'College'} Research Coordinator`;
+                if (resSub) resSub.textContent = `Routed to ${userDeptCode || 'College'} RIUH/COORDINATOR`;
                 if (resMyPill) resMyPill.style.display = 'none';
-            } else if (isResearchCoordinator && userDeptCode) {
+            } else if ((isResearchCoordinator || isCouncilResearch) && userDeptCode) {
                 const { deptRes } = getDashboardDeptSubmissions(userDeptCode);
                 if (resTitle) resTitle.textContent = `${userDeptCode} Research Proposals`;
-                if (resCount && deptRes.length) {
+                if (resCount) {
                     resCount.innerHTML = `${deptRes.length} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">in ${userDeptCode}</span>`;
                 }
                 if (resSub) resSub.textContent = `Exclusively ${userDeptCode} faculty submissions`;
@@ -1076,12 +1088,12 @@
                 }
                 if (extTitle) extTitle.textContent = 'My Extension Projects';
                 if (extCount) extCount.innerHTML = `${myExt.length} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">submitted</span>`;
-                if (extSub) extSub.textContent = `Routed to ${userDeptCode || 'College'} Extension Coordinator`;
+                if (extSub) extSub.textContent = `Routed to ${userDeptCode || 'College'} Extensionist COORDINATOR`;
                 if (extMyPill) extMyPill.style.display = 'none';
             } else if (isExtensionCoordinator && userDeptCode) {
                 const { deptExt } = getDashboardDeptSubmissions(userDeptCode);
                 if (extTitle) extTitle.textContent = `${userDeptCode} Extension Projects`;
-                if (extCount && deptExt.length) {
+                if (extCount) {
                     extCount.innerHTML = `${deptExt.length} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">in ${userDeptCode}</span>`;
                 }
                 if (extSub) extSub.textContent = `Exclusively ${userDeptCode} faculty initiatives`;
@@ -1115,109 +1127,19 @@
         };
 
         const submissionsBreakdown = [
-            { department_name: 'College of Teacher Education', total_faculty: 11, res_proposals: 4, res_publications: 2, ext_proposals: 3, ext_accomplishments: 1, total_submissions: 10 },
-            { department_name: 'College of Business Administration', total_faculty: 14, res_proposals: 5, res_publications: 3, ext_proposals: 2, ext_accomplishments: 2, total_submissions: 12 },
-            { department_name: 'College of Arts and Sciences', total_faculty: 10, res_proposals: 3, res_publications: 2, ext_proposals: 2, ext_accomplishments: 1, total_submissions: 8 },
-            { department_name: 'College of Accountancy', total_faculty: 7, res_proposals: 2, res_publications: 1, ext_proposals: 1, ext_accomplishments: 0, total_submissions: 4 },
-            { department_name: 'College of Computer Studies and Technology', total_faculty: 12, res_proposals: 6, res_publications: 4, ext_proposals: 3, ext_accomplishments: 2, total_submissions: 15 },
-            { department_name: 'College of Tourism and Hospitality Management', total_faculty: 6, res_proposals: 2, res_publications: 1, ext_proposals: 1, ext_accomplishments: 1, total_submissions: 5 },
-            { department_name: 'College of Engineering', total_faculty: 9, res_proposals: 4, res_publications: 2, ext_proposals: 2, ext_accomplishments: 1, total_submissions: 9 },
-            { department_name: 'College of Nursing and Allied Health Sciences', total_faculty: 8, res_proposals: 3, res_publications: 1, ext_proposals: 1, ext_accomplishments: 1, total_submissions: 6 },
-            { department_name: 'College of Physical Education', total_faculty: 5, res_proposals: 1, res_publications: 0, ext_proposals: 1, ext_accomplishments: 0, total_submissions: 2 }
+            { department_name: 'College of Teacher Education', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Business Administration', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Arts and Sciences', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Accountancy', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Computer Studies and Technology', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Tourism and Hospitality Management', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Engineering', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Nursing and Allied Health Sciences', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 },
+            { department_name: 'College of Human Kinetics', total_faculty: 0, res_proposals: 0, res_publications: 0, ext_proposals: 0, ext_accomplishments: 0, total_submissions: 0 }
         ];
 
-        const completedColleges = [
-            {
-                department_name: 'College of Computer Studies and Technology',
-                projects: [
-                    { id: 1, type: 'Research', title: 'AI-Driven Early Crop Disease Detection for Calabarzon Farming', status: 'Completed', description: 'Machine learning model trained on local agrarian crop foliage images to detect leaf blight before visible manifestation.', submitter_name: 'Dr. Aris Thorne', file_name: 'AI-Driven-Crop-Disease-Detection-Model.pdf', file_url: 'research.html#proposal-1' },
-                    { id: 5, type: 'Research', title: 'Smart Campus IoT Energy Consumption Monitor', status: 'Completed', description: 'Real-time telemetry measuring sub-station electrical loads across campus academic wings.', submitter_name: 'Dr. Aris Thorne', file_name: 'Smart-Campus-IoT-Energy-System.pdf', file_url: 'research.html#proposal-5' },
-                    { id: 2, type: 'Extension', title: 'IT Skills Training & Digital Literacy for Barangay San Juan', status: 'Completed', description: 'Four-weekend computer literacy bootcamp for senior citizens and out-of-school youth in Barangay San Juan.', submitter_name: 'Prof. Clara Reyes', file_name: 'IT-Digital-Literacy-BrgySanJuan.pdf', file_url: 'extension.html#project-2' }
-                ]
-            },
-            {
-                department_name: 'College of Engineering',
-                projects: [
-                    { id: 3, type: 'Extension', title: 'Community Water Filtration System Installation in Barangay San Lucas', status: 'Completed', description: 'Design and local fabrication of gravity-fed bio-sand water filters for clean drinking water.', submitter_name: 'Engr. Katrina Valdez', file_name: 'Water-Filtration-Community-Design.pdf', file_url: 'extension.html#project-3' },
-                    { id: 6, type: 'Research', title: 'Solar-Powered Low-Cost Post-Harvest Food Dryer', status: 'Completed', description: 'Convective drying chamber powered by photovoltaic thermal panels for fruit and vegetable preservation.', submitter_name: 'Engr. Katrina Valdez', file_name: 'Solar-Dryer-Apparatus-Documentation.pdf', file_url: 'research.html#proposal-6' }
-                ]
-            },
-            {
-                department_name: 'College of Nursing and Allied Health Sciences',
-                projects: [
-                    { id: 4, type: 'Research', title: 'Pediatric Immunization Hesitancy Dynamics in Post-Pandemic Households', status: 'Completed', description: 'Mixed-method epidemiological survey on rural maternal attitudes regarding primary childhood vaccines.', submitter_name: 'Dr. Elena Ramos', file_name: 'Pediatric-Immunization-Survey-Report.pdf', file_url: 'research.html#proposal-4' }
-                ]
-            },
-            {
-                department_name: 'College of Business Administration',
-                projects: [
-                    { id: 7, type: 'Research', title: 'Micro-Enterprise E-Commerce Adoption and Supply Chain Resiliency', status: 'Completed', description: 'Empirical assessment of digital point-of-sale adoption among public market retail cooperatives.', submitter_name: 'Dr. Michael Chen', file_name: 'Micro-Enterprise-ECommerce-Adoption.pdf', file_url: 'research.html#proposal-7' },
-                    { id: 8, type: 'Extension', title: 'Financial Literacy & Bookkeeping Coaching for Market Vendors', status: 'Completed', description: 'Weekly accounting clinic assisting micro-traders in basic ledger balancing and microfinance navigation.', submitter_name: 'Prof. Leo Gomez', file_name: 'Financial-Literacy-Coaching-Modules.pdf', file_url: 'extension.html#project-8' }
-                ]
-            }
-        ];
-
-        const submissionPerformance = [
-            {
-                submitter_id: 1,
-                submitter_name: 'Dr. Aris Thorne',
-                department_name: 'College of Computer Studies and Technology',
-                research_count: 4,
-                extension_count: 2,
-                approved_count: 5,
-                submissions: [
-                    { id: 1, type: 'Research', title: 'AI-Driven Early Crop Disease Detection for Calabarzon Farming', status: 'Approved', submitted_at: '2026-01-15', description: 'Machine learning model trained on local agrarian crop foliage images to detect leaf blight before visible manifestation.', extra_info: 'Dr. A. Thorne, Engr. K. Valdez', document_url: '#' },
-                    { id: 5, type: 'Research', title: 'Smart Campus IoT Energy Consumption Monitor', status: 'Approved', submitted_at: '2026-02-10', description: 'Real-time telemetry measuring sub-station electrical loads across campus academic wings.', extra_info: 'Dr. A. Thorne', document_url: '#' },
-                    { id: 2, type: 'Extension', title: 'IT Skills Training & Digital Literacy for Barangay San Juan', status: 'Approved', submitted_at: '2026-01-20', description: 'Four-weekend computer literacy bootcamp for senior citizens and out-of-school youth in Barangay San Juan.', extra_info: 'Community Extension Office', document_url: '#' }
-                ]
-            },
-            {
-                submitter_id: 2,
-                submitter_name: 'Engr. Katrina Valdez',
-                department_name: 'College of Engineering',
-                research_count: 3,
-                extension_count: 3,
-                approved_count: 4,
-                submissions: [
-                    { id: 3, type: 'Extension', title: 'Community Water Filtration System Installation in Barangay San Lucas', status: 'Approved', submitted_at: '2026-01-25', description: 'Design and local fabrication of gravity-fed bio-sand water filters for clean drinking water.', extra_info: 'Engr. K. Valdez', document_url: '#' },
-                    { id: 6, type: 'Research', title: 'Solar-Powered Low-Cost Post-Harvest Food Dryer', status: 'Under Review', submitted_at: '2026-02-15', description: 'Convective drying chamber powered by photovoltaic thermal panels for fruit and vegetable preservation.', extra_info: 'Engr. K. Valdez', document_url: '#' }
-                ]
-            },
-            {
-                submitter_id: 3,
-                submitter_name: 'Prof. Lorna Bautista',
-                department_name: 'College of Nursing and Allied Health Sciences',
-                research_count: 3,
-                extension_count: 1,
-                approved_count: 3,
-                submissions: [
-                    { id: 4, type: 'Research', title: 'Pediatric Immunization Hesitancy Dynamics in Post-Pandemic Households', status: 'Approved', submitted_at: '2026-02-01', description: 'Mixed-method survey investigating rural healthcare hesitation factors and vaccine compliance.', extra_info: 'Prof. L. Bautista', document_url: '#' }
-                ]
-            },
-            {
-                submitter_id: 4,
-                submitter_name: 'Prof. Raymond Cruz',
-                department_name: 'College of Business Administration',
-                research_count: 3,
-                extension_count: 2,
-                approved_count: 4,
-                submissions: [
-                    { id: 7, type: 'Research', title: 'Micro-Enterprise E-Commerce Adoption and Supply Chain Resiliency', status: 'Under Review', submitted_at: '2026-02-18', description: 'Economic viability analysis of small digital payment platforms among sari-sari store operators.', extra_info: 'Prof. R. Cruz', document_url: '#' },
-                    { id: 8, type: 'Extension', title: 'Financial Literacy & Bookkeeping Coaching for Market Vendors', status: 'Approved', submitted_at: '2026-02-22', description: 'Hands-on basic accounting modules tailored for wet-market cooperative members.', extra_info: 'Prof. R. Cruz', document_url: '#' }
-                ]
-            },
-            {
-                submitter_id: 5,
-                submitter_name: 'Dr. Elena Morales',
-                department_name: 'College of Arts and Sciences',
-                research_count: 2,
-                extension_count: 1,
-                approved_count: 2,
-                submissions: [
-                    { id: 9, type: 'Research', title: 'Psychosocial Well-being and Digital Screen Fatigue Among Remote Educators', status: 'For Revision', submitted_at: '2026-02-25', description: 'Qualitative phenomenological analysis of cognitive burden during prolonged virtual instructional delivery.', extra_info: 'Dr. E. Morales', document_url: '#' }
-                ]
-            }
-        ];
+        const completedColleges = [];
+        const submissionPerformance = [];
 
         // Populate Programs Modal Content
         const programsModalContent = document.getElementById('programsModalContent');
@@ -1301,7 +1223,7 @@
             });
 
             try {
-                const resStored = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null');
+                const resStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null');
                 if (Array.isArray(resStored)) {
                     resStored.forEach(r => {
                         if (r.archived) return;
@@ -1329,7 +1251,7 @@
             } catch (e) {}
 
             try {
-                const extStored = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null');
+                const extStored = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null');
                 if (Array.isArray(extStored)) {
                     extStored.forEach(ex => {
                         if (ex.archived) return;
@@ -1543,41 +1465,39 @@
             return new Blob([out], { type: 'application/pdf' });
         }
 
-        function downloadAcademicFile(fileUrl, fileName, title, author, dept, desc) {
-            const isRealPdfUrl = fileUrl && fileUrl !== '#' && !fileUrl.includes('.html') && (fileUrl.includes('.pdf') || fileUrl.includes('download-document.php'));
-            if (isRealPdfUrl) {
-                let dlUrl = fileUrl;
-                if (dlUrl.includes('download-document.php') && !dlUrl.includes('download=1')) {
-                    dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'download=1';
-                }
-                const a = document.createElement('a');
-                a.href = dlUrl;
-                a.download = fileName || 'Academic-Document.pdf';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                return;
+        async function downloadAcademicFile(fileUrl, fileName, title, author, dept, desc) {
+            const meta = { title, author, department: dept, filename: fileName, description: desc };
+            const resolved = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(fileUrl, meta)
+                : { url: '', isFallback: true };
+            let dlUrl = resolved.url;
+            if (!dlUrl) {
+                dlUrl = URL.createObjectURL(createDocumentPdfBlob(title, author, dept, desc));
+            } else if (dlUrl.includes('download-document.php') && !dlUrl.includes('download=1')) {
+                dlUrl += (dlUrl.includes('?') ? '&' : '?') + 'download=1';
             }
-            const blob = createDocumentPdfBlob(title, author, dept, desc);
-            const blobUrl = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = blobUrl;
+            a.href = dlUrl;
             a.download = fileName || 'Academic-Document.pdf';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
         }
 
         function viewAcademicFile(fileUrl, title, author, dept, desc) {
-            const isRealPdfUrl = fileUrl && fileUrl !== '#' && !fileUrl.includes('.html') && (fileUrl.includes('.pdf') || fileUrl.includes('download-document.php'));
-            if (isRealPdfUrl) {
-                window.open(fileUrl, '_blank', 'noopener');
+            const meta = { title, author, department: dept, filename: title ? title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32) + '.pdf' : 'Academic-Document.pdf', description: desc };
+            const fallbackBlobUrl = () => URL.createObjectURL(createDocumentPdfBlob(title, author, dept, desc));
+            if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function') {
+                const win = window.open('about:blank', '_blank');
+                OVPRE_SUPABASE.resolveViewableDocumentUrl(fileUrl, meta).then(res => {
+                    const target = (res && res.url) ? res.url : fallbackBlobUrl();
+                    if (win && !win.closed) win.location.replace(target);
+                }).catch(() => {
+                    if (win && !win.closed) win.location.replace(fallbackBlobUrl());
+                });
                 return;
             }
-            const blob = createDocumentPdfBlob(title, author, dept, desc);
-            const blobUrl = URL.createObjectURL(blob);
-            window.open(blobUrl, '_blank', 'noopener');
+            window.open(fallbackBlobUrl(), '_blank', 'noopener');
         }
 
         function openQuickPreview(sub, personName, deptName) {
@@ -1639,40 +1559,26 @@
             previewDialog.addEventListener('click', (e) => { if (e.target === previewDialog) previewDialog.close(); });
         }
 
-        if (personTableBody) {
+        function renderSubmissionPerformanceTable(liveRes, liveExt, rawUsers) {
+            if (!personTableBody) return;
             const currentUser = getCurrentDashboardUser();
-            let perfRows = submissionPerformance;
-            if (isResearchCoordinator || isExtensionCoordinator) {
-                const coordDept = normalizeDashboardDept(currentUser.department || currentUser.college || '');
-                if (coordDept) {
-                    perfRows = submissionPerformance.filter(p => normalizeDashboardDept(p.department_name) === coordDept);
-                    const { deptRes, deptExt } = getDashboardDeptSubmissions(coordDept);
-                    const customSubmitters = {};
-                    deptRes.forEach(r => {
-                        const sName = r.created_by || r.researchers || 'Faculty Researcher';
-                        if (!perfRows.some(pr => pr.submitter_name.toLowerCase() === sName.toLowerCase())) {
-                            if (!customSubmitters[sName]) {
-                                customSubmitters[sName] = { submitter_id: r.id, submitter_name: sName, department_name: r.college || currentUser.department, research_count: 0, extension_count: 0, approved_count: 0, submissions: [] };
-                            }
-                            customSubmitters[sName].research_count++;
-                            if (r.status === 'Approved') customSubmitters[sName].approved_count++;
-                            customSubmitters[sName].submissions.push({ id: r.id, type: 'Research', title: r.title, status: r.status, submitted_at: r.created_at, description: r.abstract, extra_info: sName, document_url: r.document_url || '#' });
-                        }
-                    });
-                    deptExt.forEach(e => {
-                        const sName = e.created_by || e.coordinator || 'Faculty Extensionist';
-                        if (!perfRows.some(pr => pr.submitter_name.toLowerCase() === sName.toLowerCase())) {
-                            if (!customSubmitters[sName]) {
-                                customSubmitters[sName] = { submitter_id: e.id, submitter_name: sName, department_name: e.college || currentUser.department, research_count: 0, extension_count: 0, approved_count: 0, submissions: [] };
-                            }
-                            customSubmitters[sName].extension_count++;
-                            if (e.status === 'Approved') customSubmitters[sName].approved_count++;
-                            customSubmitters[sName].submissions.push({ id: e.id, type: 'Extension', title: e.title, status: e.status, submitted_at: e.created_at || e.start_date, description: e.description, extra_info: sName, document_url: e.document_url || '#' });
-                        }
-                    });
-                    perfRows = [...Object.values(customSubmitters), ...perfRows];
-                }
-            } else if (isFacultyResearcher || isFacultyExtensionist) {
+            const resSource = Array.isArray(liveRes) ? liveRes : (() => {
+                try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_research_projects'] || [])); } catch (e) { return []; }
+            })();
+            const extSource = Array.isArray(liveExt) ? liveExt : (() => {
+                try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_extension_projects'] || [])); } catch (e) { return []; }
+            })();
+
+            const usersById = new Map();
+            if (Array.isArray(rawUsers)) {
+                rawUsers.forEach(u => {
+                    const mappedU = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.mapUserToLocal) ? OVPRE_SUPABASE.mapUserToLocal(u) : u;
+                    usersById.set(String(mappedU.id), mappedU);
+                });
+            }
+
+            let perfRows = [];
+            if (isFacultyResearcher || isFacultyExtensionist) {
                 const { myRes, myExt } = getDashboardMySubmissions(currentUser);
                 const mappedSubs = [
                     ...myRes.map(r => ({
@@ -1706,10 +1612,62 @@
                     approved_count: approvedCount,
                     submissions: mappedSubs
                 }];
+            } else {
+                const scopeDept = (isResearchCoordinator || isExtensionCoordinator || currentUserRole === 'COUNCIL Research')
+                    ? normalizeDashboardDept(currentUser.department || currentUser.college || '')
+                    : '';
+                const customSubmitters = {};
+                const addSubmission = (item, type) => {
+                    if (!item || item.archived) return;
+                    if (isResearchOnlyRole && type !== 'Research') return;
+                    if (isExtensionOnlyRole && type !== 'Extension') return;
+                    const itemDept = normalizeDashboardDept(item.department_code || item.college || '');
+                    if (scopeDept && itemDept && itemDept !== scopeDept) return;
+
+                    const linkedUser = item.submitted_by_id ? usersById.get(String(item.submitted_by_id)) : null;
+                    const sName = (linkedUser && linkedUser.fullname) || item.created_by || (type === 'Research' ? item.researchers : item.coordinator) || 'Faculty Member';
+                    const sDept = (linkedUser && (linkedUser.department || linkedUser.college)) || item.college || 'Institutional';
+                    const key = (linkedUser && linkedUser.id) ? ('uid-' + linkedUser.id) : sName.trim().toLowerCase();
+
+                    if (!customSubmitters[key]) {
+                        customSubmitters[key] = {
+                            submitter_id: (linkedUser && linkedUser.id) || item.id,
+                            submitter_name: sName,
+                            department_name: String(sDept).split('(')[0].trim() || 'Institutional',
+                            research_count: 0,
+                            extension_count: 0,
+                            approved_count: 0,
+                            submissions: []
+                        };
+                    }
+                    if (type === 'Research') customSubmitters[key].research_count++;
+                    else customSubmitters[key].extension_count++;
+
+                    const st = String(item.status || '').toLowerCase();
+                    if (st === 'approved' || st === 'completed') customSubmitters[key].approved_count++;
+
+                    customSubmitters[key].submissions.push({
+                        id: item.id,
+                        type,
+                        title: item.title || (type === 'Research' ? 'Research Proposal' : 'Extension Project'),
+                        status: item.status || 'Pending Coordinator Review',
+                        submitted_at: item.created_at || item.start_date || new Date().toISOString().slice(0, 10),
+                        description: (type === 'Research' ? item.abstract : item.description) || '',
+                        extra_info: sName,
+                        file_name: item.document_filename || '',
+                        file_url: item.document_url || '#'
+                    });
+                };
+
+                resSource.forEach(r => addSubmission(r, 'Research'));
+                extSource.forEach(e => addSubmission(e, 'Extension'));
+                perfRows = Object.values(customSubmitters).sort((a, b) => (b.research_count + b.extension_count) - (a.research_count + a.extension_count));
             }
 
+            personTableBody.replaceChildren();
             perfRows.forEach(person => {
                 const tr = document.createElement('tr');
+                tr.setAttribute('data-table-row', '');
                 tr.style.cssText = 'border-bottom: 1px solid #f1f5f9; font-size: 0.88rem;';
                 const userSubs = isResearchOnlyRole ? person.submissions.filter(s => s.type === 'Research') : (isExtensionOnlyRole ? person.submissions.filter(s => s.type === 'Extension') : person.submissions);
                 const viewBtnText = isResearchOnlyRole ? `View research (${userSubs.length})` : (isExtensionOnlyRole ? `View extension (${userSubs.length})` : `View all (${person.submissions.length})`);
@@ -1733,7 +1691,7 @@
 
                     if (!userSubs.length) {
                         const emptyRow = document.createElement('tr');
-                        emptyRow.innerHTML = `<td colspan="5" style="padding: 20px; text-align: center; color: #64748b;">No submissions yet under your account.</td>`;
+                        emptyRow.innerHTML = '<td colspan="5" style="padding: 20px; text-align: center; color: #64748b;">No submissions yet under your account.</td>';
                         personSubTableBody.appendChild(emptyRow);
                     } else {
                         userSubs.forEach(sub => {
@@ -1766,17 +1724,50 @@
 
                 personTableBody.appendChild(tr);
             });
+
+            if (window.OVPRE && OVPRE.reloadTable) {
+                OVPRE.reloadTable(personTableBody.closest('table'));
+            }
         }
+        window.renderSubmissionPerformanceTable = renderSubmissionPerformanceTable;
+
+        renderSubmissionPerformanceTable(null, null, null);
+
         if (closePersonDialog && personDialog) {
             closePersonDialog.addEventListener('click', () => { if (window.OVPRE && OVPRE.closeModal) OVPRE.closeModal('personSubmissionsDialog'); else personDialog.classList.remove('open'); });
             personDialog.addEventListener('click', (e) => { if (e.target === personDialog) personDialog.close(); });
         }
 
         // Render Matrix Table
-        const matrixTableBody = document.getElementById('matrixTableBody');
-        if (matrixTableBody) {
+        function renderMatrixTable(mappedRes, mappedExt, mappedDocs, rawUsers) {
+            const matrixTableBody = document.getElementById('matrixTableBody');
+            if (!matrixTableBody) return;
+
             const u = getCurrentDashboardUser();
             const userDeptCode = isDeptScopedRole ? normalizeDashboardDept(u.department || u.college || '') : '';
+            const resSource = Array.isArray(mappedRes) ? mappedRes : (() => { try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_research_projects'] || [])); } catch (e) { return []; } })();
+            const extSource = Array.isArray(mappedExt) ? mappedExt : (() => { try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_extension_projects'] || [])); } catch (e) { return []; } })();
+            const docSource = Array.isArray(mappedDocs) ? mappedDocs : (() => { try { return JSON.parse(JSON.stringify(window.__OVPRE_MEM_STORE__?.['ovpre_admin_documents'] || [])); } catch (e) { return []; } })();
+
+            submissionsBreakdown.forEach(c => {
+                const code = normalizeDashboardDept(c.department_name);
+                if (Array.isArray(rawUsers)) {
+                    c.total_faculty = rawUsers.filter(ru => {
+                        if ((ru.status || 'Active') !== 'Active') return false;
+                        const ruDept = (window.OVPRE_SUPABASE && OVPRE_SUPABASE.mapUserToLocal)
+                            ? normalizeDashboardDept(OVPRE_SUPABASE.mapUserToLocal(ru).college)
+                            : normalizeDashboardDept(ru.college || ru.department || ru.department_id);
+                        return ruDept === code;
+                    }).length;
+                }
+                c.res_proposals = resSource.filter(r => !r.archived && normalizeDashboardDept(r.department_code || r.college) === code).length;
+                c.res_publications = resSource.filter(r => !r.archived && normalizeDashboardDept(r.department_code || r.college) === code && (String(r.status).toLowerCase().includes('approved') || String(r.status).toLowerCase() === 'completed')).length;
+                c.ext_proposals = extSource.filter(e => !e.archived && normalizeDashboardDept(e.department_code || e.college) === code).length;
+                c.ext_accomplishments = docSource.filter(d => !d.archived && normalizeDashboardDept(d.college || d.department) === code && String(d.status).toLowerCase().includes('approved')).length
+                    + (isResearchOnlyRole ? 0 : extSource.filter(e => !e.archived && normalizeDashboardDept(e.department_code || e.college) === code && (String(e.status).toLowerCase().includes('approved') || String(e.progress_status).toLowerCase() === 'completed')).length);
+                c.total_submissions = c.res_proposals + c.ext_proposals + c.ext_accomplishments;
+            });
+
             let rowsToDisplay = submissionsBreakdown;
             if (userDeptCode) {
                 const filtered = submissionsBreakdown.filter(col => normalizeDashboardDept(col.department_name) === userDeptCode);
@@ -1789,10 +1780,13 @@
                 }
             }
 
+            matrixTableBody.replaceChildren();
             rowsToDisplay.forEach(col => {
                 const row = document.createElement('tr');
+                row.setAttribute('data-table-row', '');
                 row.style.cssText = 'border-bottom: 1px solid #f1f5f9; font-size: 0.88rem;';
                 const totalSub = isResearchOnlyRole ? (col.res_proposals + col.res_publications + col.ext_accomplishments) : (isExtensionOnlyRole ? (col.ext_proposals + col.ext_accomplishments) : col.total_submissions);
+                const hasActivity = totalSub > 0;
                 row.innerHTML = `
                     <td style="padding: 12px 14px; text-align: left; vertical-align: middle;"><strong>${col.department_name}</strong></td>
                     <td style="padding: 12px 14px; text-align: center; vertical-align: middle; color: #0f172a; font-weight: 700;">${col.total_faculty}</td>
@@ -1802,100 +1796,34 @@
                     <td style="padding: 12px 14px; text-align: center; vertical-align: middle; color: #0f172a; font-weight: 700;">${col.ext_accomplishments}</td>
                     <td style="padding: 12px 14px; text-align: center; vertical-align: middle;"><strong style="color: #0f172a; font-size: 0.95rem;">${totalSub}</strong></td>
                     <td style="padding: 12px 10px; text-align: center;">
-                        <span class="status-pill status-approved" style="background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;">
-                            <i class="ri-check-line"></i> Active Submissions
+                        <span class="status-pill ${hasActivity ? 'status-approved' : 'status-review'}" style="background: ${hasActivity ? '#dcfce7; color: #166534;' : '#f1f5f9; color: #64748b;'} font-weight: 700; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;">
+                            <i class="${hasActivity ? 'ri-check-line' : 'ri-time-line'}"></i> ${hasActivity ? 'Active Submissions' : 'No Submissions'}
                         </span>
                     </td>
                 `;
                 matrixTableBody.appendChild(row);
             });
+
+            if (window.OVPRE && OVPRE.reloadTable) {
+                OVPRE.reloadTable(matrixTableBody.closest('table'));
+            }
         }
+        window.renderMatrixTable = renderMatrixTable;
+
+        renderMatrixTable(null, null, null, null);
 
         // ==========================================
         
         // =========================================================
         // UPCOMING ACTIVITIES & ANALYTICS CLIENT LOGIC
         // =========================================================
-        const ACTIVITY_STORAGE_KEY = 'ovpre_calendar_activities';
+        const ACTIVITY_STORAGE_KEY = 'ovpre_activities';
 
-        function getInitialCalendarActivities() {
-            return [
-                {
-                    id: 1,
-                    title: 'Annual University Research Colloquium 2026',
-                    activity_type: 'Seminar',
-                    date: '2026-11-05',
-                    date_to: '2026-11-07',
-                    start_time: '08:00',
-                    end_time: '17:00',
-                    venue: 'University Gymnasium & Performing Arts Auditorium',
-                    description: 'Multi-college academic colloquium and peer review sessions for approved faculty and graduate research studies.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                },
-                {
-                    id: 2,
-                    title: 'Grant Proposal Writing Workshop for Early-Career Faculty',
-                    activity_type: 'Workshop',
-                    date: '2026-11-15',
-                    date_to: '2026-11-17',
-                    start_time: '09:00',
-                    end_time: '16:00',
-                    venue: 'Audio-Visual Room (AVR), Main Building',
-                    description: 'Capacity building for RIUH faculty researchers and extensionists on crafting CHED- and DOST-compliant funding proposals.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                },
-                {
-                    id: 3,
-                    title: 'Barangay Health & Livelihood Community Outreach Caravan',
-                    activity_type: 'Community Outreach',
-                    date: '2026-11-22',
-                    date_to: '2026-11-24',
-                    start_time: '08:30',
-                    end_time: '15:00',
-                    venue: 'Barangay San Lucas Covered Court',
-                    description: 'Inter-college extension mission combining medical screening, digital literacy tutorials, and micro-business counseling.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                },
-                {
-                    id: 4,
-                    title: 'Regional Extension Impact & Assessment Conference',
-                    activity_type: 'Training',
-                    date: '2026-12-05',
-                    date_to: '2026-12-06',
-                    start_time: '09:00',
-                    end_time: '17:00',
-                    venue: 'University Function Hall, 3rd Floor',
-                    description: 'Annual assessment of completed community extension initiatives, monitoring deliverables and societal impact ratings.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                },
-                {
-                    id: 5,
-                    title: 'Mid-Year Thesis and Dissertation Defense Colloquium',
-                    activity_type: 'Project Defense',
-                    date: '2026-12-12',
-                    date_to: '2026-12-14',
-                    start_time: '08:00',
-                    end_time: '17:00',
-                    venue: 'Graduate School Amphitheater',
-                    description: 'Oral examination and panel defenses for candidate masters and doctoral research papers.',
-                    approval_status: 'Approved',
-                    created_by: 'Super Administrator',
-                    archived_at: null
-                }
-            ];
-        }
+        function getInitialCalendarActivities() { return []; }
 
         function loadDashboardActivities() {
             try {
-                const stored = localStorage.getItem(ACTIVITY_STORAGE_KEY);
+                const stored = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__[ACTIVITY_STORAGE_KEY] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__[ACTIVITY_STORAGE_KEY]) : null);
                 if (stored) {
                     const parsed = JSON.parse(stored);
                     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -1908,7 +1836,7 @@
                             }
                         });
                         if (healed) {
-                            try { localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(parsed)); } catch (e) {}
+                            try { (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})(ACTIVITY_STORAGE_KEY,parsed); } catch (e) {}
                         }
                         return parsed;
                     }
@@ -1918,7 +1846,7 @@
             }
             const initial = getInitialCalendarActivities();
             try {
-                localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(initial));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})(ACTIVITY_STORAGE_KEY,initial);
             } catch (e) {}
             return initial;
         }
@@ -2047,6 +1975,132 @@
 
         let activityDonutChartInstance = null;
 
+        function renderOutsideDonutTooltip(context) {
+            const { chart, tooltip } = context;
+            const container = chart && chart.canvas && chart.canvas.parentNode;
+            if (!container) return;
+
+            let tooltipEl = container.querySelector('.ovpre-donut-ext-tooltip');
+            if (!tooltipEl) {
+                tooltipEl = document.createElement('div');
+                tooltipEl.className = 'ovpre-donut-ext-tooltip';
+                tooltipEl.style.cssText = [
+                    'position: absolute',
+                    'pointer-events: none',
+                    'z-index: 30',
+                    'background: rgba(15, 23, 42, 0.95)',
+                    'color: #ffffff',
+                    'border: 1px solid rgba(255, 255, 255, 0.14)',
+                    'border-radius: 9px',
+                    'padding: 9px 12px',
+                    'font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+                    'box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22)',
+                    'white-space: nowrap',
+                    'opacity: 0',
+                    'transition: opacity 0.12s ease, left 0.12s ease, top 0.12s ease'
+                ].join(';');
+                container.appendChild(tooltipEl);
+            }
+
+            if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints || !tooltip.dataPoints.length) {
+                tooltipEl.style.opacity = '0';
+                return;
+            }
+
+            const dp = tooltip.dataPoints[0];
+            const arc = dp.element;
+            const label = dp.label || '';
+            const rawVal = Number(dp.raw) || 0;
+            const dataArr = (dp.dataset && dp.dataset.data) ? dp.dataset.data : [];
+            const total = dataArr.reduce((acc, v) => acc + (Number(v) || 0), 0);
+            const pct = total > 0 ? ((rawVal / total) * 100).toFixed(1) : '0.0';
+            const bgColors = dp.dataset && dp.dataset.backgroundColor;
+            const dotColor = Array.isArray(bgColors) ? (bgColors[dp.dataIndex] || '#15803d') : (bgColors || '#15803d');
+
+            tooltipEl.innerHTML = '';
+            const titleEl = document.createElement('div');
+            titleEl.style.cssText = 'font-size: 12px; font-weight: 700; color: #ffffff; margin-bottom: 4px; line-height: 1.25;';
+            titleEl.textContent = label;
+
+            const bodyRow = document.createElement('div');
+            bodyRow.style.cssText = 'display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 500; color: #e2e8f0; line-height: 1.25;';
+
+            const dot = document.createElement('span');
+            dot.style.cssText = 'width: 9px; height: 9px; border-radius: 50%; background: ' + dotColor + '; border: 1.5px solid #ffffff; flex-shrink: 0;';
+
+            const txt = document.createElement('span');
+            txt.textContent = label + ': ' + rawVal + ' (' + pct + '%)';
+
+            bodyRow.appendChild(dot);
+            bodyRow.appendChild(txt);
+            tooltipEl.appendChild(titleEl);
+            tooltipEl.appendChild(bodyRow);
+
+            const tipW = tooltipEl.offsetWidth || 160;
+            const tipH = tooltipEl.offsetHeight || 50;
+            const cW = container.clientWidth || 360;
+            const cH = container.clientHeight || 205;
+
+            let left = cW / 2 - tipW / 2;
+            let top = 0;
+
+            if (arc && typeof arc.outerRadius === 'number') {
+                const cx = arc.x;
+                const cy = arc.y;
+                const rOut = arc.outerRadius;
+                const rIn = typeof arc.innerRadius === 'number' ? arc.innerRadius : rOut * 0.72;
+                const span = Math.abs((arc.endAngle || 0) - (arc.startAngle || 0));
+                const midAngle = span >= Math.PI * 1.98 ? -Math.PI / 4 : ((arc.startAngle + arc.endAngle) / 2);
+                const dx = Math.cos(midAngle);
+                const dy = Math.sin(midAngle);
+                const gap = 12;
+
+                const anchorX = cx + dx * (rOut + gap);
+                const anchorY = cy + dy * (rOut + gap);
+
+                if (dx > 0.35) {
+                    left = anchorX;
+                } else if (dx < -0.35) {
+                    left = anchorX - tipW;
+                } else {
+                    left = anchorX - tipW / 2;
+                }
+
+                if (dy > 0.35) {
+                    top = anchorY;
+                } else if (dy < -0.35) {
+                    top = anchorY - tipH;
+                } else {
+                    top = anchorY - tipH / 2;
+                }
+
+                const cardEl = container.closest('.acad-analytics-card, .act-analytics-container, .panel');
+                const containerRect = container.getBoundingClientRect();
+                const cardRect = cardEl ? cardEl.getBoundingClientRect() : containerRect;
+                const minLeft = cardRect.left - containerRect.left + 8;
+                const maxLeft = cardRect.right - containerRect.left - tipW - 8;
+
+                if (left < minLeft) left = minLeft;
+                if (left > maxLeft) left = maxLeft;
+
+                const overlapsInnerHoleHoriz = (left < cx + rIn + 4) && ((left + tipW) > cx - rIn - 4);
+                const overlapsInnerHoleVert = (top < cy + rIn + 4) && ((top + tipH) > cy - rIn - 4);
+                if (overlapsInnerHoleHoriz && overlapsInnerHoleVert) {
+                    top = dy >= 0 ? (cy + rOut + 8) : (cy - rOut - tipH - 8);
+                }
+
+                const minTop = -44;
+                const maxTop = cH + 12;
+                if (top < minTop) top = minTop;
+                if (top > maxTop) top = maxTop;
+            }
+
+            tooltipEl.style.left = Math.round(left) + 'px';
+            tooltipEl.style.top = Math.round(top) + 'px';
+            tooltipEl.style.opacity = '1';
+        }
+
+        window.renderUpcomingActivitiesModule = renderUpcomingActivitiesModule;
         function renderUpcomingActivitiesModule() {
             const allActivities = loadDashboardActivities();
             const nowIso = new Date().toISOString().slice(0, 10);
@@ -2342,14 +2396,8 @@
                                     }
                                 },
                                 tooltip: {
-                                    callbacks: {
-                                        label: function(ctx) {
-                                            const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-                                            const val = ctx.raw || 0;
-                                            const pct = total ? Math.round((val / total) * 100) : 0;
-                                            return ' ' + ctx.label + ': ' + val + ' (' + pct + '%)';
-                                        }
-                                    }
+                                    enabled: false,
+                                    external: renderOutsideDonutTooltip
                                 }
                             }
                         },
@@ -2457,6 +2505,22 @@
                     { label: 'Extension Proposals', data: extData, backgroundColor: '#0284c7', borderColor: '#0369a1', borderWidth: 1, borderRadius: 8, maxBarThickness: 56, barPercentage: 0.7, categoryPercentage: 0.8 },
                     { label: 'Accomplishment Reports', data: accData, backgroundColor: '#ea580c', borderColor: '#c2410c', borderWidth: 1, borderRadius: 8, maxBarThickness: 56, barPercentage: 0.7, categoryPercentage: 0.8 }
                 ];
+
+                const badgeLiveEl = document.getElementById('deptSubmissionsBadge');
+                if (badgeLiveEl) {
+                    const calcBreakdownTotal = (c) => isResearchOnlyRole
+                        ? (c.res_proposals + c.res_publications + c.ext_accomplishments)
+                        : (isExtensionOnlyRole ? (c.ext_proposals + c.ext_accomplishments) : c.total_submissions);
+                    if (isAll) {
+                        const allTotal = submissionsBreakdown.reduce((sum, c) => sum + calcBreakdownTotal(c), 0);
+                        badgeLiveEl.textContent = `${allTotal} Total Submissions`;
+                    } else {
+                        const idx = parseInt(selectedKind.replace('college-', ''), 10);
+                        const col = submissionsBreakdown[idx] || submissionsBreakdown[0];
+                        const colCode = getCollegeAcronym(col.department_name);
+                        badgeLiveEl.textContent = `${calcBreakdownTotal(col)} Total Submissions (${colCode})`;
+                    }
+                }
 
                 diffChartInstance = new Chart(diffCanvas, {
                     type: 'bar',
@@ -2566,7 +2630,7 @@
                 const badgeEl = document.getElementById('deptSubmissionsBadge');
                 if (badgeEl) {
                     const myTotal = isResearchOnlyRole
-                        ? (myCol.res_proposals + myCol.res_publications)
+                        ? (myCol.res_proposals + myCol.res_publications + myCol.ext_accomplishments)
                         : (isExtensionOnlyRole ? (myCol.ext_proposals + myCol.ext_accomplishments) : myCol.total_submissions);
                     badgeEl.textContent = `${myTotal} Total Submissions (${userDeptCode})`;
                 }
@@ -2583,7 +2647,15 @@
 
             // 2. Monthly Submission Trends Multi-Series Area Chart (Green, Yellow, Orange)
             const monthlyCanvas = document.getElementById('monthlySubmissionTrendChart');
-            if (monthlyCanvas) {
+            let monthlyTrendChartInstance = null;
+
+            function renderMonthlySubmissionTrendsChart(liveRes, liveExt, liveDocs) {
+                if (!monthlyCanvas) return;
+                if (monthlyTrendChartInstance) {
+                    monthlyTrendChartInstance.destroy();
+                    monthlyTrendChartInstance = null;
+                }
+
                 // Dynamic vertical linear gradient generator for smooth, translucent area fills
                 const createTrendGradient = (ctx, chartArea, colorStart, colorMid, colorEnd) => {
                     if (!chartArea) return colorStart;
@@ -2594,9 +2666,64 @@
                     return gradient;
                 };
 
+                // Build rolling 12-month buckets ending at current month
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const now = new Date();
+                const buckets = [];
+                for (let i = 11; i >= 0; i--) {
+                    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                    buckets.push({
+                        key: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+                        label: monthNames[d.getMonth()],
+                        res: 0,
+                        ext: 0,
+                        acc: 0
+                    });
+                }
+
+                const addToBucket = (list, field, dateFields) => {
+                    if (!Array.isArray(list)) return;
+                    list.forEach(item => {
+                        let rawDate = '';
+                        for (const df of dateFields) {
+                            if (item && item[df]) { rawDate = String(item[df]); break; }
+                        }
+                        if (!rawDate) return;
+                        const ym = rawDate.slice(0, 7);
+                        const match = buckets.find(b => b.key === ym);
+                        if (match) {
+                            match[field]++;
+                        } else {
+                            // Also match by month name/number if year is outside rolling window
+                            const dt = new Date(rawDate);
+                            if (!Number.isNaN(dt.getTime())) {
+                                const mLabel = monthNames[dt.getMonth()];
+                                const mBucket = buckets.find(b => b.label === mLabel);
+                                if (mBucket) mBucket[field]++;
+                            }
+                        }
+                    });
+                };
+
+                const hasLiveRes = Array.isArray(liveRes) && liveRes.length > 0;
+                const hasLiveExt = Array.isArray(liveExt) && liveExt.length > 0;
+                const hasLiveDocs = Array.isArray(liveDocs) && liveDocs.length > 0;
+
+                if (hasLiveRes) addToBucket(liveRes, 'res', ['created_at', 'submission_date']);
+                if (hasLiveExt) addToBucket(liveExt, 'ext', ['created_at', 'start_date']);
+                if (hasLiveDocs) addToBucket(liveDocs, 'acc', ['submission_date', 'created_at']);
+
+                const labels = (hasLiveRes || hasLiveExt || hasLiveDocs)
+                    ? buckets.map(b => b.label)
+                    : ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+
+                const resSeries = hasLiveRes ? buckets.map(b => b.res) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+                const extSeries = hasLiveExt ? buckets.map(b => b.ext) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+                const accSeries = hasLiveDocs ? buckets.map(b => b.acc) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
                 const datasetResearch = {
                     label: 'Research Proposals',
-                    data: [3, 5, 7, 4, 8, 6, 9, 8, 11, 10, 14, 16],
+                    data: resSeries,
                     borderColor: '#15803d',
                     backgroundColor: (context) => createTrendGradient(
                         context.chart.ctx,
@@ -2622,7 +2749,7 @@
 
                 const datasetExtension = {
                     label: 'Extension Programs',
-                    data: [2, 3, 3, 4, 5, 4, 6, 5, 6, 5, 7, 7],
+                    data: extSeries,
                     borderColor: '#eab308',
                     backgroundColor: (context) => createTrendGradient(
                         context.chart.ctx,
@@ -2648,7 +2775,7 @@
 
                 const datasetAccomplishment = {
                     label: 'Accomplishment Reports',
-                    data: [1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 6, 6],
+                    data: accSeries,
                     borderColor: '#ea580c',
                     backgroundColor: (context) => createTrendGradient(
                         context.chart.ctx,
@@ -2678,10 +2805,10 @@
                         ? [datasetExtension, datasetAccomplishment]
                         : [datasetResearch, datasetExtension, datasetAccomplishment];
 
-                new Chart(monthlyCanvas, {
+                monthlyTrendChartInstance = new Chart(monthlyCanvas, {
                     type: 'line',
                     data: {
-                        labels: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+                        labels: labels,
                         datasets: monthlyDatasets
                     },
                     options: {
@@ -2784,6 +2911,8 @@
                 });
             }
 
+            renderMonthlySubmissionTrendsChart(null, null, null);
+
             // 3 & 4. Submission Status Breakdown & Completion by Stream (Real Supabase + Local Data Driven)
             const donutCanvas = document.getElementById('submissionStatusDonutChart');
             const wingCanvas = document.getElementById('completionByWingBarChart');
@@ -2802,8 +2931,8 @@
             function computeRealAnalyticsMetrics() {
                 let resList = null;
                 let extList = null;
-                try { resList = JSON.parse(localStorage.getItem('ovpre_research_projects') || 'null'); } catch (e) {}
-                try { extList = JSON.parse(localStorage.getItem('ovpre_extension_projects') || 'null'); } catch (e) {}
+                try { resList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null) || 'null'); } catch (e) {}
+                try { extList = JSON.parse(((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_extension_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_extension_projects']) : null) || 'null'); } catch (e) {}
 
                 const u = getCurrentDashboardUser();
                 const userDeptCode = isDeptScopedRole ? normalizeDashboardDept(u.department || u.college || '') : '';
@@ -2876,12 +3005,12 @@
 
                 // Default baseline metrics before local/cloud storage sync (Institutional / Super Admin / Directors)
                 if (isResearchOnlyRole) {
-                    return { approved: 11, review: 3, pending: 1, revision: 1, resDone: 11, resActive: 5, extDone: 0, extActive: 0 };
+                    return { approved: 0, review: 0, pending: 0, revision: 0, resDone: 0, resActive: 0, extDone: 0, extActive: 0 };
                 }
                 if (isExtensionOnlyRole) {
-                    return { approved: 5, review: 1, pending: 1, revision: 0, resDone: 0, resActive: 0, extDone: 5, extActive: 2 };
+                    return { approved: 0, review: 0, pending: 0, revision: 0, resDone: 0, resActive: 0, extDone: 0, extActive: 0 };
                 }
-                return { approved: 11, review: 5, pending: 4, revision: 3, resDone: 11, resActive: 5, extDone: 5, extActive: 2 };
+                return { approved: 0, review: 0, pending: 0, revision: 0, resDone: 0, resActive: 0, extDone: 0, extActive: 0 };
             }
 
             function updateSubmissionCompletionAnalyticsUI() {
@@ -3005,26 +3134,8 @@
                             plugins: {
                                 legend: { display: false },
                                 tooltip: {
-                                    enabled: true,
-                                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                                    titleColor: '#ffffff',
-                                    titleFont: { family: "'Inter', sans-serif", size: 12, weight: '700' },
-                                    bodyColor: '#e2e8f0',
-                                    bodyFont: { family: "'Inter', sans-serif", size: 11.5, weight: '500' },
-                                    padding: 11,
-                                    cornerRadius: 9,
-                                    borderColor: 'rgba(255, 255, 255, 0.12)',
-                                    borderWidth: 1,
-                                    usePointStyle: true,
-                                    callbacks: {
-                                        label: (ctx) => {
-                                            const dataset = ctx.dataset;
-                                            const sum = dataset.data.reduce((a, b) => a + Number(b), 0);
-                                            const val = Number(ctx.raw) || 0;
-                                            const pct = sum > 0 ? ((val / sum) * 100).toFixed(1) : '0.0';
-                                            return `  ${ctx.label}: ${val} (${pct}%)`;
-                                        }
-                                    }
+                                    enabled: false,
+                                    external: renderOutsideDonutTooltip
                                 }
                             }
                         },
@@ -3141,32 +3252,124 @@
 
             updateSubmissionCompletionAnalyticsUI();
 
-            // Sync with real existing Supabase records and refresh analytics automatically
-            if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.isReady === 'function' && OVPRE_SUPABASE.isReady()) {
-                Promise.all([
-                    new Promise(resolve => OVPRE_SUPABASE.syncResearchProjects(() => resolve())),
-                    new Promise(resolve => OVPRE_SUPABASE.syncExtensionProjects(() => resolve()))
-                ]).then(() => {
+            let _dashSyncInFlight = false;
+            window._dashAnalyticsHash = '';
+
+            window.refreshDashboardAnalytics = async function (isBackground) {
+                if (!window.OVPRE_SUPABASE || typeof OVPRE_SUPABASE.isReady !== 'function' || !OVPRE_SUPABASE.isReady()) return;
+                if (_dashSyncInFlight) return;
+                _dashSyncInFlight = true;
+                try {
+                    const [rawRes, rawExt, rawDocs, rawActs, rawUsers] = await Promise.all([
+                        OVPRE_SUPABASE.fetchResearchProjects ? OVPRE_SUPABASE.fetchResearchProjects() : Promise.resolve(null),
+                        OVPRE_SUPABASE.fetchExtensionProjects ? OVPRE_SUPABASE.fetchExtensionProjects() : Promise.resolve(null),
+                        OVPRE_SUPABASE.fetchDocuments ? OVPRE_SUPABASE.fetchDocuments() : Promise.resolve(null),
+                        OVPRE_SUPABASE.fetchActivities ? OVPRE_SUPABASE.fetchActivities() : Promise.resolve(null),
+                        OVPRE_SUPABASE.fetchUsers ? OVPRE_SUPABASE.fetchUsers() : Promise.resolve(null)
+                    ]);
+
+                    const mappedRes = Array.isArray(rawRes) ? rawRes.map(r => OVPRE_SUPABASE.mapResearchToLocal(r)) : null;
+                    const mappedExt = Array.isArray(rawExt) ? rawExt.map(e => OVPRE_SUPABASE.mapExtensionToLocal(e)) : null;
+                    const mappedDocs = Array.isArray(rawDocs) ? rawDocs.map(d => OVPRE_SUPABASE.mapDocumentToLocal(d)) : null;
+                    const mappedActs = Array.isArray(rawActs) ? rawActs.map(a => OVPRE_SUPABASE.mapActivityToLocal(a)) : null;
+
+                    let nextHash = '';
+                    try {
+                        nextHash = JSON.stringify([mappedRes, mappedExt, mappedDocs, mappedActs, rawUsers]);
+                    } catch (e) {
+                        nextHash = String(Date.now());
+                    }
+                    if (window._dashAnalyticsHash && window._dashAnalyticsHash === nextHash) {
+                        return;
+                    }
+                    window._dashAnalyticsHash = nextHash;
+
+                    if (mappedRes && (mappedRes.length || isBackground)) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',mappedRes);
+                    if (mappedExt && (mappedExt.length || isBackground)) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_extension_projects',mappedExt);
+                    if (mappedDocs && (mappedDocs.length || isBackground)) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_admin_documents',mappedDocs);
+                    if (mappedActs && (mappedActs.length || isBackground)) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_activities',mappedActs);
+
+                    // Update KPI Cards only when live Supabase rows are returned (avoids zeroing out on Quick Role Testing / anon RLS)
+                    const kpiRec = document.getElementById('kpiAcademicRecordsCount');
+                    if (kpiRec && mappedDocs && (mappedDocs.length || isBackground)) kpiRec.textContent = mappedDocs.filter(d => !d.archived).length;
+
+                    const kpiRes = document.getElementById('kpiResearchCount');
+                    if (kpiRes && mappedRes && (mappedRes.length || isBackground)) kpiRes.textContent = mappedRes.filter(r => !r.archived).length;
+
+                    const kpiExt = document.getElementById('kpiExtensionCount');
+                    if (kpiExt && mappedExt && (mappedExt.length || isBackground)) kpiExt.textContent = mappedExt.filter(e => !e.archived).length;
+
+                    const kpiActs = document.getElementById('kpiUpcomingActivitiesCount');
+                    if (kpiActs && mappedActs && (mappedActs.length || isBackground)) kpiActs.textContent = mappedActs.filter(a => !a.archived).length;
+
+                    const kpiUsr = document.getElementById('kpiUsersCount');
+                    if (kpiUsr && Array.isArray(rawUsers) && rawUsers.length) {
+                        const activeUsersCount = rawUsers.filter(u => (u.status || 'Active') === 'Active').length;
+                        kpiUsr.innerHTML = `${activeUsersCount} <span style="font-size: 1rem; font-weight: 600; opacity: 0.85;">/ ${rawUsers.length}</span>`;
+                    }
+
+                    // Update Differentiated Submissions by College chart from live Supabase data
+                    if ((mappedRes && mappedRes.length) || (mappedExt && mappedExt.length) || (mappedDocs && mappedDocs.length)) {
+                        submissionsBreakdown.forEach(c => {
+                            const code = normalizeDashboardDept(c.department_name);
+                            if (mappedRes) {
+                                c.res_proposals = mappedRes.filter(r => !r.archived && normalizeDashboardDept(r.college) === code).length;
+                                c.res_publications = mappedRes.filter(r => !r.archived && normalizeDashboardDept(r.college) === code && String(r.status).toLowerCase().includes('approved')).length;
+                            }
+                            if (mappedExt) {
+                                c.ext_proposals = mappedExt.filter(e => !e.archived && normalizeDashboardDept(e.college) === code).length;
+                            }
+                            const approvedDocs = mappedDocs
+                                ? mappedDocs.filter(d => !d.archived && normalizeDashboardDept(d.college || d.department) === code && String(d.status).toLowerCase().includes('approved')).length
+                                : 0;
+                            const completedExt = (!isResearchOnlyRole && mappedExt)
+                                ? mappedExt.filter(e => !e.archived && normalizeDashboardDept(e.department_code || e.college) === code && (String(e.status).toLowerCase().includes('approved') || String(e.progress_status).toLowerCase() === 'completed')).length
+                                : 0;
+                            if (mappedDocs || mappedExt) {
+                                c.ext_accomplishments = approvedDocs + completedExt;
+                            }
+                        });
+                        const diffSel = document.getElementById('diffChartSelector');
+                        renderDiffChart(diffSel ? diffSel.value : 'all');
+                    }
+
+                    // Update Monthly Submission Trends chart
+                    renderMonthlySubmissionTrendsChart(mappedRes, mappedExt, mappedDocs);
+
+                    // Update Status Donut & Wing Bar charts
                     updateSubmissionCompletionAnalyticsUI();
+
+                    if (typeof renderMatrixTable === 'function') {
+                        renderMatrixTable(mappedRes, mappedExt, mappedDocs, rawUsers);
+                    }
+                    if (typeof renderSubmissionPerformanceTable === 'function') {
+                        renderSubmissionPerformanceTable(mappedRes, mappedExt, rawUsers);
+                    }
+
+                    // Update Upcoming Activities Donut & KPIs if present
+                    if (typeof renderUpcomingActivitiesModule === 'function') { renderUpcomingActivitiesModule(); }
+                    if (typeof renderUpcomingActivitiesAnalytics === 'function') {
+                        renderUpcomingActivitiesAnalytics();
+                    }
                     if (typeof window.renderCompletedColleges === 'function') {
                         window.renderCompletedColleges();
                     }
-                });
-                // Ensure resolve even if sync returns no rows
-                setTimeout(() => {
-                    updateSubmissionCompletionAnalyticsUI();
-                    if (typeof window.renderCompletedColleges === 'function') {
-                        window.renderCompletedColleges();
-                    }
-                }, 1200);
-            }
+                } catch (err) {
+                    console.warn('[OVPRE Dashboard] Analytics Supabase sync notice:', err && err.message);
+                } finally {
+                    _dashSyncInFlight = false;
+                }
+            };
+
+            // Sync ALL dashboard analytics (KPI cards + all charts) with live Supabase data
+            window.refreshDashboardAnalytics(false);
         });
 
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261112"></script>
-    <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
+    <script src="assets/js/app.js?v=20261204c"></script>
+    <script src="assets/js/static-bridge.js?v=20261204c"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
 </body>
 </html>

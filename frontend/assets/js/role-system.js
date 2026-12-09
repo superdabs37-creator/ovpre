@@ -85,12 +85,12 @@
             canReviewExtension: false
         },
         'Extension Coordinator': {
-            title: 'RIUH/COORDINATOR Extension',
+            title: 'Extensionist COORDINATOR',
             roleName: 'Extension Coordinator',
-            portalTitle: 'RIUH/COORDINATOR Extension Portal',
+            portalTitle: 'Extensionist COORDINATOR Portal',
             subtitle: 'Evaluate and endorse extension proposals, submit community extension documents & proposals, and monitor college progress.',
-            division: 'RIUH/COORDINATOR Extension',
-            avatar: 'RE',
+            division: 'Extensionist COORDINATOR',
+            avatar: 'EC',
             nav: ['dashboard', 'records', 'extension', 'reports', 'announcements', 'activities'],
             primaryAction: { label: 'Evaluate & Submit Extension', href: 'extension.html', icon: 'ri-check-double-line' },
             canAccessSettings: false,
@@ -104,33 +104,17 @@
             title: 'COUNCIL Research',
             roleName: 'COUNCIL Research',
             portalTitle: 'COUNCIL Research Portal',
-            subtitle: 'Evaluate and endorse research proposals, submit institutional research documents & proposals, and monitor college progress.',
+            subtitle: 'Evaluate coordinator-endorsed research proposals, review college research documents, and monitor college progress.',
             division: 'COUNCIL Research',
             avatar: 'CR',
             nav: ['dashboard', 'records', 'research', 'reports', 'announcements', 'activities'],
-            primaryAction: { label: 'Evaluate & Submit Research', href: 'research.html', icon: 'ri-check-double-line' },
+            primaryAction: { label: 'Evaluate Research Proposals', href: 'research.html', icon: 'ri-check-double-line' },
             canAccessSettings: false,
             canAccessRecords: true,
             canReviewResearch: true,
             canReviewExtension: false,
             canSubmitDocuments: true,
-            canSubmitProposals: true
-        },
-        'COUNCIL Extension': {
-            title: 'COUNCIL Extension',
-            roleName: 'COUNCIL Extension',
-            portalTitle: 'COUNCIL Extension Portal',
-            subtitle: 'Evaluate and endorse extension proposals, submit community extension documents & proposals, and monitor college progress.',
-            division: 'COUNCIL Extension',
-            avatar: 'CE',
-            nav: ['dashboard', 'records', 'extension', 'reports', 'announcements', 'activities'],
-            primaryAction: { label: 'Evaluate & Submit Extension', href: 'extension.html', icon: 'ri-check-double-line' },
-            canAccessSettings: false,
-            canAccessRecords: true,
-            canReviewResearch: false,
-            canReviewExtension: true,
-            canSubmitDocuments: true,
-            canSubmitProposals: true
+            canSubmitProposals: false
         },
         'Faculty Researcher': {
             title: 'Faculty Researcher',
@@ -192,9 +176,9 @@
         if (lower.includes('research') && lower.includes('director')) return 'Research Director';
         if (lower.includes('extension') && lower.includes('director')) return 'Extension Director';
         if (lower.includes('riuh/coordinator') && lower.includes('research')) return 'Research Coordinator';
-        if (lower.includes('riuh/coordinator') && lower.includes('extension')) return 'Extension Coordinator';
+        if (lower.includes('extensionist') && lower.includes('coordinator')) return 'Extension Coordinator';
         if (lower.includes('council') && lower.includes('research')) return 'COUNCIL Research';
-        if (lower.includes('council') && lower.includes('extension')) return 'COUNCIL Extension';
+        // COUNCIL Extension removed
         if (lower.includes('research') && lower.includes('coord')) return 'Research Coordinator';
         if (lower.includes('extension') && lower.includes('coord')) return 'Extension Coordinator';
         if (lower.includes('riuh') && lower.includes('extension')) return 'Faculty Extensionist';
@@ -210,7 +194,7 @@
 
     function getCurrentUser() {
         try {
-            const raw = sessionStorage.getItem('irecord_user');
+            const raw = sessionStorage.getItem('irecord_user') || (localStorage.getItem('ovpre_remember_enabled') === '1' ? localStorage.getItem('ovpre_remembered_user') : null);
             if (raw) {
                 const parsed = JSON.parse(raw);
                 parsed.role = normalizeRole(parsed.role);
@@ -223,7 +207,6 @@
                 if (!parsed.fullname) {
                     parsed.fullname = ROLE_DEMO_NAMES[parsed.role] || 'User';
                 }
-                sessionStorage.setItem('irecord_user', JSON.stringify(parsed));
                 sessionStorage.setItem('irecord_user', JSON.stringify(parsed));
                 return parsed;
             }
@@ -238,7 +221,6 @@
             logged_in: true
         };
         sessionStorage.setItem('irecord_user', JSON.stringify(defaultUser));
-        sessionStorage.setItem('irecord_user', JSON.stringify(defaultUser));
         return defaultUser;
     }
 
@@ -252,179 +234,14 @@
         if (s.includes('cba') || s.includes('business')) return 'CBA';
         if (s.includes('cte') || s.includes('teacher education')) return 'CTE';
         if (s.includes('cthm') || s.includes('tourism') || s.includes('hospitality')) return 'CTHM';
-        if (s.includes('cpag') || s.includes('public administration') || s.includes('governance') || s.includes('coa') || s.includes('accountancy')) return 'CPAG';
-        if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CPE';
+        if (s.includes('coa') || s.includes('accountancy')) return 'COA';
+        if (s.includes('cpag') || s.includes('public administration') || s.includes('governance')) return 'CPAG';
+        if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CHK';
         return s.trim().toUpperCase();
     }
     window.OVPRE_normalizeDeptCode = normalizeDeptCode;
 
-    const DEPARTMENT_COORDINATOR_ACCOUNTS = [
-        // Research Coordinators by Department
-        { id: 'rc_ccst', username: 'rc_ccst', fullname: 'Prof. Engr. Mark Santos', role: 'Research Coordinator', email: 'rc.ccst@plsp.edu.ph', department: 'College of Computer Studies and Technology (CCST)', college: 'CCST', status: 'Active', is_registered: true },
-        { id: 'rc_coe', username: 'rc_coe', fullname: 'Engr. Paolo Mendoza', role: 'Research Coordinator', email: 'rc.coe@plsp.edu.ph', department: 'College of Engineering (COE)', college: 'COE', status: 'Active', is_registered: true },
-        { id: 'rc_conahs', username: 'rc_conahs', fullname: 'Prof. Lorna De Guzman', role: 'Research Coordinator', email: 'rc.conahs@plsp.edu.ph', department: 'College of Nursing and Allied Health Sciences (CONAHS)', college: 'CONAHS', status: 'Active', is_registered: true },
-        { id: 'rc_cba', username: 'rc_cba', fullname: 'Prof. Noel Villanueva', role: 'Research Coordinator', email: 'rc.cba@plsp.edu.ph', department: 'College of Business Administration (CBA)', college: 'CBA', status: 'Active', is_registered: true },
-        { id: 'rc_cas', username: 'rc_cas', fullname: 'Dr. Clara Soriano', role: 'Research Coordinator', email: 'rc.cas@plsp.edu.ph', department: 'College of Arts and Sciences (CAS)', college: 'CAS', status: 'Active', is_registered: true },
-        { id: 'rc_cte', username: 'rc_cte', fullname: 'Prof. Evelyn Salazar', role: 'Research Coordinator', email: 'rc.cte@plsp.edu.ph', department: 'College of Teacher Education (CTE)', college: 'CTE', status: 'Active', is_registered: true },
-        { id: 'rc_cthm', username: 'rc_cthm', fullname: 'Prof. Marco Reyes', role: 'Research Coordinator', email: 'rc.cthm@plsp.edu.ph', department: 'College of Tourism and Hospitality Management (CTHM)', college: 'CTHM', status: 'Active', is_registered: true },
-        { id: 'rc_cpag', username: 'rc_cpag', fullname: 'Prof. Diana Lim', role: 'Research Coordinator', email: 'rc.cpag@plsp.edu.ph', department: 'College of Public Administration and Governance (CPAG)', college: 'CPAG', status: 'Active', is_registered: true },
-        { id: 'rc_chk', username: 'rc_chk', fullname: 'Prof. Rico Fernandez', role: 'Research Coordinator', email: 'rc.chk@plsp.edu.ph', department: 'College of Physical Education (CPE)', college: 'CPE', status: 'Active', is_registered: true },
-
-        // Extension Coordinators by Department
-        { id: 'ec_ccst', username: 'ec_ccst', fullname: 'Prof. Kevin Navarro', role: 'Extension Coordinator', email: 'ec.ccst@plsp.edu.ph', department: 'College of Computer Studies and Technology (CCST)', college: 'CCST', status: 'Active', is_registered: true },
-        { id: 'ec_coe', username: 'ec_coe', fullname: 'Engr. Dennis Ramos', role: 'Extension Coordinator', email: 'ec.coe@plsp.edu.ph', department: 'College of Engineering (COE)', college: 'COE', status: 'Active', is_registered: true },
-        { id: 'ec_conahs', username: 'ec_conahs', fullname: 'Prof. Grace Aquino', role: 'Extension Coordinator', email: 'ec.conahs@plsp.edu.ph', department: 'College of Nursing and Allied Health Sciences (CONAHS)', college: 'CONAHS', status: 'Active', is_registered: true },
-        { id: 'ec_cba', username: 'ec_cba', fullname: 'Prof. Elena Cruz', role: 'Extension Coordinator', email: 'ec.cba@plsp.edu.ph', department: 'College of Business Administration (CBA)', college: 'CBA', status: 'Active', is_registered: true },
-        { id: 'ec_cas', username: 'ec_cas', fullname: 'Prof. Teresa Bautista', role: 'Extension Coordinator', email: 'ec.cas@plsp.edu.ph', department: 'College of Arts and Sciences (CAS)', college: 'CAS', status: 'Active', is_registered: true },
-        { id: 'ec_cte', username: 'ec_cte', fullname: 'Prof. Alma Mercado', role: 'Extension Coordinator', email: 'ec.cte@plsp.edu.ph', department: 'College of Teacher Education (CTE)', college: 'CTE', status: 'Active', is_registered: true },
-        { id: 'ec_cthm', username: 'ec_cthm', fullname: 'Prof. Sheila Dizon', role: 'Extension Coordinator', email: 'ec.cthm@plsp.edu.ph', department: 'College of Tourism and Hospitality Management (CTHM)', college: 'CTHM', status: 'Active', is_registered: true },
-        { id: 'ec_cpag', username: 'ec_cpag', fullname: 'Prof. Carlo Tan', role: 'Extension Coordinator', email: 'ec.cpag@plsp.edu.ph', department: 'College of Public Administration and Governance (CPAG)', college: 'CPAG', status: 'Active', is_registered: true },
-        { id: 'ec_chk', username: 'ec_chk', fullname: 'Prof. Allan Castillo', role: 'Extension Coordinator', email: 'ec.chk@plsp.edu.ph', department: 'College of Physical Education (CPE)', college: 'CPE', status: 'Active', is_registered: true }
-    ];
-
-    const ZYRUS_DEFAULT_ACCOUNT = {
-        id: 'usr_zyrus',
-        username: 'zyrus',
-        fullname: 'Zyrus',
-        role: 'Faculty Researcher',
-        email: 'zyrus@plsp.edu.ph',
-        department: 'College of Computer Studies and Technology (CCST)',
-        college: 'CCST',
-        status: 'Active',
-        is_registered: true,
-        is_demo: false,
-        logged_in: true
-    };
-
-    function ensureZyrusInRegisteredUsers() {
-        try {
-            let list = JSON.parse('[]' || '[]');
-            if (!Array.isArray(list)) list = [];
-            let changed = false;
-
-            const hasZyrus = list.some(u =>
-                (u.username && String(u.username).toLowerCase().includes('zyrus')) ||
-                (u.fullname && String(u.fullname).toLowerCase().includes('zyrus'))
-            );
-            if (!hasZyrus) {
-                list.push({ ...ZYRUS_DEFAULT_ACCOUNT });
-                changed = true;
-            }
-
-            DEPARTMENT_COORDINATOR_ACCOUNTS.forEach(coordAcc => {
-                const exists = list.some(u => u && u.username && String(u.username).toLowerCase() === coordAcc.username.toLowerCase());
-                if (!exists) {
-                    list.push({ ...coordAcc });
-                    changed = true;
-                }
-            });
-
-            if (changed) {
-                
-            }
-            return list;
-        } catch (e) {
-            return [{ ...ZYRUS_DEFAULT_ACCOUNT }, ...DEPARTMENT_COORDINATOR_ACCOUNTS];
-        }
-    }
-
-    function getCustomFacultyAccounts() {
-        const list = ensureZyrusInRegisteredUsers();
-        const defaultUsernames = [
-            'admin', 'aramos_rd', 'mgomez_ed', 'msantos_ccst', 'ecruz_cba', 'jdelacruz', 'mbautista', 'lbautista',
-            ...DEPARTMENT_COORDINATOR_ACCOUNTS.map(a => a.username.toLowerCase())
-        ];
-        return list.filter(u => {
-            if (!u || !u.username) return false;
-            const uname = String(u.username).toLowerCase();
-            if (defaultUsernames.includes(uname)) return false;
-            const r = normalizeRole(u.role || 'Faculty Researcher');
-            return r === 'Faculty Researcher' || r === 'Faculty Extensionist';
-        });
-    }
-
-    function getDepartmentCoordinators(targetRole) {
-        const list = ensureZyrusInRegisteredUsers();
-        return list.filter(u => u && normalizeRole(u.role || '') === targetRole && normalizeDeptCode(u.department || u.college));
-    }
-
-    window.switchAccount = function (identifier) {
-        const list = ensureZyrusInRegisteredUsers();
-        const key = String(identifier || '').toLowerCase();
-        const target = list.find(u =>
-            String(u.id).toLowerCase() === key ||
-            (u.username && String(u.username).toLowerCase() === key) ||
-            (u.fullname && String(u.fullname).toLowerCase().includes(key))
-        ) || DEPARTMENT_COORDINATOR_ACCOUNTS.find(u => u.username.toLowerCase() === key) || ZYRUS_DEFAULT_ACCOUNT;
-
-        const normalized = normalizeRole(target.role || 'Faculty Researcher');
-        const nextUser = {
-            id: target.id || ('usr_' + (target.username || 'zyrus').toLowerCase()),
-            username: target.username || 'zyrus',
-            fullname: target.fullname || 'Zyrus',
-            role: normalized,
-            email: target.email || 'zyrus@plsp.edu.ph',
-            phone: target.phone || '',
-            birthday: target.birthday || '',
-            gender: target.gender || '',
-            photo: target.photo || '',
-            department: target.department || target.college || ROLE_DEMO_DEPARTMENTS[normalized] || '',
-            college: normalizeDeptCode(target.department || target.college || ''),
-            is_registered: true,
-            is_demo: false,
-            logged_in: true
-        };
-
-        sessionStorage.setItem('irecord_user', JSON.stringify(nextUser));
-        sessionStorage.setItem('irecord_user', JSON.stringify(nextUser));
-
-        const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
-        const roleConf = ROLE_PORTALS[normalized] || ROLE_PORTALS['Faculty Researcher'];
-        if (currentPage === 'admin-settings.html' && !roleConf.canAccessSettings) {
-            window.location.href = 'dashboard.html';
-            return;
-        }
-        if (currentPage === 'admin-documents.html' && !roleConf.canAccessRecords) {
-            window.location.href = 'dashboard.html';
-            return;
-        }
-        window.location.reload();
-    };
-
-    window.switchRole = function (targetRole) {
-        const normalized = normalizeRole(targetRole);
-        const currentUser = getCurrentUser();
-        currentUser.id = 'demo_' + normalized.toLowerCase().replace(/\s+/g, '_');
-        currentUser.username = normalized.toLowerCase().replace(/\s+/g, '_');
-        currentUser.email = normalized.toLowerCase().replace(/\s+/g, '.') + '@plsp.edu.ph';
-        currentUser.role = normalized;
-        currentUser.fullname = ROLE_DEMO_NAMES[normalized] || (normalized + ' User');
-        currentUser.department = ROLE_DEMO_DEPARTMENTS[normalized] !== undefined
-            ? ROLE_DEMO_DEPARTMENTS[normalized]
-            : '';
-        currentUser.college = normalizeDeptCode(currentUser.department);
-        currentUser.is_demo = true;
-        currentUser.is_registered = false;
-        delete currentUser.photo;
-
-        sessionStorage.setItem('irecord_user', JSON.stringify(currentUser));
-        sessionStorage.setItem('irecord_user', JSON.stringify(currentUser));
-
-        // Re-route appropriately if page is restricted
-        const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
-        const roleConf = ROLE_PORTALS[normalized];
-
-        if (currentPage === 'admin-settings.html' && !roleConf.canAccessSettings) {
-            window.location.href = 'dashboard.html';
-            return;
-        }
-        if (currentPage === 'admin-documents.html' && !roleConf.canAccessRecords) {
-            window.location.href = 'dashboard.html';
-            return;
-        }
-
-        window.location.reload();
-    };
+    // Demo role switcher intentionally disabled in production to prevent privilege escalation.
 
     function computeUserInitials(name, fallback) {
         const clean = String(name || '').trim().replace(/^(prof\.|dr\.|engr\.)\s+/i, '');
@@ -437,7 +254,6 @@
     }
 
     function initRoleUI() {
-        ensureZyrusInRegisteredUsers();
         const user = getCurrentUser();
         const roleKey = user.role;
         const config = ROLE_PORTALS[roleKey] || ROLE_PORTALS['Super Admin'];
@@ -486,27 +302,44 @@
             }
         }
 
+        const navMap = {
+            'dashboard.html': 'dashboard',
+            'admin-documents.html': 'records',
+            'research.html': 'research',
+            'extension.html': 'extension',
+            'admin-reports.html': 'reports',
+            'admin-users.html': 'users',
+            'system-activity.html': 'activity',
+            'system-backup.html': 'backup',
+            'announcements.html': 'announcements',
+            'activities.html': 'activities',
+            'admin-settings.html': 'settings'
+        };
+        const normalizePathSegment = (raw) => {
+            const seg = String(raw || '').split('?')[0].split('#')[0].split('/').pop() || 'dashboard.html';
+            const lower = seg.toLowerCase();
+            return lower.endsWith('.html') ? lower : (lower + '.html');
+        };
+        const currentPath = normalizePathSegment(window.location.pathname);
+
+        // Enforce module-level access on direct URL navigation (e.g., clean URLs /extension, /admin-users)
+        if (currentPath === 'admin-documents.html' && !config.canAccessRecords) {
+            window.location.replace('dashboard.html');
+            return;
+        }
+        const currentPermissionKey = navMap[currentPath];
+        if (currentPermissionKey && currentPermissionKey !== 'settings' && !config.nav.includes(currentPermissionKey)) {
+            window.location.replace('dashboard.html');
+            return;
+        }
+
         // 2. Role Switcher removed for production Supabase Auth
         // 3. Filter Sidebar Navigation according to Role Permissions
         const sidebarNav = document.querySelector('.sidebar-nav');
         if (sidebarNav) {
-            const navMap = {
-                'dashboard.html': 'dashboard',
-                'admin-documents.html': 'records',
-                'research.html': 'research',
-                'extension.html': 'extension',
-                'admin-reports.html': 'reports',
-                'admin-users.html': 'users',
-                'system-activity.html': 'activity',
-                'system-backup.html': 'backup',
-                'announcements.html': 'announcements',
-                'activities.html': 'activities',
-                'admin-settings.html': 'settings'
-            };
-
             sidebarNav.querySelectorAll('a').forEach(link => {
                 const href = link.getAttribute('href') || '';
-                const baseHref = href.split('?')[0];
+                const baseHref = normalizePathSegment(href);
                 const permissionKey = navMap[baseHref];
 
                 if (permissionKey) {
@@ -519,6 +352,14 @@
             });
         }
 
+        // Hide System Settings link inside topbar profile dropdown for roles without settings access
+        document.querySelectorAll('.profile-dropdown-menu a, .profile-menu a').forEach(link => {
+            const href = (link.getAttribute('href') || '').toLowerCase();
+            if (href.includes('admin-settings')) {
+                link.style.display = config.canAccessSettings ? '' : 'none';
+            }
+        });
+
         // 4. Update Sidebar Footer Title
         const sidebarFooter = document.querySelector('.sidebar-footer');
         const sidebarFooterSpan = document.querySelector('.sidebar-footer span');
@@ -530,7 +371,6 @@
         }
 
         // 5. Page-Specific Adaptations
-        const currentPath = window.location.pathname.split('/').pop() || 'dashboard.html';
 
         if (currentPath === 'dashboard.html') {
             adaptDashboardPage(config, user);
@@ -542,10 +382,188 @@
             adaptSettingsPage(config, user);
         } else if (currentPath === 'admin-documents.html' || currentPath.includes('documents')) {
             adaptDocumentsPage(config, user);
+        } else if (currentPath === 'activities.html') {
+            if (typeof window.renderActivities === 'function') window.renderActivities();
         }
 
         if (document.getElementById('researchFolder') || document.getElementById('extensionFolder')) {
             adaptDocumentsPage(config, user);
+        }
+
+        initTopbarOnlinePresenceUI(config, user);
+    }
+
+    function escapePresenceHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+    }
+
+    function getPresenceRoleDisplay(roleStr) {
+        if (roleStr === 'Research Coordinator') return 'RIUH/COORDINATOR Research';
+        if (roleStr === 'Extension Coordinator') return 'Extensionist COORDINATOR';
+        return roleStr || 'Portal User';
+    }
+
+    function getPresenceScopeNote(config) {
+        const r = config && config.roleName ? config.roleName : '';
+        if (r === 'Super Admin' || r === 'OVPRE Admin') return 'All institutional portal accounts';
+        if (r === 'Research Director') return 'Research pipeline & Executive admins';
+        if (r === 'Extension Director') return 'Extension pipeline & Executive admins';
+        if (r === 'Research Coordinator' || r === 'COUNCIL Research') return 'Your college Research team, Director & Admins';
+        if (r === 'Extension Coordinator') return 'Your college Extension team, Director & Admins';
+        if (r === 'Faculty Researcher') return 'Your Research reviewers & Admins';
+        if (r === 'Faculty Extensionist') return 'Your Extension reviewers & Admins';
+        return 'Authorized accounts';
+    }
+
+    function initTopbarOnlinePresenceUI(config, user) {
+        const topbar = document.querySelector('.topbar');
+        if (!topbar || document.getElementById('ovprePresenceWrap')) return;
+
+        const notifBell = topbar.querySelector('.topbar-icon[href*="notifications"], .topbar-icon');
+        const profileWrap = topbar.querySelector('.profile-menu');
+
+        const wrap = document.createElement('div');
+        wrap.className = 'presence-wrapper';
+        wrap.id = 'ovprePresenceWrap';
+        wrap.innerHTML = `
+            <button type="button" class="presence-trigger-btn" id="ovprePresenceBtn" aria-expanded="false" title="Active &amp; Recently Online Accounts">
+                <span class="presence-status-dot"></span>
+                <span id="ovprePresenceCount">1</span>
+                <span class="presence-trigger-text-full">Online</span>
+                <i class="ri-arrow-down-s-line" style="font-size: 0.9rem; opacity: 0.75;"></i>
+            </button>
+            <div class="presence-popover" id="ovprePresencePopover" role="dialog" aria-label="Online Accounts Directory">
+                <div class="presence-popover-header">
+                    <div>
+                        <strong style="display: block; font-size: 0.88rem; color: #0f172a;">Active &amp; Online Accounts</strong>
+                        <small style="font-size: 0.73rem; color: #64748b;">${escapePresenceHtml(getPresenceScopeNote(config))}</small>
+                    </div>
+                    <button type="button" id="ovprePresenceRefreshBtn" title="Refresh status" style="border: 1px solid #cbd5e1; background: #ffffff; color: #334155; width: 28px; height: 28px; border-radius: 7px; cursor: pointer; display: inline-grid; place-items: center;">
+                        <i class="ri-refresh-line" style="font-size: 0.88rem;"></i>
+                    </button>
+                </div>
+                <div class="presence-popover-list" id="ovprePresenceList">
+                    <div style="padding: 18px; text-align: center; color: #64748b; font-size: 0.8rem;">Checking live status...</div>
+                </div>
+            </div>
+        `;
+
+        if (notifBell && notifBell.parentNode === topbar) {
+            topbar.insertBefore(wrap, notifBell);
+        } else if (profileWrap && profileWrap.parentNode === topbar) {
+            topbar.insertBefore(wrap, profileWrap);
+        } else {
+            topbar.appendChild(wrap);
+        }
+
+        const btn = document.getElementById('ovprePresenceBtn');
+        const popover = document.getElementById('ovprePresencePopover');
+        const refreshBtn = document.getElementById('ovprePresenceRefreshBtn');
+        const listEl = document.getElementById('ovprePresenceList');
+        const countEl = document.getElementById('ovprePresenceCount');
+
+        const togglePopover = (openState) => {
+            const next = typeof openState === 'boolean' ? openState : !popover.classList.contains('is-open');
+            popover.classList.toggle('is-open', next);
+            btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+        };
+
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePopover();
+        });
+
+        popover.addEventListener('click', (e) => e.stopPropagation());
+        document.addEventListener('click', () => togglePopover(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') togglePopover(false);
+        });
+
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', async () => {
+                if (window.OVPRE_PRESENCE && typeof window.OVPRE_PRESENCE.refreshNow === 'function') {
+                    await window.OVPRE_PRESENCE.refreshNow();
+                }
+            });
+        }
+
+        const myId = user && user.id ? String(user.id) : '';
+        const myUsername = String((user && user.username) || '').trim().toLowerCase();
+
+        const renderPresenceList = (visibleUsers) => {
+            const rows = Array.isArray(visibleUsers) ? visibleUsers : [];
+            const onlineRows = rows.filter(r => r.isOnline);
+            const offlineRows = rows.filter(r => !r.isOnline);
+            if (countEl) countEl.textContent = String(onlineRows.length || 1);
+
+            if (!rows.length) {
+                listEl.innerHTML = '<div style="padding: 18px; text-align: center; color: #64748b; font-size: 0.8rem;">No visible accounts right now.</div>';
+                return;
+            }
+
+            const renderRow = (u) => {
+                const isSelf = (myId && u.id && String(u.id) === myId) || (myUsername && u.username && String(u.username).toLowerCase() === myUsername);
+                const roleLabel = getPresenceRoleDisplay(u.role);
+                const deptLabel = u.college && u.college !== 'Institutional' ? u.college : '';
+                const seenText = window.OVPRE_PRESENCE && window.OVPRE_PRESENCE.formatLastSeen
+                    ? window.OVPRE_PRESENCE.formatLastSeen(u.last_seen_at, u.isOnline)
+                    : (u.isOnline ? 'Online now' : 'Offline');
+
+                return `
+                    <div class="presence-item">
+                        <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                            <span class="presence-item-dot ${u.isOnline ? 'is-online' : 'is-offline'}"></span>
+                            <div style="min-width: 0; flex: 1;">
+                                <div style="font-size: 0.82rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${escapePresenceHtml(u.fullname)}${isSelf ? ' <span style="font-size:0.7rem;color:#15803d;font-weight:700;">(You)</span>' : ''}
+                                </div>
+                                <div style="font-size: 0.72rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${escapePresenceHtml(roleLabel)}${deptLabel ? ' · ' + escapePresenceHtml(deptLabel) : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <span style="font-size: 0.7rem; font-weight: 700; white-space: nowrap; color: ${u.isOnline ? '#15803d' : '#64748b'};">
+                            ${escapePresenceHtml(seenText)}
+                        </span>
+                    </div>
+                `;
+            };
+
+            let html = '';
+            if (onlineRows.length) {
+                html += `<div class="presence-section-label">Online Now (${onlineRows.length})</div>`;
+                html += onlineRows.map(renderRow).join('');
+            }
+            if (offlineRows.length) {
+                html += `<div class="presence-section-label">Offline / Recently Active (${offlineRows.length})</div>`;
+                html += offlineRows.slice(0, 15).map(renderRow).join('');
+            }
+            listEl.innerHTML = html;
+        };
+
+        const bindPresenceSubscription = () => {
+            if (window.OVPRE_PRESENCE && typeof window.OVPRE_PRESENCE.subscribe === 'function') {
+                if (wrap.dataset.presenceBound === '1') return true;
+                wrap.dataset.presenceBound = '1';
+                window.OVPRE_PRESENCE.subscribe(({ visible }) => renderPresenceList(visible));
+                return true;
+            }
+            return false;
+        };
+
+        if (!bindPresenceSubscription()) {
+            renderPresenceList([{
+                id: myId,
+                fullname: (user && user.fullname) || 'Current User',
+                username: myUsername,
+                role: config.roleName,
+                college: (user && (user.college || user.department)) || '',
+                isOnline: true,
+                last_seen_at: new Date().toISOString()
+            }]);
+            window.addEventListener('ovpre-presence-ready', bindPresenceSubscription, { once: true });
         }
     }
 
@@ -584,15 +602,16 @@
             `;
         }
 
-        // Specific customizations when viewing as Research Director, Research Coordinator, or Faculty Researcher
-        if (config.roleName === 'Research Director' || config.roleName === 'Research Coordinator' || config.roleName === 'Faculty Researcher') {
+        // Specific customizations when viewing as Research Director, Research Coordinator, COUNCIL Research, or Faculty Researcher
+        if (config.roleName === 'Research Director' || config.roleName === 'Research Coordinator' || config.roleName === 'COUNCIL Research' || config.roleName === 'Faculty Researcher') {
             let roleClass = 'role-research-director';
             if (config.roleName === 'Research Coordinator') roleClass = 'role-research-coordinator';
+            else if (config.roleName === 'COUNCIL Research') roleClass = 'role-council-research';
             else if (config.roleName === 'Faculty Researcher') roleClass = 'role-faculty-researcher';
 
             document.documentElement.classList.add(roleClass);
             document.body.classList.add(roleClass);
-            ['role-research-director', 'role-research-coordinator', 'role-faculty-researcher'].forEach(c => {
+            ['role-research-director', 'role-research-coordinator', 'role-council-research', 'role-faculty-researcher'].forEach(c => {
                 if (c !== roleClass) {
                     document.documentElement.classList.remove(c);
                     document.body.classList.remove(c);
@@ -605,17 +624,17 @@
             document.documentElement.classList.remove('role-faculty-extensionist');
             document.body.classList.remove('role-faculty-extensionist');
 
-            // 1. Hide extension initiatives, registered users, and academic records KPI cards
+            // 1. Hide extension initiatives, registered users, and academic records KPI cards (override .kpi-solid-card !important)
             const extCard = document.getElementById('kpiExtensionCard');
-            if (extCard) extCard.style.display = 'none';
+            if (extCard) extCard.style.setProperty('display', 'none', 'important');
             const usersCard = document.getElementById('kpiUsersCard');
-            if (usersCard) usersCard.style.display = 'none';
+            if (usersCard) usersCard.style.setProperty('display', 'none', 'important');
             const academicCard = document.getElementById('kpiAcademicRecordsCard');
-            if (academicCard) academicCard.style.display = 'none';
+            if (academicCard) academicCard.style.setProperty('display', 'none', 'important');
 
             // 2. Update Academic Records KPI card
             const recCount = document.getElementById('kpiAcademicRecordsCount');
-            if (recCount) recCount.textContent = '16';
+            if (recCount && !String(recCount.textContent || '').trim()) recCount.textContent = '0';
             const recSub = document.getElementById('kpiAcademicRecordsSub');
             if (recSub) recSub.textContent = 'Research records cataloged';
 
@@ -626,7 +645,7 @@
             }
             const deptBadge = document.getElementById('deptSubmissionsBadge');
             if (deptBadge) {
-                deptBadge.textContent = '16 Research Proposals';
+                if (!String(deptBadge.textContent || '').trim()) deptBadge.textContent = '0 Research Submissions';
             }
 
             // 4. Update Monthly Submission Trends subtitle
@@ -642,7 +661,7 @@
             }
             const statusBadge = document.getElementById('statusTrackedBadge');
             if (statusBadge) {
-                statusBadge.textContent = '16 Tracked Research Submissions';
+                if (!String(statusBadge.textContent || '').trim()) statusBadge.textContent = '0 Tracked Research Submissions';
             }
 
 
@@ -663,16 +682,18 @@
             const queueSub = document.getElementById('queueSubtitle');
             if (queueSub) {
                 if (config.roleName === 'Research Director') {
-                    queueSub.textContent = 'Research proposals endorsed by College Coordinators and Research Director awaiting Final Executive Grant Release & Activation.';
+                    queueSub.textContent = 'COUNCIL-endorsed research proposals across all colleges awaiting Research Director evaluation before Executive Final Approval.';
                 } else if (config.roleName === 'Research Coordinator') {
                     queueSub.textContent = 'Research proposals awaiting College Coordinator endorsement and Executive Grant Release.';
+                } else if (config.roleName === 'COUNCIL Research') {
+                    queueSub.textContent = 'Research proposals endorsed by College Coordinators awaiting COUNCIL Research endorsement before Research Director evaluation.';
                 } else {
                     queueSub.textContent = 'Faculty research proposals undergoing institutional review, coordinator endorsement, and executive grant approval.';
                 }
             }
             const queueBadge = document.getElementById('queueAwaitingBadge');
             if (queueBadge) {
-                queueBadge.textContent = '2 Awaiting Decision';
+                if (!String(queueBadge.textContent || '').trim()) queueBadge.textContent = 'Pending Review';
             }
 
             // 10. Completed project filter: remove extension option & select research
@@ -714,7 +735,7 @@
 
             // 2. Update Academic Records KPI card
             const recCount = document.getElementById('kpiAcademicRecordsCount');
-            if (recCount) recCount.textContent = '7';
+            if (recCount && !String(recCount.textContent || '').trim()) recCount.textContent = '0';
             const recSub = document.getElementById('kpiAcademicRecordsSub');
             if (recSub) recSub.textContent = 'Extension records cataloged';
 
@@ -729,7 +750,7 @@
             }
             const deptBadge = document.getElementById('deptSubmissionsBadge');
             if (deptBadge) {
-                deptBadge.textContent = '7 Extension Proposals';
+                if (!String(deptBadge.textContent || '').trim()) deptBadge.textContent = '0 Extension Submissions';
             }
 
             // 4. Update Monthly Submission Trends subtitle
@@ -745,7 +766,7 @@
             }
             const statusBadge = document.getElementById('statusTrackedBadge');
             if (statusBadge) {
-                statusBadge.textContent = '7 Tracked Extension Submissions';
+                if (!String(statusBadge.textContent || '').trim()) statusBadge.textContent = '0 Tracked Extension Submissions';
             }
 
 
@@ -766,7 +787,7 @@
             const queueSub = document.getElementById('queueSubtitle');
             if (queueSub) {
                 if (config.roleName === 'Extension Director') {
-                    queueSub.textContent = 'Extension proposals endorsed by College Coordinators and Extension Director awaiting Final Executive Grant Release & Activation.';
+                    queueSub.textContent = 'Extension proposals endorsed by College Coordinators awaiting Extension Director evaluation before Executive Final Approval.';
                 } else if (config.roleName === 'Extension Coordinator') {
                     queueSub.textContent = 'Extension proposals awaiting College Coordinator endorsement and Executive Grant Release.';
                 } else {
@@ -775,7 +796,7 @@
             }
             const queueBadge = document.getElementById('queueAwaitingBadge');
             if (queueBadge) {
-                queueBadge.textContent = '1 Awaiting Decision';
+                if (!String(queueBadge.textContent || '').trim()) queueBadge.textContent = 'Pending Review';
             }
 
             // 10. Completed project filter: remove research option & select extension
@@ -792,6 +813,8 @@
             document.body.classList.remove('role-research-director');
             document.documentElement.classList.remove('role-research-coordinator');
             document.body.classList.remove('role-research-coordinator');
+            document.documentElement.classList.remove('role-council-research');
+            document.body.classList.remove('role-council-research');
             document.documentElement.classList.remove('role-faculty-researcher');
             document.body.classList.remove('role-faculty-researcher');
             document.documentElement.classList.remove('role-extension-director');
@@ -801,23 +824,19 @@
             document.documentElement.classList.remove('role-faculty-extensionist');
             document.body.classList.remove('role-faculty-extensionist');
 
-            const monthlyBadge = document.getElementById('monthlySubmissionTotalBadge');
-            if (monthlyBadge) {
-                monthlyBadge.innerHTML = '<i class="ri-bar-chart-box-line" style="color: #16a34a;"></i> 203 Total Submissions';
-            }
             const kpiRes = document.getElementById('kpiResearchProposals');
             if (kpiRes) kpiRes.style.display = '';
             const kpiExt = document.getElementById('kpiExtensionPrograms');
             if (kpiExt) kpiExt.style.display = '';
-            const kpiAcc = document.getElementById('kpiAccomplishmentCount');
-            if (kpiAcc) kpiAcc.textContent = '45';
             const usersCard = document.getElementById('kpiUsersCard');
             if (usersCard) {
-                usersCard.style.display = (config.roleName === 'Super Admin') ? '' : 'none';
+                if (config.roleName === 'Super Admin') usersCard.style.removeProperty('display');
+                else usersCard.style.setProperty('display', 'none', 'important');
             }
             const academicCard = document.getElementById('kpiAcademicRecordsCard');
             if (academicCard) {
-                academicCard.style.display = (config.roleName === 'Super Admin') ? '' : 'none';
+                if (config.roleName === 'Super Admin') academicCard.style.removeProperty('display');
+                else academicCard.style.setProperty('display', 'none', 'important');
             }
         }
     }
@@ -836,10 +855,14 @@
             } else if (config.roleName === 'Research Coordinator') {
                 const badgeLabel = deptBadge ? `${deptBadge} Coordinator Screening` : 'Coordinator Screening';
                 if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #15803d; background: #f0fdf4; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">${badgeLabel}</span>`;
-                if (sub) sub.textContent = `Stage 1 (${deptBadge || 'Department'} Exclusive): Screen proposals submitted by ${deptBadge || 'your college'} faculty, endorse to Research Director, or return for revision.`;
+                if (sub) sub.textContent = `Stage 1 (${deptBadge || 'Department'} Exclusive): Screen proposals submitted by ${deptBadge || 'your college'} faculty, endorse to COUNCIL Research, or return for revision.`;
+            } else if (config.roleName === 'COUNCIL Research') {
+                const badgeLabel = deptBadge ? `${deptBadge} COUNCIL Review` : 'COUNCIL Review';
+                if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #0f766e; background: #f0fdfa; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">${badgeLabel}</span>`;
+                if (sub) sub.textContent = `Stage 2 (${deptBadge || 'Department'} COUNCIL): Review Coordinator-endorsed research proposals, endorse to Research Director, or decline.`;
             } else if (config.roleName === 'Research Director') {
                 if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #1d4ed8; background: #eff6ff; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">Director Review &amp; Approval</span>`;
-                if (sub) sub.textContent = `Stage 2: Evaluate Coordinator-endorsed research proposals from faculty across all colleges, enter evaluation rating and budget allocation, and endorse to Executive VP.`;
+                if (sub) sub.textContent = `Stage 3 (Research Division): Evaluate COUNCIL-endorsed research proposals across all colleges, enter evaluation rating and grant allocation, and endorse for Executive Final Approval.`;
             } else if (config.roleName === 'Super Admin' || config.roleName === 'OVPRE Admin') {
                 if (h2) h2.innerHTML = `Research Management <span style="font-size: 0.82rem; font-weight: 600; color: #7e22ce; background: #faf5ff; padding: 2px 10px; border-radius: 12px; margin-left: 8px;">Executive Oversight</span>`;
                 if (sub) sub.innerHTML = `Academic Pipeline: Faculty Researcher &rarr; College Coordinator &rarr; Research Director &rarr; Executive Final Approval`;
@@ -888,9 +911,6 @@
                             <a href="dashboard.html" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 10px; background: #15803d; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
                                 <i class="ri-arrow-left-line"></i> Return to Dashboard
                             </a>
-                            <button type="button" onclick="window.switchRole('Super Admin')" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 10px; background: #facc15; color: #0f172a; border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer;">
-                                <i class="ri-shield-star-line"></i> Switch to Super Admin View
-                            </button>
                         </div>
                     </div>
                 `;
@@ -899,7 +919,7 @@
     }
 
     function adaptDocumentsPage(config, user) {
-        const isResearchDir = (config.roleName === 'Research Director' || config.roleName === 'Research Coordinator');
+        const isResearchDir = (config.roleName === 'Research Director' || config.roleName === 'Research Coordinator' || config.roleName === 'COUNCIL Research');
         const isExtensionDir = (config.roleName === 'Extension Director' || config.roleName === 'Extension Coordinator');
 
         const researchFolder = document.getElementById('researchFolder');

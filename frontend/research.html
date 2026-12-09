@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Research Management | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261030-searchable-select">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203z">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -119,7 +119,7 @@
                     <div id="mySubmissionsAlertBanner" class="my-submissions-alert-banner" style="display: none; margin-top: 12px; margin-bottom: 0;">
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
                             <i class="ri-user-star-fill" style="color: #2563eb; font-size: 1.15rem;"></i>
-                            <span>Your <strong id="myProposalsBannerCount">3</strong> submissions have been routed to the <strong>CCST Research Coordinator</strong>.</span>
+                            <span>Your <strong id="myProposalsBannerCount">3</strong> submissions have been routed to the <strong>CCST RIUH/COORDINATOR</strong>.</span>
                         </div>
                         <button type="button" class="alert-btn-clear" onclick="setResearchScope('all')">
                             <i class="ri-eye-line"></i><span>View All Proposals</span>
@@ -136,7 +136,7 @@
                                 <button class="action-btn btn-archive-natural" type="submit" name="bulk_action" value="archive" data-bulk-submit onclick="return confirm('Archive selected research proposals?');">
                                     <i class="ri-download-2-line"></i><span>Archive Selected</span>
                                 </button>
-                            </span>
+</span>
                         </form>
                     </div>
                     <div class="table-scroll">
@@ -158,140 +158,7 @@
                                     <th>Manage / Action</th>
                                 </tr>
                             </thead>
-                            <tbody id="researchProjectsBody">
-
-        <tr data-table-row data-status="Approved" data-stage="Completed" data-college="College of Computer Studies and Technology" id="proposal-1" data-id="1" data-proposal-id="1" data-alias-id="research-project-1">
-            <td data-sort-value="AI-Driven Early Crop Disease Detection for Calabarzon Farming">
-                <strong>AI-Driven Early Crop Disease Detection for Calabarzon Farming</strong>
-                <div style="font-size: 0.78rem; color: #6b7280; margin-top: 2px;">DOST-PCIEERD Research Grant</div>
-            </td>
-            <td data-sort-value="Dr. Aris Thorne, Engr. Katrina Valdez">Dr. Aris Thorne, Engr. Katrina Valdez</td>
-            <td data-sort-value="College of Computer Studies and Technology"><span class="dept-pill">College of Computer Studies and Technology</span></td>
-            <td data-sort-value="Completed"><span style="font-weight: 600; color: #166534;">Completed</span></td>
-            <td data-sort-value="Approved">
-                <span class="status-pill status-approved">
-                    Approved
-                </span>
-            </td>
-            <td data-sort-value="2026-01-15">Jan 15, 2026</td>
-            <td>
-        <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(1)" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;">
-            <i class="ri-eye-line"></i><span>Details</span>
-        </button>
-    </td>
-        </tr>
-    
-
-        <tr data-table-row data-status="Pending Coordinator Review" data-stage="Stage 1: Coordinator Screening" data-college="College of Nursing and Allied Health Sciences" id="proposal-2" data-id="2" data-proposal-id="2" data-alias-id="research-project-2">
-            <td data-sort-value="Pediatric Immunization Hesitancy Dynamics in Post-Pandemic Rural Households">
-                <strong>Pediatric Immunization Hesitancy Dynamics in Post-Pandemic Rural Households</strong>
-                <div style="font-size: 0.78rem; color: #6b7280; margin-top: 2px;">DOH Health Systems Fund</div>
-            </td>
-            <td data-sort-value="Prof. Lorna Bautista, Dr. Elena Morales">Prof. Lorna Bautista, Dr. Elena Morales</td>
-            <td data-sort-value="College of Nursing and Allied Health Sciences"><span class="dept-pill">College of Nursing and Allied Health Sciences</span></td>
-            <td data-sort-value="Stage 1: Coordinator Screening"><span style="font-weight: 600; color: #166534;">Stage 1: Coordinator Screening</span></td>
-            <td data-sort-value="Pending Coordinator Review">
-                <span class="status-pill status-pending-coordinator-review">
-                    Pending Coordinator Review
-                </span>
-            </td>
-            <td data-sort-value="2026-02-01">Feb 01, 2026</td>
-            <td>
-        <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(2)" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;">
-            <i class="ri-eye-line"></i><span>Details</span>
-        </button>
-    </td>
-        </tr>
-    
-
-        <tr data-table-row data-status="Pending Director Review" data-stage="Stage 2: Director Evaluation" data-college="College of Engineering" id="proposal-3" data-id="3" data-proposal-id="3" data-alias-id="research-project-3">
-            <td data-sort-value="Solar-Powered Automated Rainwater Harvesting and Potability Monitoring Station">
-                <strong>Solar-Powered Automated Rainwater Harvesting and Potability Monitoring Station</strong>
-                <div style="font-size: 0.78rem; color: #6b7280; margin-top: 2px;">Institutional Research Grant</div>
-            </td>
-            <td data-sort-value="Engr. Katrina Valdez, Engr. Mark Santos">Engr. Katrina Valdez, Engr. Mark Santos</td>
-            <td data-sort-value="College of Engineering"><span class="dept-pill">College of Engineering</span></td>
-            <td data-sort-value="Stage 2: Director Evaluation"><span style="font-weight: 600; color: #166534;">Stage 2: Director Evaluation</span></td>
-            <td data-sort-value="Pending Director Review">
-                <span class="status-pill status-pending-director-review">
-                    Pending Director Review
-                </span>
-            </td>
-            <td data-sort-value="2026-02-12">Feb 12, 2026</td>
-            <td>
-        <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(3)" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;">
-            <i class="ri-eye-line"></i><span>Details</span>
-        </button>
-    </td>
-        </tr>
-    
-
-        <tr data-table-row data-status="Approved" data-stage="Completed" data-college="College of Business Administration" id="proposal-4" data-id="4" data-proposal-id="4" data-alias-id="research-project-4">
-            <td data-sort-value="Micro-Enterprise E-Commerce Adoption and Supply Chain Resiliency">
-                <strong>Micro-Enterprise E-Commerce Adoption and Supply Chain Resiliency</strong>
-                <div style="font-size: 0.78rem; color: #6b7280; margin-top: 2px;">DTI-University Partnership Grant</div>
-            </td>
-            <td data-sort-value="Prof. Raymond Cruz">Prof. Raymond Cruz</td>
-            <td data-sort-value="College of Business Administration"><span class="dept-pill">College of Business Administration</span></td>
-            <td data-sort-value="Completed"><span style="font-weight: 600; color: #166534;">Completed</span></td>
-            <td data-sort-value="Approved">
-                <span class="status-pill status-approved">
-                    Approved
-                </span>
-            </td>
-            <td data-sort-value="2026-02-18">Feb 18, 2026</td>
-            <td>
-        <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(4)" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;">
-            <i class="ri-eye-line"></i><span>Details</span>
-        </button>
-    </td>
-        </tr>
-    
-
-        <tr data-table-row data-status="Pending Coordinator Review" data-stage="Stage 1: Coordinator Screening" data-college="College of Business Administration" id="proposal-5" data-id="5" data-proposal-id="5" data-alias-id="research-project-5">
-            <td data-sort-value="Macro-Financial Contagion Modeling of Regional Rural Banks under High Inflation Volatility">
-                <strong>Macro-Financial Contagion Modeling of Regional Rural Banks under High Inflation Volatility</strong>
-                <div style="font-size: 0.78rem; color: #6b7280; margin-top: 2px;">BSP Research Academy Grant</div>
-            </td>
-            <td data-sort-value="Prof. Vicente Reyes">Prof. Vicente Reyes</td>
-            <td data-sort-value="College of Business Administration"><span class="dept-pill">College of Business Administration</span></td>
-            <td data-sort-value="Stage 1: Coordinator Screening"><span style="font-weight: 600; color: #166534;">Stage 1: Coordinator Screening</span></td>
-            <td data-sort-value="Pending Coordinator Review">
-                <span class="status-pill status-pending-coordinator-review">
-                    Pending Coordinator Review
-                </span>
-            </td>
-            <td data-sort-value="2026-03-10">Mar 10, 2026</td>
-            <td>
-        <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(5)" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;">
-            <i class="ri-eye-line"></i><span>Details</span>
-        </button>
-    </td>
-        </tr>
-    
-
-        <tr data-table-row data-status="Needs Revision" data-stage="Stage 1: Coordinator Screening" data-college="College of Nursing and Allied Health Sciences" id="proposal-6" data-id="6" data-proposal-id="6" data-alias-id="research-project-6">
-            <td data-sort-value="Clinical Efficacy of Tele-Rehabilitation Monitoring in Post-Stroke Geriatric Patients">
-                <strong>Clinical Efficacy of Tele-Rehabilitation Monitoring in Post-Stroke Geriatric Patients</strong>
-                <div style="font-size: 0.78rem; color: #6b7280; margin-top: 2px;">DOH-PCHRD Health Research Grant</div>
-            </td>
-            <td data-sort-value="Prof. Melissa Aquino">Prof. Melissa Aquino</td>
-            <td data-sort-value="College of Nursing and Allied Health Sciences"><span class="dept-pill">College of Nursing and Allied Health Sciences</span></td>
-            <td data-sort-value="Stage 1: Coordinator Screening"><span style="font-weight: 600; color: #166534;">Stage 1: Coordinator Screening</span></td>
-            <td data-sort-value="Needs Revision">
-                <span class="status-pill status-needs-revision">
-                    Needs Revision
-                </span>
-            </td>
-            <td data-sort-value="2026-03-12">Mar 12, 2026</td>
-            <td>
-        <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(6)" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;">
-            <i class="ri-eye-line"></i><span>Details</span>
-        </button>
-    </td>
-        </tr>
-    
-                            </tbody>
+                            <tbody id="researchProjectsBody"></tbody>
                         </table>
                     </div>
                 </section>
@@ -345,25 +212,14 @@
                         <input type="hidden" name="researchers" id="createResearchers" required>
                     </div>
 
-                    <label class="field"><span>College / Department</span>
-                        <select name="college" id="createCollege" required>
-                            <option value="College of Computer Studies and Technology">College of Computer Studies and Technology</option>
-                            <option value="College of Nursing and Allied Health Sciences">College of Nursing and Allied Health Sciences</option>
-                            <option value="College of Business Administration">College of Business Administration</option>
-                            <option value="College of Engineering">College of Engineering</option>
-                            <option value="College of Arts and Sciences">College of Arts and Sciences</option>
-                            <option value="College of Teacher Education">College of Teacher Education</option>
-                            <option value="College of Tourism and Hospitality Management">College of Tourism and Hospitality Management</option>
-                            <option value="College of Public Administration and Governance">College of Public Administration and Governance</option>
-                            <option value="College of Physical Education">College of Physical Education</option>
-                            <option value="Office of the Vice President for Research and Extension">Office of the Vice President for Research and Extension</option>
-                        </select>
+                    <label class="field" style="grid-column: 1 / -1;"><span>College / Department</span>
+                        <input type="text" name="college" id="createCollege" readonly required value="College of Computer Studies and Technology" style="background: #f8fafc; color: #334155; cursor: default;">
                     </label>
-                    <label class="field"><span>Target Funding Source</span><input name="funding_source" id="createFunding" value="Institutional Research Grant"></label>
+
                 </div>
                 <label class="field"><span>Abstract</span><textarea rows="5" name="abstract" id="createAbstract" required placeholder="State research problem, objectives, methodology, and expected institutional outcomes..."></textarea></label>
                 <label class="field"><span>Research Document (PDF, DOC, DOCX up to 15 MB)</span><input type="file" id="createFile" accept=".pdf,.doc,.docx,.zip"></label>
-                <button class="primary-btn post-btn" type="submit"><i class="ri-send-plane-line"></i> Submit to Research Coordinator</button>
+                <button class="primary-btn post-btn" type="submit"><i class="ri-send-plane-line"></i> Submit to RIUH/COORDINATOR</button>
             </form>
         </article>
     </div>
@@ -387,7 +243,7 @@
                 <div class="form-grid">
                     <label class="field"><span>Title</span><input name="title" id="resubmitTitle" maxlength="220" required></label>
                     <label class="field"><span>Researchers</span><input name="researchers" id="resubmitResearchers" required></label>
-                    <label class="field"><span>College / Department</span>
+                    <label class="field" style="grid-column: 1 / -1;"><span>College / Department</span>
                         <select name="college" id="resubmitCollege" required>
                             <option value="College of Computer Studies and Technology">College of Computer Studies and Technology</option>
                             <option value="College of Nursing and Allied Health Sciences">College of Nursing and Allied Health Sciences</option>
@@ -410,88 +266,10 @@
         </article>
     </div>
 
-    <!-- COORDINATOR ENDORSEMENT MODAL -->
-    <div class="modal" id="coordModal" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="modal-backdrop" data-close-modal></div>
-        <form class="modal-card" id="coordForm" onsubmit="handleCoordSubmit(event)" style="max-width: 620px;">
-            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2 id="coordModalHeading" style="color: #15803d;"><i class="ri-check-double-line"></i> College Research Coordinator Screening</h2>
-            <input type="hidden" id="coordProjId" name="id">
-            <p><strong id="coordProjTitle"></strong></p>
-            <label class="field"><span>Screening Remarks / Endorsement Note:</span>
-                <textarea id="coordRemarks" name="remarks" rows="3" required placeholder="Screening notes regarding methodology, college alignment, and ethical protocols..."></textarea>
-            </label>
-            <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
-                <button class="primary-btn btn-endorse" type="submit" name="coord_action" value="endorse">
-                    <i class="ri-check-line"></i> Endorse to Director
-                </button>
-                <button class="ghost-btn btn-revision" type="submit" name="coord_action" value="revision">
-                    <i class="ri-arrow-go-back-line"></i> Return for Revision
-                </button>
-                <button class="ghost-btn danger-btn btn-decline" type="submit" name="coord_action" value="decline">
-                    <i class="ri-close-circle-line"></i> Decline Proposal
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <!-- DIRECTOR EVALUATION MODAL -->
-    <div class="modal" id="dirModal" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="modal-backdrop" data-close-modal></div>
-        <form class="modal-card" id="dirForm" onsubmit="handleDirSubmit(event)" style="max-width: 620px;">
-            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2 style="color: #1d4ed8;"><i class="ri-award-line"></i> Research Director Evaluation &amp; Policy Review</h2>
-            <input type="hidden" id="dirProjId" name="id">
-            <p><strong id="dirProjTitle"></strong></p>
-            <div class="form-grid">
-                <label class="field"><span>Evaluation Rating (Score out of 100):</span>
-                    <input type="number" step="0.01" min="0" max="100" id="dirRating" name="evaluation_rating" placeholder="85.00" required>
-                </label>
-                <label class="field"><span>Approved Funding Allocation (PHP):</span>
-                    <input type="number" step="0.01" min="0" id="dirApprovedBudget" name="approved_budget" required>
-                </label>
-            </div>
-            <label class="field"><span>Evaluation &amp; Recommendation Remarks:</span>
-                <textarea id="dirRemarks" name="remarks" rows="3" required placeholder="Director evaluation remarks, technical review, and institutional priority recommendation for RIUH proposal..."></textarea>
-            </label>
-            <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
-                <button class="primary-btn btn-endorse" type="submit" name="dir_action" value="endorse">
-                    <i class="ri-checkbox-circle-line"></i> Endorse for Implementation
-                </button>
-                <button class="ghost-btn btn-revision" type="submit" name="dir_action" value="revision">
-                    <i class="ri-arrow-go-back-line"></i> Return for Revision
-                </button>
-                <button class="ghost-btn danger-btn btn-decline" type="submit" name="dir_action" value="decline">
-                    <i class="ri-close-circle-line"></i> Decline Proposal
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <!-- EXECUTIVE APPROVAL MODAL -->
-    <div class="modal" id="execModal" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="modal-backdrop" data-close-modal></div>
-        <form class="modal-card" id="execForm" onsubmit="handleExecSubmit(event)" style="max-width: 600px;">
-            <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
-            <h2 style="color: #7e22ce;"><i class="ri-checkbox-circle-line"></i> OVPRE Executive Final Approval</h2>
-            <input type="hidden" id="execProjId" name="id">
-            <p><strong id="execProjTitle"></strong></p>
-            <label class="field"><span>Executive Resolution &amp; Directives:</span>
-                <textarea id="execRemarks" name="remarks" rows="4" required>Approved for implementation under Institutional Research Program. Notice to Proceed and grant release authorized.</textarea>
-            </label>
-            <div class="modal-review-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap;">
-                <button class="primary-btn" type="submit" name="exec_action" value="approve" style="background: #16a34a;">
-                    <i class="ri-check-double-line"></i> Grant Final Approval
-                </button>
-                <button class="ghost-btn danger-btn" type="submit" name="exec_action" value="decline">Disapprove</button>
-            </div>
-        </form>
-    </div>
-
     <!-- DETAILS MODAL -->
     <div class="modal" id="detailsModal" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="modal-backdrop" data-close-modal></div>
-        <article class="modal-card" style="max-width: 660px;">
+        <article class="modal-card" style="max-width: 680px; max-height: 90vh; overflow-y: auto;">
             <button class="modal-close" type="button" data-close-modal aria-label="Close modal"><i class="ri-close-line"></i></button>
             <div class="activity-modal-head" style="margin-bottom: 12px;">
                 <span class="category-badge" id="detailStage">Research</span>
@@ -505,18 +283,21 @@
                 <div style="margin-top: 6px;" id="detailAbstractWrap"><strong>Abstract:</strong> <div id="detailAbstract" style="margin-top: 4px; line-height: 1.5; color: #334155;"></div></div>
             </div>
             <div id="detailWorkflowTrail" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;"></div>
-            <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; flex-wrap: wrap;">
+            <div id="detailWorkflowActions" style="display: none; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; padding: 12px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 14px;"></div>
+            <div style="display: flex; gap: 10px; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; flex-wrap: wrap;">
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <button type="button" class="primary-btn action-btn" onclick="openDocPreviewFromDetails()" style="background: #15803d; color: #ffffff; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
-                        <i class="ri-file-pdf-2-line"></i> <span>View PDF Document</span>
+                    <button type="button" onclick="openDocPreviewFromDetails()" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #15803d; background: #15803d; color: #ffffff; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); transition: all 0.15s ease;">
+                        <i class="ri-file-pdf-2-line" style="font-size: 0.92rem;"></i> <span>View PDF</span>
                     </button>
-                    <a id="detailDownloadBtn" href="#" download class="ghost-btn action-btn" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
-                        <i class="ri-download-line"></i> <span>Download</span>
+                    <a id="detailDownloadBtn" href="#" download style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); transition: all 0.15s ease;">
+                        <i class="ri-download-2-line" style="font-size: 0.92rem; color: #475569;"></i> <span>Download</span>
                     </a>
                 </div>
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <button type="button" class="action-btn btn-archive-natural" id="detailArchiveBtn" onclick="toggleArchiveFromDetails()"><i class="ri-download-2-line"></i> <span>Archive Proposal</span></button>
-                    <button type="button" class="modal-cancel-btn" data-close-modal>Close</button>
+                    <button type="button" id="detailArchiveBtn" onclick="toggleArchiveFromDetails()" style="height: 36px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); transition: all 0.15s ease;">
+                        <i class="ri-archive-line" style="font-size: 0.92rem;"></i> <span>Archive</span>
+                    </button>
+                    <button type="button" data-close-modal style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;">Close</button>
                 </div>
             </div>
         </article>
@@ -546,211 +327,16 @@
 
     <!-- JAVASCRIPT LOGIC ENGINE -->
     <script>
-        const initialSeed = [
-        {
-                "id": 1,
-                "title": "AI-Driven Early Crop Disease Detection for Calabarzon Farming",
-                "funding_source": "DOST-PCIEERD Research Grant",
-                "researchers": "Dr. Aris Thorne, Engr. Katrina Valdez",
-                "college": "College of Computer Studies and Technology",
-                "budget": 180000,
-                "approved_budget": 180000,
-                "stage": "Completed",
-                "status": "Approved",
-                "progress_status": "Completed",
-                "created_at": "2026-01-15",
-                "abstract": "Development and lightweight quantization of MobileNetV4 architectures deployed on Raspberry Pi 5 to classify tomato and eggplant leaf fungal blights with 96.4% precision.",
-                "coordinator_remarks": "Proposal screened and verified. Ethical clearance and college computing lab endorsement attached.",
-                "coordinator_name": "Dr. CCS Coordinator",
-                "coordinator_reviewed_at": "2026-01-18",
-                "director_remarks": "Approved under RIUH High-Impact Agricultural Technology program with evaluation rating 96.50/100.",
-                "director_name": "Dr. Aris Thorne",
-                "director_reviewed_at": "2026-01-22",
-                "evaluation_rating": "96.50",
-                "executive_remarks": "Final executive approval and budget release authorized. Phase 1 milestone set for Q2.",
-                "executive_name": "Super Administrator",
-                "executive_approved_at": "2026-01-25",
-                "document_filename": "AI_Early_Blight_Detection_Study.pdf",
-                "archived": false
-        },
-        {
-                "id": 2,
-                "title": "Pediatric Immunization Hesitancy Dynamics in Post-Pandemic Rural Households",
-                "funding_source": "DOH Health Systems Fund",
-                "researchers": "Prof. Lorna Bautista, Dr. Elena Morales",
-                "college": "College of Nursing and Allied Health Sciences",
-                "budget": 125000,
-                "approved_budget": 125000,
-                "stage": "Stage 1: Coordinator Screening",
-                "status": "Pending Coordinator Review",
-                "progress_status": "Planning",
-                "created_at": "2026-02-01",
-                "abstract": "A cross-sectional epidemiologic study investigating behavioral predictors and health literacy factors among mothers in rural Laguna communities.",
-                "coordinator_remarks": "Under active college coordinator screening. Ethical clearance review in progress.",
-                "coordinator_name": "Prof. CONAHS Coordinator",
-                "document_filename": "Pediatric_Immunization_Study.pdf",
-                "archived": false
-        },
-        {
-                "id": 3,
-                "title": "Solar-Powered Automated Rainwater Harvesting and Potability Monitoring Station",
-                "funding_source": "Institutional Research Grant",
-                "researchers": "Engr. Katrina Valdez, Engr. Mark Santos",
-                "college": "College of Engineering",
-                "budget": 220000,
-                "approved_budget": 220000,
-                "stage": "Stage 2: Director Evaluation",
-                "status": "Pending Director Review",
-                "progress_status": "Planning",
-                "created_at": "2026-02-12",
-                "abstract": "Design and deployment of smart multiparameter sensors (turbidity, pH, TDS) integrated with solar micro-controllers for local flood-prone barangays.",
-                "coordinator_remarks": "Endorsed by College Research Coordinator with high priority rating.",
-                "coordinator_name": "Engr. COE Coordinator",
-                "coordinator_reviewed_at": "2026-02-15",
-                "document_filename": "Solar_Rainwater_Harvesting_Proposal.pdf",
-                "archived": false
-        },
-        {
-                "id": 4,
-                "title": "Micro-Enterprise E-Commerce Adoption and Supply Chain Resiliency",
-                "funding_source": "DTI-University Partnership Grant",
-                "researchers": "Prof. Raymond Cruz",
-                "college": "College of Business Administration",
-                "budget": 95000,
-                "approved_budget": 95000,
-                "stage": "Completed",
-                "status": "Approved",
-                "progress_status": "Planning",
-                "created_at": "2026-02-18",
-                "abstract": "Empirical survey examining financial technology uptake, online logistics barriers, and inventory replenishment patterns among 250 local MSMEs.",
-                "coordinator_remarks": "College endorsed.",
-                "coordinator_name": "Prof. CBA Coordinator",
-                "director_remarks": "RIUH evaluation score: 94.00/100. Approved for implementation under Institutional Research Program.",
-                "director_name": "Dr. Aris Thorne",
-                "director_reviewed_at": "2026-02-22",
-                "evaluation_rating": "94.00",
-                "document_filename": "MSME_Ecommerce_Resiliency.pdf",
-                "archived": false
-        },
-        {
-                "id": 5,
-                "title": "Macro-Financial Contagion Modeling of Regional Rural Banks under High Inflation Volatility",
-                "funding_source": "BSP Research Academy Grant",
-                "researchers": "Prof. Vicente Reyes",
-                "college": "College of Business Administration",
-                "budget": 110000,
-                "approved_budget": 110000,
-                "stage": "Stage 1: Coordinator Screening",
-                "status": "Pending Coordinator Review",
-                "progress_status": "Planning",
-                "created_at": "2026-03-10",
-                "abstract": "Econometric stress-testing of 45 Calabarzon cooperative and thrift banks using Vector Autoregression (VAR) during policy rate hikes.",
-                "coordinator_remarks": "Awaiting initial statistical framework review.",
-                "coordinator_name": "Prof. CBA Coordinator",
-                "document_filename": "Rural_Bank_Contagion_Model.pdf",
-                "archived": false
-        },
-        {
-                "id": 6,
-                "title": "Clinical Efficacy of Tele-Rehabilitation Monitoring in Post-Stroke Geriatric Patients",
-                "funding_source": "DOH-PCHRD Health Research Grant",
-                "researchers": "Prof. Melissa Aquino",
-                "college": "College of Nursing and Allied Health Sciences",
-                "budget": 150000,
-                "approved_budget": 150000,
-                "stage": "Stage 1: Coordinator Screening",
-                "status": "Needs Revision",
-                "progress_status": "Planning",
-                "created_at": "2026-03-12",
-                "abstract": "Randomized control trial evaluating sensor-assisted upper limb exercise routines versus conventional clinic physiotherapy.",
-                "coordinator_remarks": "Please provide the formal Institutional Review Board (IRB) ethical clearance protocol approval before endorsement.",
-                "coordinator_name": "Prof. CONAHS Coordinator",
-                "coordinator_reviewed_at": "2026-03-14",
-                "document_filename": "Stroke_TeleRehab_Protocol.pdf",
-                "archived": false
-        },
-        {
-                "id": 7,
-                "title": "Phytoremediation Capacity of Vetiver Grass on Heavy Metal Leaching in Artisan Mining Sediments",
-                "funding_source": "DENR-ERDB Collaborative Grant",
-                "researchers": "Dr. Samuel Tan",
-                "college": "College of Arts and Sciences",
-                "budget": 98000,
-                "approved_budget": 98000,
-                "stage": "Completed",
-                "status": "Approved",
-                "progress_status": "Completed",
-                "created_at": "2025-05-18",
-                "abstract": "Field lysimeter experiment determining bio-accumulation factor of lead and mercury over an 8-month vegetative cycle.",
-                "coordinator_remarks": "Archived following publication in the Philippine Journal of Science.",
-                "document_filename": "Vetiver_Phytoremediation_Report.pdf",
-                "archived": true
-        },
-        {
-                "id": 8,
-                "title": "Smart Campus IoT Energy Consumption and Load Forecasting Monitor",
-                "funding_source": "CHED Institutional Development Grant",
-                "researchers": "Dr. Aris Thorne",
-                "college": "College of Computer Studies and Technology",
-                "budget": 140000,
-                "approved_budget": 140000,
-                "stage": "Stage 2: Director Evaluation",
-                "status": "Pending Director Review",
-                "progress_status": "Planning",
-                "created_at": "2026-02-10",
-                "abstract": "Real-time telemetry measuring sub-station electrical loads across campus academic wings with predictive LSTM neural network algorithms.",
-                "coordinator_remarks": "Endorsed with college lab facilities allocated.",
-                "coordinator_name": "Dr. CCS Coordinator",
-                "coordinator_reviewed_at": "2026-02-14",
-                "document_filename": "Smart_Campus_IoT_Proposal.pdf",
-                "archived": false
-        },
-        {
-                "id": 9,
-                "title": "Automated Hydroponics Nutrient Dosing System Using Micro-Sensor Networks",
-                "funding_source": "DOST-PCAARRD Grant",
-                "researchers": "Dr. Aris Thorne, Engr. Mark Santos",
-                "college": "College of Computer Studies and Technology",
-                "budget": 165000,
-                "approved_budget": 165000,
-                "stage": "Stage 1: Coordinator Screening",
-                "status": "Pending Coordinator Review",
-                "progress_status": "Planning",
-                "created_at": "2026-03-01",
-                "abstract": "Closed-loop feedback control system dynamically balancing EC and pH levels for urban vertical farming applications.",
-                "coordinator_remarks": "Screening in progress.",
-                "document_filename": "Hydroponics_Nutrient_Dosing_Study.pdf",
-                "archived": false
-        },
-        {
-                "id": 10,
-                "title": "Decentralized Academic Credential Verification on Ethereum Layer-2",
-                "funding_source": "Institutional Research Grant",
-                "researchers": "Dr. Aris Thorne",
-                "college": "College of Computer Studies and Technology",
-                "budget": 90000,
-                "approved_budget": 90000,
-                "stage": "Stage 1: Coordinator Screening",
-                "status": "Needs Revision",
-                "progress_status": "Planning",
-                "created_at": "2026-03-08",
-                "abstract": "Tamper-proof verifiable digital diploma issuance protocol incorporating zero-knowledge proofs for student privacy.",
-                "coordinator_remarks": "Please provide smart contract testnet audit documentation and revision of gas fee assumptions.",
-                "coordinator_name": "Dr. CCS Coordinator",
-                "coordinator_reviewed_at": "2026-03-11",
-                "document_filename": "Decentralized_Credential_Verification.pdf",
-                "archived": false
-        }
-];
+        const initialSeed = [];
         let currentTab = 'active';
         let activeDetailId = null;
 
         function getProjects() {
             try {
-                const raw = localStorage.getItem('ovpre_research_projects');
+                const raw = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length && parsed.some(item => item.title === initialSeed[0].title)) {
+                    if (Array.isArray(parsed) && parsed.length) {
                         let mutated = false;
                         const filtered = parsed.filter(item => {
                             const title = (item.title || '').trim().toUpperCase();
@@ -761,25 +347,18 @@
                             }
                             return true;
                         });
-                        filtered.forEach(item => {
-                            if (item.status === 'Pending Executive Approval') {
-                                item.status = 'Approved';
-                                item.stage = 'Completed';
-                                mutated = true;
-                            }
-                        });
-                        if (mutated) localStorage.setItem('ovpre_research_projects', JSON.stringify(filtered));
+                                                if (mutated) (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',filtered);
                         return filtered;
                     }
                 }
             } catch (e) {}
-            localStorage.setItem('ovpre_research_projects', JSON.stringify(initialSeed));
+            (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',initialSeed);
             return initialSeed;
         }
 
         function saveProjects(list) {
             try {
-                localStorage.setItem('ovpre_research_projects', JSON.stringify(list));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',list);
             } catch (e) {}
         }
 
@@ -809,7 +388,7 @@
         function getCurrentUserRole() {
             try {
                 if (window.OVPRE && OVPRE.user) return OVPRE.user().role;
-                const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+                const raw = sessionStorage.getItem('irecord_user');
                 if (raw) return JSON.parse(raw).role || 'Super Admin';
             } catch (e) {}
             return 'Super Admin';
@@ -818,7 +397,7 @@
         function getCurrentUserFullname() {
             try {
                 if (window.OVPRE && OVPRE.user) return OVPRE.user().fullname;
-                const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+                const raw = sessionStorage.getItem('irecord_user');
                 if (raw) return JSON.parse(raw).fullname || 'Super Administrator';
             } catch (e) {}
             return 'Super Administrator';
@@ -826,7 +405,7 @@
 
         function getCurrentUserObj() {
             try {
-                const raw = localStorage.getItem('irecord_user') || sessionStorage.getItem('irecord_user');
+                const raw = sessionStorage.getItem('irecord_user');
                 if (raw) return JSON.parse(raw);
             } catch (e) {}
             return { id: 1, username: 'admin', fullname: 'Super Administrator', role: 'Super Admin' };
@@ -842,8 +421,9 @@
             if (s.includes('cba') || s.includes('business')) return 'CBA';
             if (s.includes('cte') || s.includes('teacher education')) return 'CTE';
             if (s.includes('cthm') || s.includes('tourism') || s.includes('hospitality')) return 'CTHM';
-            if (s.includes('cpag') || s.includes('public administration') || s.includes('governance') || s.includes('coa') || s.includes('accountancy')) return 'CPAG';
-            if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CPE';
+            if (s.includes('coa') || s.includes('accountancy')) return 'COA';
+            if (s.includes('cpag') || s.includes('public administration') || s.includes('governance')) return 'CPAG';
+            if (s.includes('chk') || s.includes('human kinetics') || s.includes('cpe') || s.includes('physical education')) return 'CHK';
             return s.trim().toUpperCase();
         }
 
@@ -851,6 +431,7 @@
             const userDept = normalizeDepartmentCode((u && (u.department || u.college)) || '');
             if (!userDept) return true;
             const propDept = normalizeDepartmentCode(p.department_code || p.college || '');
+            if (!propDept) return true;
             return propDept === userDept;
         }
 
@@ -859,7 +440,7 @@
             if (u.is_registered === true) return true;
             if (u.is_demo === true) return false;
             try {
-                const regList = JSON.parse(localStorage.getItem('irecord_registered_users') || '[]');
+                const regList = JSON.parse('[]');
                 if (regList.some(r =>
                     (u.id && r.id && String(r.id) === String(u.id)) ||
                     (u.username && r.username && r.username.toLowerCase() === u.username.toLowerCase()) ||
@@ -885,44 +466,18 @@
             { value: 'College of Arts and Sciences', code: 'CAS' },
             { value: 'College of Teacher Education', code: 'CTE' },
             { value: 'College of Tourism and Hospitality Management', code: 'CTHM' },
-            { value: 'College of Public Administration and Governance', code: 'CPAG' },
-            { value: 'College of Physical Education', code: 'CPE' },
+            { value: 'College of Accountancy', code: 'COA' },
+            { value: 'College of Human Kinetics', code: 'CHK' },
             { value: 'Office of the Vice President for Research and Extension', code: 'OVPRE' }
         ];
 
         function filterCollegeOptionsForUser(u) {
-            const colSelect = document.getElementById('createCollege');
-            if (!colSelect) return;
+            const colEl = document.getElementById('createCollege');
+            if (!colEl) return;
             const userDeptCode = normalizeDepartmentCode((u && (u.department || u.college)) || '');
-            
-            colSelect.innerHTML = '';
-            if (userDeptCode) {
-                // If user belongs to a department (e.g. CCST faculty), show ONLY their department!
-                const matched = ALL_COLLEGES_MAP.filter(c => c.code === userDeptCode);
-                if (matched.length > 0) {
-                    matched.forEach(c => {
-                        const opt = document.createElement('option');
-                        opt.value = c.value;
-                        opt.textContent = c.value;
-                        opt.selected = true;
-                        colSelect.appendChild(opt);
-                    });
-                } else {
-                    const opt = document.createElement('option');
-                    opt.value = u.department || u.college;
-                    opt.textContent = u.department || u.college;
-                    opt.selected = true;
-                    colSelect.appendChild(opt);
-                }
-            } else {
-                // If user has no specific department (e.g. general admin), show all
-                ALL_COLLEGES_MAP.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c.value;
-                    opt.textContent = c.value;
-                    colSelect.appendChild(opt);
-                });
-            }
+            const matched = userDeptCode ? ALL_COLLEGES_MAP.find(c => c.code === userDeptCode) : null;
+            const deptLabel = (matched && matched.value) || (u && (u.department || u.college)) || 'Office of the Vice President for Research and Extension';
+            colEl.value = deptLabel;
         }
 
         function openCreateProposalModal() {
@@ -955,6 +510,9 @@
             const myName = (u.fullname || '').trim().toLowerCase();
 
             // 1. Strict account-level ownership check for any submitted proposal
+            if (p.from_supabase && (u.role === 'Faculty Researcher' || u.role === 'Researcher')) {
+                if (!/^\d+$/.test(myId) || (!p.submitted_by_username && !p.submitted_by_email && (!p.submitted_by_id || String(p.submitted_by_id) === myId))) return true;
+            }
             if (p.submitted_by_id || p.submitted_by_username || p.submitted_by_email) {
                 if (myId && p.submitted_by_id && String(p.submitted_by_id) === myId) return true;
                 if (myUsername && p.submitted_by_username && String(p.submitted_by_username).toLowerCase() === myUsername) return true;
@@ -974,6 +532,22 @@
             const createdBy = (p.created_by || '').toLowerCase();
             if (myName && (researchers.includes(myName) || createdBy.includes(myName))) return true;
             if ((myName === 'prof. juan dela cruz' || myName.includes('thorne')) && [1, 8, 9, 10].includes(Number(p.id))) return true;
+            return false;
+        }
+
+        function canModifyResearchArchive(p) {
+            if (!p) return false;
+            const userRole = getCurrentUserRole();
+            if (userRole === 'Super Admin' || userRole === 'OVPRE Admin' || userRole === 'Research Director') {
+                return true;
+            }
+            if (userRole === 'Research Coordinator' || userRole === 'COUNCIL Research') {
+                return isSameDepartment(p, getCurrentUserObj()) || isMyProposal(p);
+            }
+            if (userRole === 'Faculty Researcher' || userRole === 'Researcher') {
+                const st = String(p.status || 'Pending Coordinator Review');
+                return isMyProposal(p) && ['Draft', 'Pending Coordinator Review', 'Needs Revision'].includes(st);
+            }
             return false;
         }
 
@@ -999,15 +573,16 @@
             const isOVPREAdmin = (userRole === 'OVPRE Admin');
             const isExecutive = isSuperAdmin || isOVPREAdmin;
             const isCoordinator = (userRole === 'Research Coordinator');
+            const isCouncil = (userRole === 'COUNCIL Research');
             const isDirector = (userRole === 'Research Director');
             const isFaculty = (userRole === 'Faculty Researcher' || userRole === 'Researcher');
             const userDeptCode = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
 
-            // Faculty see ONLY their own submitted papers; Coordinators see ONLY their assigned department's papers!
+            // Faculty see ONLY their own submitted papers; Coordinators & COUNCIL see ONLY their assigned college's papers!
             let scopedAll = all;
             if (isFaculty) {
                 scopedAll = all.filter(isMyProposal);
-            } else if (isCoordinator) {
+            } else if (isCoordinator || isCouncil) {
                 scopedAll = all.filter(p => isSameDepartment(p, currentUser));
             }
 
@@ -1016,10 +591,10 @@
             document.getElementById('activeCount').textContent = activeList.length;
             document.getElementById('archivedCount').textContent = archivedList.length;
 
-            // System Admin and Coordinators cannot submit proposals - hide submit button for Admin / Executive / Coordinator
+            // Faculty and RIUH/COORDINATOR can submit proposals; hide submit button for Admin / Director / COUNCIL
             const submitBtn = document.getElementById('btnSubmitProposal');
             if (submitBtn) {
-                submitBtn.style.display = (isExecutive || isCoordinator || isDirector) ? 'none' : 'inline-flex';
+                submitBtn.style.display = (isExecutive || isDirector || isCouncil) ? 'none' : 'inline-flex';
             }
 
             const myActiveList = activeList.filter(isMyProposal);
@@ -1059,7 +634,7 @@
                     banner.innerHTML = `
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
                             <i class="ri-user-star-fill" style="color: #2563eb; font-size: 1.15rem;"></i>
-                            <span>Your <strong>${currentTab === 'active' ? myActiveList.length : myArchivedList.length}</strong> ${(currentTab === 'active' ? myActiveList.length : myArchivedList.length) === 1 ? 'submission has' : 'submissions have'} been routed to the <strong>${userDeptCode || 'CCST'} Research Coordinator</strong>.</span>
+                            <span>Your <strong>${currentTab === 'active' ? myActiveList.length : myArchivedList.length}</strong> ${(currentTab === 'active' ? myActiveList.length : myArchivedList.length) === 1 ? 'submission has' : 'submissions have'} been routed to the <strong>${userDeptCode || 'CCST'} RIUH/COORDINATOR</strong>.</span>
                         </div>
                     `;
                 }
@@ -1068,8 +643,18 @@
                     banner.style.display = 'flex';
                     banner.innerHTML = `
                         <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
-                            <i class="ri-building-2-fill" style="color: #7c3aed; font-size: 1.15rem;"></i>
-                            <span>Department Coordinator View (<strong>${userDeptCode || 'Assigned College'}</strong> — ${OVPRE.h(currentUser.fullname || 'Coordinator')}): Showing proposals submitted exclusively under <strong>${OVPRE.h(currentUser.department || userDeptCode)}</strong> (<strong>${currentTab === 'active' ? activeList.length : archivedList.length}</strong> found)</span>
+                            <i class="ri-building-2-fill" style="color: #15803d; font-size: 1.15rem;"></i>
+                            <span>RIUH/COORDINATOR View (<strong>${userDeptCode || 'Assigned College'}</strong> — ${OVPRE.h(currentUser.fullname || 'Coordinator')}): Screen faculty proposals &amp; submit PDFs to <strong>${userDeptCode || 'College'} COUNCIL Research</strong> (<strong>${currentTab === 'active' ? activeList.length : archivedList.length}</strong> found)</span>
+                        </div>
+                    `;
+                }
+            } else if (isCouncil) {
+                if (banner) {
+                    banner.style.display = 'flex';
+                    banner.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
+                            <i class="ri-shield-check-fill" style="color: #7c3aed; font-size: 1.15rem;"></i>
+                            <span>COUNCIL Research View (<strong>${userDeptCode || 'Assigned College'}</strong> — ${OVPRE.h(currentUser.fullname || 'COUNCIL')}): Review &amp; approve Coordinator-endorsed and Coordinator-submitted proposals before forwarding to the <strong>Research Director</strong> (<strong>${currentTab === 'active' ? activeList.length : archivedList.length}</strong> found)</span>
                         </div>
                     `;
                 }
@@ -1115,50 +700,17 @@
                     const docName = p.document_filename || (p.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
                     let actionsHtml = '';
                     if (currentTab === 'active') {
-                        let workflowBtns = '';
-
-                        // Stage 1: STRICTLY College Coordinator ONLY (No override)
-                        if (isCoordinator && isSameDepartment(p, currentUser) && ['Pending Coordinator Review', 'Pending', 'Under Review'].includes(pStatus)) {
-                            workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openCoordModal(${p.id}, false)" style="background: #15803d; color: #fff;" title="Endorse proposal to Research Director">
-                                    <i class="ri-check-double-line"></i><span>Endorse</span>
-                                </button>
-                                <button class="ghost-btn action-btn" type="button" onclick="openCoordModal(${p.id}, true)" style="color: #c2410c; border: 1px solid #fed7aa; background: #fff7ed;" title="Return to faculty for revision">
-                                    <i class="ri-arrow-go-back-line"></i><span>Revision</span>
-                                </button>
-                            `;
-                        }
-                        // Stage 2: STRICTLY Research Director ONLY (No override)
-                        else if (isDirector && ['Pending Director Review', 'Under Review'].includes(pStatus)) {
-                            workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openDirModal(${p.id})" style="background: #1d4ed8; color: #fff;" title="Director Policy Evaluation & Recommendation">
-                                    <i class="ri-award-line"></i><span>Evaluate</span>
-                                </button>
-                            `;
-                        }
-
-                        // Revision: STRICTLY Faculty Proponent ONLY (No override)
-                        else if (isFaculty && isMyProposal(p) && pStatus === 'Needs Revision') {
-                            workflowBtns += `
-                                <button class="primary-btn action-btn" type="button" onclick="openResubmitModal(${p.id})" style="background: #0284c7; color: #fff;" title="Review comments and resubmit revised proposal">
-                                    <i class="ri-refresh-line"></i><span>Resubmit</span>
-                                </button>
-                            `;
-                        }
-
                         actionsHtml = `
-                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                                ${workflowBtns}
-                                <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(${p.id})" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;">
-                                    <i class="ri-eye-line"></i><span>Details</span>
-                                </button>
+                            <div style="display: flex; align-items: center; justify-content: center;">
+                                <button type="button" onclick="openDetailsModal(${p.id})" style="height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);" onmouseover="this.style.borderColor='#15803d'; this.style.color='#15803d'; this.style.background='#f0fdf4';" onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='#334155'; this.style.background='#ffffff';"><i class="ri-eye-line" style="font-size: 0.88rem;"></i><span>Details</span></button>
                             </div>
                         `;
                     } else {
+                        const allowRestore = canModifyResearchArchive(p);
                         actionsHtml = `
-                            <div style="display: flex; gap: 6px;">
-                                <button class="ghost-btn action-btn" type="button" onclick="restoreProject(${p.id})"><i class="ri-arrow-go-back-line"></i><span>Restore</span></button>
-                                <button class="ghost-btn action-btn" type="button" onclick="openDetailsModal(${p.id})" style="color: #15803d; border: 1px solid #bbf7d0; background: #f0fdf4; font-weight: 600;"><i class="ri-eye-line"></i><span>Details</span></button>
+                            <div style="display: flex; gap: 6px; align-items: center; justify-content: center;">
+                                ${allowRestore ? `<button class="ghost-btn action-btn" type="button" onclick="restoreProject(${p.id})"><i class="ri-arrow-go-back-line"></i><span>Restore</span></button>` : ''}
+                                <button type="button" onclick="openDetailsModal(${p.id})" style="height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);" onmouseover="this.style.borderColor='#15803d'; this.style.color='#15803d'; this.style.background='#f0fdf4';" onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='#334155'; this.style.background='#ffffff';"><i class="ri-eye-line" style="font-size: 0.88rem;"></i><span>Details</span></button>
                             </div>
                         `;
                     }
@@ -1206,7 +758,7 @@
             }
         }
 
-        window.handleBulkResearchSubmit = function(e) {
+        window.handleBulkResearchSubmit = async function(e) {
             e.preventDefault();
             const checkedBoxes = Array.from(document.querySelectorAll('#researchProjectsTable [data-row-select]:checked'));
             const ids = checkedBoxes.map(c => Number(c.value));
@@ -1219,27 +771,40 @@
             const all = getProjects();
 
             if (action === 'delete') {
+                const userRole = getCurrentUserRole();
+                if (userRole !== 'Super Admin' && userRole !== 'OVPRE Admin') {
+                    OVPRE.toast('Only OVPRE Executive Admins can permanently delete research proposals.', 'error');
+                    return;
+                }
                 const remaining = all.filter(p => !ids.includes(Number(p.id)));
                 saveProjects(remaining);
-                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                    ids.forEach(id => {
-                        try { if (OVPRE_SUPABASE.deleteResearchProject) OVPRE_SUPABASE.deleteResearchProject(id); } catch (err) {}
-                    });
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && OVPRE_SUPABASE.deleteResearchProject) {
+                    await Promise.all(ids.map(id => OVPRE_SUPABASE.deleteResearchProject(id).catch(() => null)));
                 }
                 OVPRE.toast(`${ids.length} proposal(s) permanently deleted.`, 'success');
                 renderTable();
                 return;
             }
 
-            ids.forEach(id => {
+            const targetArchived = (action === 'archive');
+            let updatedCount = 0;
+            let firstError = '';
+            for (const id of ids) {
                 const item = all.find(p => p.id === id);
-                if (item) item.archived = (action === 'archive');
-                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                    OVPRE_SUPABASE.archiveResearchProject(id, action === 'archive');
+                const res = await persistProposalArchiveFlag(item, targetArchived);
+                if (res.ok) {
+                    updatedCount++;
+                } else if (!firstError && res.message) {
+                    firstError = res.message;
                 }
-            });
+            }
             saveProjects(all);
-            OVPRE.toast(action === 'archive' ? `${ids.length} proposal(s) archived successfully.` : `${ids.length} proposal(s) restored to active proposals.`, 'success');
+            if (updatedCount > 0) {
+                const msg = action === 'archive' ? `${updatedCount} proposal(s) archived successfully.` : `${updatedCount} proposal(s) restored to active proposals.`;
+                OVPRE.toast(firstError ? `${msg} Some selected items were skipped.` : msg, firstError ? 'warning' : 'success');
+            } else if (firstError) {
+                OVPRE.toast(firstError, 'error');
+            }
             renderTable();
         };
 
@@ -1263,7 +828,8 @@
                 return;
             }
             const college = document.getElementById('createCollege').value;
-            const funding = document.getElementById('createFunding').value.trim();
+            const createFundingInput = document.getElementById('createFunding');
+            const funding = createFundingInput ? createFundingInput.value.trim() : '';
             const budgetInput = document.getElementById('createBudget');
             const budget = budgetInput ? (parseFloat(budgetInput.value) || 0) : 0;
             const abstract = document.getElementById('createAbstract').value.trim();
@@ -1271,16 +837,26 @@
             const file = fileInput && fileInput.files && fileInput.files[0];
 
             let docFilename = file ? file.name : (title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
-            let docUrl = '';
+            let docUrl = ''; let docId = null;
 
             if (file && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
                     const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'research');
-                    if (uploadRes && uploadRes.url) {
+                    if (!uploadRes || !uploadRes.path) {
+                        OVPRE.toast('File upload failed: ' + (OVPRE_SUPABASE.lastError || 'Check storage permissions and try again.'), 'error');
+                        return;
+                    }
+                    if (typeof OVPRE_SUPABASE.createDocument === 'function') {
+                        const cd = await OVPRE_SUPABASE.createDocument({ title, category_id: 1, description: abstract, author: researchers, department: college, filename: uploadRes.path, original_filename: file.name, status: 'Pending' });
+                        if (cd && cd.id) docId = cd.id;
+                    }
+                    if (uploadRes.url) {
                         docUrl = uploadRes.url;
                     }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] File upload error:', e);
+                    OVPRE.toast('File upload error: ' + (e.message || 'Unable to upload file.'), 'error');
+                    return;
                 }
             }
 
@@ -1288,6 +864,11 @@
             const newId = (all.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0)) + 1;
 
             const currentUser = getCurrentUserObj();
+            const submitRole = getCurrentUserRole();
+            if (!file && !docId && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && typeof OVPRE_SUPABASE.createDocument === 'function') { try { const cd2 = await OVPRE_SUPABASE.createDocument({ title, category_id: 1, description: abstract, author: researchers, department: college, filename: 'summary/' + docFilename, original_filename: docFilename, status: 'Pending' }); if (cd2 && cd2.id) docId = cd2.id; } catch (e) {} }
+            const isCoordSubmit = (submitRole === 'Research Coordinator');
+            const initialStage = isCoordSubmit ? 'Stage 2: Council Review' : 'Stage 1: Coordinator Screening';
+            const initialStatus = isCoordSubmit ? 'Pending Council Review' : 'Pending Coordinator Review';
             const newProposal = {
                 id: newId,
                 title,
@@ -1297,12 +878,13 @@
                 funding_source: funding,
                 budget,
                 approved_budget: budget,
-                stage: "Stage 1: Coordinator Screening",
-                status: "Pending Coordinator Review",
+                stage: initialStage,
+                status: initialStatus,
                 progress_status: "Planning",
                 created_at: new Date().toISOString().slice(0, 10),
                 abstract,
                 document_filename: docFilename,
+                document_id: docId,
                 document_url: docUrl,
                 submitted_by_id: currentUser.id || '',
                 submitted_by_username: (currentUser.username || '').toLowerCase(),
@@ -1316,7 +898,9 @@
 
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
-                    await OVPRE_SUPABASE.createResearchProject(newProposal);
+                    const created = await OVPRE_SUPABASE.createResearchProject(newProposal);
+                    if (created && created.id) { newProposal.id = created.id; saveProjects(all); }
+                    else if (OVPRE_SUPABASE.lastError) { all.shift(); saveProjects(all); OVPRE.toast('Cloud save failed: ' + OVPRE_SUPABASE.lastError, 'error'); return; }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] create error:', e);
                 }
@@ -1327,15 +911,17 @@
             if (typeof initResearchersRepeater === 'function') {
                 initResearchersRepeater();
             }
-            const routedDept = normalizeDepartmentCode(college || currentUser.department || 'CCST') || 'College'; OVPRE.toast('Research proposal submitted successfully! Routed exclusively to ' + routedDept + ' Research Coordinator.', 'success');
+            const routedDept = normalizeDepartmentCode(college || currentUser.department || 'CCST') || 'College';
+            const routedTarget = isCoordSubmit ? (routedDept + ' COUNCIL Research') : (routedDept + ' RIUH/COORDINATOR');
+            OVPRE.toast('Research proposal submitted successfully! Routed to ' + routedTarget + '.', 'success');
             renderTable();
         }
 
-        // --- FACULTY RESUBMIT MODAL & HANDLER ---
+        // --- FACULTY / COORDINATOR RESUBMIT MODAL & HANDLER ---
         function openResubmitModal(id) {
             const userRole = getCurrentUserRole();
-            if (userRole !== 'Faculty Researcher' && userRole !== 'Researcher') {
-                OVPRE.toast('Access Denied: Only faculty proponents can resubmit proposals.', 'error');
+            if (userRole !== 'Faculty Researcher' && userRole !== 'Researcher' && userRole !== 'Research Coordinator') {
+                OVPRE.toast('Access Denied: Only proponents can resubmit proposals.', 'error');
                 return;
             }
 
@@ -1363,12 +949,16 @@
         async function handleResubmitResearchProposal(event) {
             event.preventDefault();
             const userRole = getCurrentUserRole();
-            if (userRole !== 'Faculty Researcher' && userRole !== 'Researcher') {
-                OVPRE.toast('Access Denied: Only faculty proponents can resubmit proposals.', 'error');
+            if (userRole !== 'Faculty Researcher' && userRole !== 'Researcher' && userRole !== 'Research Coordinator') {
+                OVPRE.toast('Access Denied: Only proponents can resubmit proposals.', 'error');
                 return;
             }
 
             const id = Number(document.getElementById('resubmitProjId').value);
+            const all = getProjects();
+            const p = all.find(item => item.id === id);
+            if (!p) return;
+
             const title = document.getElementById('resubmitTitle').value.trim();
             const researchers = document.getElementById('resubmitResearchers').value.trim();
             const college = document.getElementById('resubmitCollege').value;
@@ -1379,27 +969,34 @@
             const fileInput = document.getElementById('resubmitFile');
             const file = fileInput && fileInput.files && fileInput.files[0];
 
-            const all = getProjects();
-            const p = all.find(item => item.id === id);
-            if (!p) return;
-
             let docFilename = p.document_filename;
-            let docUrl = p.document_url || '';
+            let docUrl = p.document_url || ''; let docId = p.document_id || null;
 
             if (file) {
                 docFilename = file.name;
                 if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                     try {
                         const uploadRes = await OVPRE_SUPABASE.uploadDocument(file, 'research');
-                        if (uploadRes && uploadRes.url) {
+                        if (!uploadRes || !uploadRes.path) {
+                            OVPRE.toast('File upload failed: ' + (OVPRE_SUPABASE.lastError || 'Check storage permissions and try again.'), 'error');
+                            return;
+                        }
+                        if (typeof OVPRE_SUPABASE.createDocument === 'function') {
+                            const cd = await OVPRE_SUPABASE.createDocument({ title, category_id: 1, description: abstract, author: researchers, department: college, filename: uploadRes.path, original_filename: file.name, status: 'Pending' });
+                            if (cd && cd.id) docId = cd.id;
+                        }
+                        if (uploadRes.url) {
                             docUrl = uploadRes.url;
                         }
                     } catch (e) {
                         console.warn('[OVPRE Supabase] File upload error:', e);
+                        OVPRE.toast('File upload error: ' + (e.message || 'Unable to upload file.'), 'error');
+                        return;
                     }
                 }
             }
 
+            const prevSnapshot = Object.assign({}, p);
             p.title = title;
             p.researchers = researchers;
             p.college = college;
@@ -1408,292 +1005,228 @@
             p.approved_budget = budget;
             p.abstract = abstract;
             p.document_filename = docFilename;
+            p.document_id = docId;
             p.document_url = docUrl;
-            p.status = 'Pending Coordinator Review';
-            p.stage = 'Stage 1: Coordinator Screening';
+            const resubmitRole = getCurrentUserRole();
+            const isCoordResubmit = (resubmitRole === 'Research Coordinator');
+            const nextStatus = isCoordResubmit ? 'Pending Council Review' : 'Pending Coordinator Review';
+            const nextStage = isCoordResubmit ? 'Stage 2: Council Review' : 'Stage 1: Coordinator Screening';
+            p.status = nextStatus;
+            p.stage = nextStage;
             p.resubmitted_at = new Date().toISOString().slice(0, 10);
-
-            saveProjects(all);
 
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
-                    await OVPRE_SUPABASE.updateResearchProject(p.id, {
+                    const updated = await OVPRE_SUPABASE.updateResearchProject(p.id, {
                         title,
                         researchers,
                         abstract,
                         funding_source: funding,
-                        status: 'Pending Coordinator Review',
-                        workflow_stage: 'Stage 1: Coordinator Screening',
+                        document_id: docId || null,
+                        status: nextStatus,
+                        workflow_stage: nextStage,
                         status_remarks: 'Revised and resubmitted by proponent'
                     });
+                    if (!updated) {
+                        Object.assign(p, prevSnapshot);
+                        saveProjects(all);
+                        OVPRE.toast('Unable to save revised proposal to the server. Please try again.', 'error');
+                        return;
+                    }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] update error:', e);
+                    Object.assign(p, prevSnapshot);
+                    saveProjects(all);
+                    OVPRE.toast('Unable to save revised proposal to the server. Please try again.', 'error');
+                    return;
                 }
             }
+
+            saveProjects(all);
 
             OVPRE.closeModal('resubmitResearchModal');
-            OVPRE.toast('Revised research proposal resubmitted to College Coordinator successfully!', 'success');
+            OVPRE.toast('Revised research proposal resubmitted to ' + (isCoordResubmit ? 'COUNCIL Research' : 'College Coordinator') + ' successfully!', 'success');
             renderTable();
         }
 
-        // --- COORDINATOR SCREENING (STRICTLY DEPARTMENT-SCOPED) ---
-        function openCoordModal(id, isRevisionOnly) {
+        // --- UNIFIED INLINE WORKFLOW REVIEW & APPROVAL (Inside Details Modal) ---
+        async function submitInlineWorkflowAction(stage, decision) {
+            if (!activeDetailId) return;
             const userRole = getCurrentUserRole();
             const currentUser = getCurrentUserObj();
-            if (userRole !== 'Research Coordinator') {
-                OVPRE.toast('Access Denied: Only College Research Coordinators can screen proposals.', 'error');
-                return;
-            }
-
             const all = getProjects();
-            const p = all.find(item => item.id === Number(id));
+            const p = all.find(item => item.id === Number(activeDetailId));
             if (!p) return;
 
-            if (!isSameDepartment(p, currentUser)) {
-                const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
-                OVPRE.toast('Access Denied: Only the assigned ' + propDept + ' Research Coordinator can screen or approve this proposal.', 'error');
-                return;
-            }
-
-            const coordDept = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
-            document.getElementById('coordProjId').value = p.id;
-            document.getElementById('coordProjTitle').textContent = p.title;
-            document.getElementById('coordRemarks').value = p.coordinator_remarks || '';
-
-            const heading = document.getElementById('coordModalHeading');
-            if (heading) {
-                if (isRevisionOnly) {
-                    heading.style.color = '#c2410c';
-                    heading.innerHTML = `<i class="ri-arrow-go-back-line"></i> Return Proposal for Revision (${coordDept || 'College'} Coordinator)`;
-                } else {
-                    heading.style.color = '#15803d';
-                    heading.innerHTML = `<i class="ri-check-double-line"></i> ${coordDept || 'College'} Research Coordinator Screening`;
-                }
-            }
-            OVPRE.openModal('coordModal');
-        }
-
-        async function handleCoordSubmit(event) {
-            event.preventDefault();
-            const userRole = getCurrentUserRole();
-            const currentUser = getCurrentUserObj();
-            if (userRole !== 'Research Coordinator') {
-                OVPRE.toast('Access Denied: Only College Research Coordinators can screen proposals.', 'error');
-                return;
-            }
-
-            const submitter = event.submitter;
-            const action = submitter ? submitter.value : 'endorse';
-            const id = Number(document.getElementById('coordProjId').value);
-            const remarks = document.getElementById('coordRemarks').value.trim();
-
-            const all = getProjects();
-            const p = all.find(item => item.id === id);
-            if (!p) return;
-
-            if (!isSameDepartment(p, currentUser)) {
-                const propDept = normalizeDepartmentCode(p.department_code || p.college) || 'that college';
-                OVPRE.toast('Access Denied: Only the assigned ' + propDept + ' Research Coordinator can screen or approve this proposal.', 'error');
-                return;
-            }
-
-            const coordDept = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
+            const remarksEl = document.getElementById('inlineReviewRemarks');
+            const remarks = (remarksEl ? remarksEl.value : '').trim();
             const fullname = currentUser.fullname || getCurrentUserFullname();
-            p.coordinator_remarks = remarks;
-            p.coordinator_name = fullname + (coordDept ? ` (${coordDept} Coordinator)` : '');
-            p.coordinator_reviewed_at = new Date().toISOString().slice(0, 10);
+            const deptCode = normalizeDepartmentCode(currentUser.department || currentUser.college || '');
+            const isApprove = (decision === 'approve');
+            const today = new Date().toISOString().slice(0, 10);
 
-            let supabaseUpdates = {
-                status_remarks: remarks
-            };
+            const defaultApproveNote = stage === 'coord'
+                ? ('Endorsed by ' + (deptCode || 'College') + ' Coordinator.')
+                : stage === 'council'
+                    ? ('Approved and endorsed by ' + (deptCode || 'College') + ' COUNCIL Research.')
+                    : stage === 'dir'
+                        ? 'Evaluated and endorsed by Research Director.'
+                        : 'Granted Final Executive Approval.';
+            const prevSnapshot = Object.assign({}, p);
+            const resolvedRemarks = remarks || (isApprove ? defaultApproveNote : 'Proposal declined during review.');
+            let supabaseUpdates = { status_remarks: resolvedRemarks };
 
-            if (action === 'endorse') {
-                p.status = 'Pending Director Review';
-                p.stage = 'Stage 2: Director Evaluation';
-                supabaseUpdates.status = 'Pending Director Review';
-                supabaseUpdates.workflow_stage = 'Stage 2: Director Evaluation';
-                OVPRE.toast(`Endorsed by ${coordDept || 'College'} Research Coordinator to Research Director!`, 'success');
-            } else if (action === 'revision') {
-                p.status = 'Needs Revision';
-                p.stage = 'Stage 1: Coordinator Screening';
-                supabaseUpdates.status = 'Needs Revision';
-                supabaseUpdates.workflow_stage = 'Stage 1: Coordinator Screening';
-                OVPRE.toast(`Returned to ${coordDept || 'college'} faculty proponent for revision.`, 'info');
-            } else if (action === 'decline') {
-                p.status = 'Declined';
-                p.stage = 'Terminated';
-                supabaseUpdates.status = 'Declined';
-                supabaseUpdates.workflow_stage = 'Terminated';
-                OVPRE.toast(`Proposal declined at ${coordDept || 'college'} screening stage.`, 'error');
+
+            if (stage === 'coord') {
+                if (userRole !== 'Research Coordinator' || !isSameDepartment(p, currentUser)) {
+                    OVPRE.toast('Access Denied: Only the assigned college RIUH/COORDINATOR can review this proposal.', 'error');
+                    return;
+                }
+                p.coordinator_remarks = resolvedRemarks;
+                p.coordinator_name = fullname + (deptCode ? ` (${deptCode} Coordinator)` : '');
+                p.coordinator_reviewed_at = today;
+                if (isApprove) {
+                    p.status = 'Pending Council Review';
+                    p.stage = 'Stage 2: Council Review';
+                    supabaseUpdates.status = 'Pending Council Review';
+                    supabaseUpdates.workflow_stage = 'Stage 2: Council Review';
+                    OVPRE.toast(`Endorsed by ${deptCode || 'College'} RIUH/COORDINATOR to COUNCIL Research!`, 'success');
+                } else {
+                    p.status = 'Declined';
+                    p.stage = 'Terminated';
+                    supabaseUpdates.status = 'Declined';
+                    supabaseUpdates.workflow_stage = 'Terminated';
+                    OVPRE.toast('Proposal declined at coordinator screening stage.', 'error');
+                }
+            } else if (stage === 'council') {
+                if (userRole !== 'COUNCIL Research' || !isSameDepartment(p, currentUser)) {
+                    OVPRE.toast('Access Denied: Only the assigned college COUNCIL Research can review this proposal.', 'error');
+                    return;
+                }
+                p.council_remarks = resolvedRemarks;
+                p.council_name = fullname + (deptCode ? ` (${deptCode} COUNCIL)` : '');
+                p.council_reviewed_at = today;
+                if (isApprove) {
+                    p.status = 'Pending Director Review';
+                    p.stage = 'Stage 3: Director Evaluation';
+                    supabaseUpdates.status = 'Pending Director Review';
+                    supabaseUpdates.workflow_stage = 'Stage 3: Director Evaluation';
+                    OVPRE.toast(`Approved by ${deptCode || 'College'} COUNCIL Research and endorsed to Research Director!`, 'success');
+                } else {
+                    p.status = 'Declined';
+                    p.stage = 'Terminated';
+                    supabaseUpdates.status = 'Declined';
+                    supabaseUpdates.workflow_stage = 'Terminated';
+                    OVPRE.toast('Proposal declined by COUNCIL Research.', 'error');
+                }
+            } else if (stage === 'dir') {
+                if (userRole !== 'Research Director') {
+                    OVPRE.toast('Access Denied: Only the Research Director can evaluate proposals.', 'error');
+                    return;
+                }
+                const ratingEl = document.getElementById('inlineDirRating');
+                const budgetEl = document.getElementById('inlineDirBudget');
+                const rating = ratingEl ? ratingEl.value : '88.50';
+                const appBudget = budgetEl ? (parseFloat(budgetEl.value) || 0) : (p.approved_budget || p.budget || 0);
+                p.evaluation_rating = rating;
+                p.approved_budget = appBudget;
+                p.director_remarks = resolvedRemarks;
+                p.director_name = fullname || 'Research Director';
+                p.director_reviewed_at = today;
+                supabaseUpdates.grant_amount = appBudget;
+                supabaseUpdates.aihr_score = parseFloat(rating) || null;
+                supabaseUpdates.director_remarks = resolvedRemarks;
+                supabaseUpdates.director_name = p.director_name;
+                supabaseUpdates.director_reviewed_at = today;
+                if (isApprove) {
+                    p.status = 'Pending Executive Approval';
+                    p.stage = 'Stage 4: Super Admin Final Approval';
+                    supabaseUpdates.status = 'Pending Executive Approval';
+                    supabaseUpdates.workflow_stage = 'Stage 4: Super Admin Final Approval';
+                    OVPRE.toast('Approved by Research Director and endorsed to Admin for Final Approval!', 'success');
+                } else {
+                    p.status = 'Declined';
+                    p.stage = 'Terminated';
+                    supabaseUpdates.status = 'Declined';
+                    supabaseUpdates.workflow_stage = 'Terminated';
+                    OVPRE.toast('Proposal declined by Research Director.', 'error');
+                }
+            } else if (stage === 'exec') {
+                if (userRole !== 'Super Admin' && userRole !== 'OVPRE Admin') {
+                    OVPRE.toast('Access Denied: Only Executive Administration can grant final approval.', 'error');
+                    return;
+                }
+                const finalRemark = resolvedRemarks;
+                p.executive_remarks = finalRemark;
+                p.executive_name = fullname || 'Super Administrator';
+                p.executive_approved_at = today;
+                supabaseUpdates.status_remarks = finalRemark;
+                supabaseUpdates.executive_remarks = finalRemark;
+                supabaseUpdates.executive_name = p.executive_name;
+                supabaseUpdates.executive_approved_at = today;
+                if (isApprove) {
+                    p.status = 'Approved';
+                    p.stage = 'Completed';
+                    p.progress_status = 'Ongoing';
+                    supabaseUpdates.status = 'Approved';
+                    supabaseUpdates.workflow_stage = 'Completed';
+                    supabaseUpdates.progress_status = 'Ongoing';
+                    OVPRE.toast('Final Executive Approval granted! Proposal is officially approved.', 'success');
+                } else {
+                    p.status = 'Declined';
+                    p.stage = 'Terminated';
+                    supabaseUpdates.status = 'Declined';
+                    supabaseUpdates.workflow_stage = 'Terminated';
+                    OVPRE.toast('Proposal disapproved by Executive Office.', 'error');
+                }
             }
 
             saveProjects(all);
 
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                 try {
-                    await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
+                    if (stage === 'exec' && isApprove && !p.document_id && typeof OVPRE_SUPABASE.createDocument === 'function') {
+                        const docNameSafe = p.document_filename || (p.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
+                        const cd = await OVPRE_SUPABASE.createDocument({
+                            title: p.title,
+                            category_id: 1,
+                            description: p.abstract || '',
+                            author: p.researchers || 'Faculty Member',
+                            department: p.college || '',
+                            filename: (p.document_url && !/^https?:/i.test(p.document_url) ? p.document_url : ('summary/' + docNameSafe)),
+                            original_filename: docNameSafe,
+                            status: 'Approved',
+                            status_remarks: supabaseUpdates.status_remarks || ''
+                        });
+                        if (cd && cd.id) {
+                            p.document_id = cd.id;
+                            supabaseUpdates.document_id = cd.id;
+                            saveProjects(all);
+                        }
+                    }
+                    const updated = await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
+                    if (!updated) {
+                        Object.assign(p, prevSnapshot);
+                        saveProjects(all);
+                        OVPRE.toast('Unable to save review decision to the server. Please check permissions or try again.', 'error');
+                        return;
+                    }
+                    if (stage === 'exec' && p.document_id && typeof OVPRE_SUPABASE.updateDocument === 'function') {
+                        await OVPRE_SUPABASE.updateDocument(p.document_id, {
+                            status: isApprove ? 'Approved' : 'Declined',
+                            status_remarks: supabaseUpdates.status_remarks || ''
+                        });
+                    }
                 } catch (e) {
                     console.warn('[OVPRE Supabase] update error:', e);
+                    Object.assign(p, prevSnapshot);
+                    saveProjects(all);
+                    OVPRE.toast('Unable to save review decision to the server. Please try again.', 'error');
+                    return;
                 }
             }
 
-            OVPRE.closeModal('coordModal');
-            renderTable();
-        }
-        // --- DIRECTOR EVALUATION ---
-        function openDirModal(id) {
-            const userRole = getCurrentUserRole();
-            if (userRole !== 'Research Director') {
-                OVPRE.toast('Access Denied: Only the Research Director can evaluate proposals.', 'error');
-                return;
-            }
-
-            const all = getProjects();
-            const p = all.find(item => item.id === Number(id));
-            if (!p) return;
-            document.getElementById('dirProjId').value = p.id;
-            document.getElementById('dirProjTitle').textContent = p.title;
-            document.getElementById('dirRating').value = p.evaluation_rating || '88.50';
-            document.getElementById('dirApprovedBudget').value = p.approved_budget || p.budget;
-            document.getElementById('dirRemarks').value = p.director_remarks || '';
-            OVPRE.openModal('dirModal');
-        }
-
-        async function handleDirSubmit(event) {
-            event.preventDefault();
-            const userRole = getCurrentUserRole();
-            if (userRole !== 'Research Director') {
-                OVPRE.toast('Access Denied: Only the Research Director can evaluate proposals.', 'error');
-                return;
-            }
-
-            const submitter = event.submitter;
-            const action = submitter ? submitter.value : 'endorse';
-            const id = Number(document.getElementById('dirProjId').value);
-            const rating = document.getElementById('dirRating').value;
-            const appBudget = parseFloat(document.getElementById('dirApprovedBudget').value) || 0;
-            const remarks = document.getElementById('dirRemarks').value.trim();
-
-            const all = getProjects();
-            const p = all.find(item => item.id === id);
-            if (!p) return;
-
-            const fullname = getCurrentUserFullname();
-            p.evaluation_rating = rating;
-            p.approved_budget = appBudget;
-            p.director_remarks = remarks;
-            p.director_name = fullname || "Dr. Aris Thorne";
-            p.director_reviewed_at = new Date().toISOString().slice(0, 10);
-
-            let supabaseUpdates = {
-                status_remarks: remarks,
-                grant_amount: appBudget,
-                aihr_score: parseFloat(rating) || null
-            };
-
-            if (action === 'endorse') {
-                p.status = 'Approved';
-                p.stage = 'Completed';
-                supabaseUpdates.status = 'Approved';
-                supabaseUpdates.workflow_stage = 'Completed';
-                OVPRE.toast('Research Director evaluation completed. Proposal Approved!', 'success');
-            } else if (action === 'revision') {
-                p.status = 'Needs Revision';
-                p.stage = 'Stage 1: Coordinator Screening';
-                supabaseUpdates.status = 'Needs Revision';
-                supabaseUpdates.workflow_stage = 'Stage 1: Coordinator Screening';
-                OVPRE.toast('Proposal returned for revision by Director.', 'info');
-            } else if (action === 'decline') {
-                p.status = 'Declined';
-                p.stage = 'Terminated';
-                supabaseUpdates.status = 'Declined';
-                supabaseUpdates.workflow_stage = 'Terminated';
-                OVPRE.toast('Proposal declined by Research Director.', 'error');
-            }
-
-            saveProjects(all);
-
-            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                try {
-                    await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
-                } catch (e) {
-                    console.warn('[OVPRE Supabase] update error:', e);
-                }
-            }
-
-            OVPRE.closeModal('dirModal');
-            renderTable();
-        }
-
-        // --- EXECUTIVE FINAL APPROVAL ---
-        function openExecModal(id) {
-            const userRole = getCurrentUserRole();
-            if (userRole !== 'Super Admin' && userRole !== 'OVPRE Admin') {
-                OVPRE.toast('Access Denied: Only Executive Administration can approve proposals.', 'error');
-                return;
-            }
-
-            const all = getProjects();
-            const p = all.find(item => item.id === Number(id));
-            if (!p) return;
-            document.getElementById('execProjId').value = p.id;
-            document.getElementById('execProjTitle').textContent = p.title;
-            document.getElementById('execRemarks').value = p.executive_remarks || 'Approved for implementation under Institutional Research Program. Notice to Proceed and grant release authorized.';
-            OVPRE.openModal('execModal');
-        }
-
-        async function handleExecSubmit(event) {
-            event.preventDefault();
-            const userRole = getCurrentUserRole();
-            if (userRole !== 'Super Admin' && userRole !== 'OVPRE Admin') {
-                OVPRE.toast('Access Denied: Only Executive Administration can approve proposals.', 'error');
-                return;
-            }
-
-            const submitter = event.submitter;
-            const action = submitter ? submitter.value : 'approve';
-            const id = Number(document.getElementById('execProjId').value);
-            const remarks = document.getElementById('execRemarks').value.trim();
-
-            const all = getProjects();
-            const p = all.find(item => item.id === id);
-            if (!p) return;
-
-            const fullname = getCurrentUserFullname();
-            p.executive_remarks = remarks;
-            p.executive_name = fullname || "Super Administrator";
-            p.executive_approved_at = new Date().toISOString().slice(0, 10);
-
-            let supabaseUpdates = {
-                status_remarks: remarks
-            };
-
-            if (action === 'approve') {
-                p.status = 'Approved';
-                p.stage = 'Completed';
-                p.progress_status = 'Ongoing';
-                supabaseUpdates.status = 'Approved';
-                supabaseUpdates.workflow_stage = 'Completed';
-                OVPRE.toast('Final Executive Approval granted! Proposal is officially approved.', 'success');
-            } else {
-                p.status = 'Declined';
-                p.stage = 'Terminated';
-                supabaseUpdates.status = 'Declined';
-                supabaseUpdates.workflow_stage = 'Terminated';
-                OVPRE.toast('Proposal disapproved by Executive Office.', 'error');
-            }
-
-            saveProjects(all);
-
-            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                try {
-                    await OVPRE_SUPABASE.updateResearchProject(p.id, supabaseUpdates);
-                } catch (e) {
-                    console.warn('[OVPRE Supabase] update error:', e);
-                }
-            }
-
-            OVPRE.closeModal('execModal');
+            OVPRE.closeModal('detailsModal');
             renderTable();
         }
 
@@ -1719,26 +1252,37 @@
             if (p.coordinator_remarks) {
                 trail.innerHTML += `
                     <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
-                        <strong>Stage 1: College Coordinator Screening</strong>
+                        <strong>Stage 1: RIUH/COORDINATOR Screening</strong>
                         <p style="margin: 4px 0;">${OVPRE.h(p.coordinator_remarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.coordinator_name || 'Coordinator')} | ${OVPRE.date(p.coordinator_reviewed_at || p.created_at)}</small>
                     </div>
                 `;
             }
-            if (p.director_remarks) {
+            if (p.council_remarks) {
+                trail.innerHTML += `
+                    <div style="background: #f5f3ff; border-left: 4px solid #7c3aed; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
+                        <strong>Stage 2: COUNCIL Research Review &amp; Endorsement</strong>
+                        <p style="margin: 4px 0;">${OVPRE.h(p.council_remarks)}</p>
+                        <small style="color: #64748b;">${OVPRE.h(p.council_name || 'COUNCIL Research')} | ${OVPRE.date(p.council_reviewed_at || p.created_at)}</small>
+                    </div>
+                `;
+            }
+            const effectiveDirRemarks = p.director_remarks || (p.status === 'Pending Executive Approval' && p.status_remarks ? p.status_remarks : '');
+            if (effectiveDirRemarks) {
                 trail.innerHTML += `
                     <div style="background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
-                        <strong>Stage 2: Director Evaluation (Rating: ${OVPRE.h(p.evaluation_rating || 'N/A')}/100)</strong>
-                        <p style="margin: 4px 0;">${OVPRE.h(p.director_remarks)}</p>
+                        <strong>Stage 3: Research Director Evaluation &amp; Endorsement (Rating: ${OVPRE.h(p.evaluation_rating || 'N/A')}/100)</strong>
+                        <p style="margin: 4px 0;">${OVPRE.h(effectiveDirRemarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.director_name || 'Research Director')} | ${OVPRE.date(p.director_reviewed_at || p.created_at)}</small>
                     </div>
                 `;
             }
-            if (p.executive_remarks) {
+            const effectiveExecRemarks = p.executive_remarks || ((p.status === 'Approved' || p.status === 'Completed') && p.status_remarks ? p.status_remarks : '');
+            if (effectiveExecRemarks) {
                 trail.innerHTML += `
                     <div style="background: #faf5ff; border-left: 4px solid #9333ea; padding: 10px 12px; border-radius: 4px; font-size: 0.85rem;">
-                        <strong>Stage 3: Executive Final Approval</strong>
-                        <p style="margin: 4px 0;">${OVPRE.h(p.executive_remarks)}</p>
+                        <strong>Stage 4: Super Admin Final Approval</strong>
+                        <p style="margin: 4px 0;">${OVPRE.h(effectiveExecRemarks)}</p>
                         <small style="color: #64748b;">${OVPRE.h(p.executive_name || 'Executive')} | ${OVPRE.date(p.executive_approved_at || p.created_at)}</small>
                     </div>
                 `;
@@ -1747,49 +1291,233 @@
             const dl = document.getElementById('detailDownloadBtn');
             if (dl) {
                 const fname = p.document_filename || (p.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
+                const meta = { title: p.title, author: p.researchers || 'Faculty Researcher', department: p.college || '', category: 'Research Proposal', filename: fname, description: p.abstract || '' };
+                const safeDirect = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.getStoragePublicUrl === 'function')
+                    ? (OVPRE_SUPABASE.getStoragePublicUrl(p.document_url || fname) || '')
+                    : (p.document_url || '');
                 dl.setAttribute('download', fname);
-                dl.setAttribute('href', p.document_url || ('uploads/records/' + fname));
+                dl.setAttribute('href', safeDirect || '#');
+                dl.onclick = async function (ev) {
+                    ev.preventDefault();
+                    const res = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                        ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(p.document_url || ('uploads/records/' + fname), meta)
+                        : { url: p.document_url || ('uploads/records/' + fname) };
+                    const a = document.createElement('a');
+                    a.href = res.url;
+                    a.download = fname;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                };
             }
 
             const archBtn = document.getElementById('detailArchiveBtn');
-            if (p.archived) {
-                archBtn.innerHTML = '<i class="ri-arrow-go-back-line"></i> <span>Restore Proposal</span>';
-            } else {
-                archBtn.innerHTML = '<i class="ri-download-2-line"></i> <span>Archive Proposal</span>';
+            if (archBtn) {
+                if (canModifyResearchArchive(p)) {
+                    archBtn.style.display = 'inline-flex';
+                    if (p.archived) {
+                        archBtn.innerHTML = '<i class="ri-arrow-go-back-line" style="font-size: 0.92rem;"></i> <span>Restore</span>';
+                    } else {
+                        archBtn.innerHTML = '<i class="ri-archive-line" style="font-size: 0.92rem;"></i> <span>Archive</span>';
+                    }
+                } else {
+                    archBtn.style.display = 'none';
+                }
             }
 
+            const wfActions = document.getElementById('detailWorkflowActions');
+            if (wfActions) {
+                const currentUser = getCurrentUserObj();
+                const userRole = getCurrentUserRole();
+                const isExecutive = (userRole === 'Super Admin' || userRole === 'OVPRE Admin');
+                const isCoordinator = (userRole === 'Research Coordinator');
+                const isCouncil = (userRole === 'COUNCIL Research');
+                const isDirector = (userRole === 'Research Director');
+                const isFaculty = (userRole === 'Faculty Researcher' || userRole === 'Researcher');
+                const pStatus = p.status || 'Pending Coordinator Review';
+
+                let reviewStage = null;
+                let headingLabel = '';
+                let approveLabel = '';
+                let declineLabel = 'Decline';
+                let defaultRemarks = '';
+                let showDirFields = false;
+
+                if (!p.archived) {
+                    if (isCoordinator && isSameDepartment(p, currentUser) && ['Pending Coordinator Review', 'Pending', 'Under Review'].includes(pStatus)) {
+                        reviewStage = 'coord';
+                        headingLabel = 'RIUH/COORDINATOR Screening';
+                        approveLabel = 'Approve &amp; Endorse to COUNCIL';
+                        defaultRemarks = p.coordinator_remarks || '';
+                    } else if (isCouncil && isSameDepartment(p, currentUser) && pStatus === 'Pending Council Review') {
+                        reviewStage = 'council';
+                        headingLabel = 'COUNCIL Review &amp; Endorsement';
+                        approveLabel = 'Approve &amp; Endorse to Director';
+                        defaultRemarks = p.council_remarks || '';
+                    } else if (isDirector && ['Pending Director Review', 'Under Review'].includes(pStatus)) {
+                        reviewStage = 'dir';
+                        headingLabel = 'Research Director Evaluation';
+                        approveLabel = 'Approve &amp; Endorse to Admin';
+                        defaultRemarks = p.director_remarks || '';
+                        showDirFields = true;
+                    } else if (isExecutive && pStatus !== 'Declined') {
+                        reviewStage = 'exec';
+                        headingLabel = pStatus === 'Pending Executive Approval'
+                            ? 'Executive Final Approval'
+                            : (pStatus === 'Approved' || pStatus === 'Completed')
+                                ? 'Executive Decision (Approved)'
+                                : ('Executive Approval (' + OVPRE.h(pStatus) + ')');
+                        approveLabel = 'Grant Final Approval';
+                        declineLabel = 'Disapprove';
+                        defaultRemarks = p.executive_remarks || '';
+                    }
+                }
+
+                if (reviewStage) {
+                    const dirInputsHtml = showDirFields ? `
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; width: 100%;">
+                            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; font-weight: 600; color: #475569;">
+                                <span>Evaluation Rating (0–100)</span>
+                                <input type="number" step="0.01" min="0" max="100" id="inlineDirRating" value="${OVPRE.h(p.evaluation_rating || '88.50')}" style="height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; color: #0f172a; background: #ffffff;">
+                            </label>
+                            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; font-weight: 600; color: #475569;">
+                                <span>Approved Allocation (PHP)</span>
+                                <input type="number" step="0.01" min="0" id="inlineDirBudget" value="${OVPRE.h(String(p.approved_budget || p.budget || 0))}" style="height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; color: #0f172a; background: #ffffff;">
+                            </label>
+                        </div>
+                    ` : '';
+
+                    const isAlreadyApproved = (isExecutive && (pStatus === 'Approved' || pStatus === 'Completed'));
+                    wfActions.innerHTML = `
+                        <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                <span style="font-size: 0.76rem; font-weight: 700; color: #475569; letter-spacing: 0.04em; text-transform: uppercase;">${headingLabel}</span>
+                                <span style="font-size: 0.74rem; color: #64748b; font-weight: 600;">${OVPRE.h(pStatus)}</span>
+                            </div>
+                            ${dirInputsHtml}
+                            <input type="text" id="inlineReviewRemarks" value="${OVPRE.h(defaultRemarks)}" placeholder="Remarks or endorsement note (optional)..." style="width: 100%; height: 36px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; color: #1e293b; background: #ffffff;">
+                            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+                                ${isAlreadyApproved ? '' : `
+                                    <button type="button" onclick="submitInlineWorkflowAction('${reviewStage}', 'approve')" style="height: 36px; padding: 0 15px; border-radius: 8px; border: 1px solid #15803d; background: #15803d; color: #ffffff; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); transition: all 0.15s ease;">
+                                        <i class="ri-check-double-line"></i><span>${approveLabel}</span>
+                                    </button>
+                                `}
+                                <button type="button" onclick="submitInlineWorkflowAction('${reviewStage}', 'decline')" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #fecaca; background: #ffffff; color: #dc2626; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;" onmouseover="this.style.background='#fef2f2';" onmouseout="this.style.background='#ffffff';">
+                                    <i class="ri-close-circle-line"></i><span>${declineLabel}</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    wfActions.style.display = 'flex';
+                } else if (!p.archived && (isFaculty || isCoordinator) && isMyProposal(p) && pStatus === 'Needs Revision') {
+                    wfActions.innerHTML = '<span style="font-size:0.78rem;font-weight:700;color:#475569;letter-spacing:0.02em;text-transform:uppercase;">Revision Requested</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.15s ease;" onclick="OVPRE.closeModal(\'detailsModal\'); openResubmitModal(' + p.id + ');"><i class="ri-refresh-line"></i><span>Resubmit</span></button></div>';
+                    wfActions.style.display = 'flex';
+                } else if (!p.archived) {
+                    const isDone = (pStatus === 'Approved' || pStatus === 'Completed');
+                    const isDec = (pStatus === 'Declined');
+                    const pillStyle = isDone
+                        ? 'background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;'
+                        : isDec
+                            ? 'background:#fef2f2;color:#dc2626;border:1px solid #fecaca;'
+                            : 'background:#f8fafc;color:#475569;border:1px solid #cbd5e1;';
+                    wfActions.innerHTML = '<span style="font-size:0.76rem;font-weight:700;color:#475569;letter-spacing:0.03em;text-transform:uppercase;">Workflow Status</span><span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:0.78rem;font-weight:600;' + pillStyle + '">' + OVPRE.h(pStatus) + '</span>';
+                    wfActions.style.display = 'flex';
+                } else {
+                    wfActions.innerHTML = '';
+                    wfActions.style.display = 'none';
+                }
+            }
             OVPRE.openModal('detailsModal');
         }
 
-        function toggleArchiveFromDetails() {
+        async function persistProposalArchiveFlag(p, targetArchived) {
+            if (!p) return { ok: false, reason: 'not_found', message: 'Proposal not found.' };
+            if (!canModifyResearchArchive(p)) {
+                return {
+                    ok: false,
+                    reason: 'forbidden',
+                    message: 'Only proposals in Draft, Pending Coordinator Review, or Needs Revision can be archived or restored by a proponent.'
+                };
+            }
+            if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && typeof OVPRE_SUPABASE.archiveResearchProject === 'function') {
+                try {
+                    const updated = await OVPRE_SUPABASE.archiveResearchProject(p.id, targetArchived);
+                    if (!updated) {
+                        return {
+                            ok: false,
+                            reason: 'server_rejected',
+                            message: 'Unable to update archive status on the server. Please check permissions or try again.'
+                        };
+                    }
+                } catch (err) {
+                    console.warn('[OVPRE Supabase] archiveResearchProject failed:', err);
+                    return {
+                        ok: false,
+                        reason: 'server_rejected',
+                        message: 'Unable to update archive status on the server. Please check permissions or try again.'
+                    };
+                }
+            }
+            p.archived = Boolean(targetArchived);
+            return { ok: true };
+        }
+
+        async function toggleArchiveFromDetails() {
             if (!activeDetailId) return;
             const all = getProjects();
             const p = all.find(item => item.id === activeDetailId);
             if (!p) return;
-            p.archived = !p.archived;
+            const res = await persistProposalArchiveFlag(p, !p.archived);
+            if (!res.ok) {
+                OVPRE.toast(res.message, 'error');
+                return;
+            }
             saveProjects(all);
             OVPRE.closeModal('detailsModal');
             OVPRE.toast(p.archived ? 'Proposal archived successfully.' : 'Proposal restored to active proposals.', 'success');
             renderTable();
         }
 
-        function restoreProject(id) {
+        async function restoreProject(id) {
             const all = getProjects();
             const p = all.find(item => item.id === Number(id));
             if (!p) return;
-            p.archived = false;
+            const res = await persistProposalArchiveFlag(p, false);
+            if (!res.ok) {
+                OVPRE.toast(res.message, 'error');
+                return;
+            }
             saveProjects(all);
             OVPRE.toast('Proposal restored to active proposals.', 'success');
             renderTable();
         }
 
         // --- PREVIEW MODAL ---
-        function openDocPreview(title, filename, pdfUrl) {
-            const url = pdfUrl || ('uploads/records/' + filename);
-            document.getElementById('previewModalTitle').innerHTML = '<i class="ri-file-pdf-2-line" style="color: #dc2626;"></i> <span>' + OVPRE.h(title) + '</span>';
+        async function openDocPreview(title, filename, pdfUrl, meta) {
+            const rawUrl = pdfUrl || ('uploads/records/' + filename);
+            const resolved = (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.resolveViewableDocumentUrl === 'function')
+                ? await OVPRE_SUPABASE.resolveViewableDocumentUrl(rawUrl, Object.assign({ title, filename, category: 'Research Proposal' }, meta || {}))
+                : { url: rawUrl, isFallback: false };
+            const url = resolved.url;
+            const lowerTarget = resolved.isFallback ? 'summary.pdf' : String(filename || url || '').toLowerCase().split('?')[0];
+            const isOfficeDoc = /\.(docx?|xlsx?|pptx?)$/.test(lowerTarget);
+            const isPdf = /\.pdf$/.test(lowerTarget);
+            document.getElementById('previewModalTitle').innerHTML = isOfficeDoc ? '<i class="ri-file-word-2-line" style="color: #2563eb;"></i> <span>' + OVPRE.h(title) + '</span>' : '<i class="ri-file-pdf-2-line" style="color: #dc2626;"></i> <span>' + OVPRE.h(title) + '</span>';
             const iframe = document.getElementById('previewIframe');
             if (iframe) {
-                iframe.onload = function () {
+                iframe.removeAttribute('srcdoc');
+                if (isOfficeDoc) {
+                    const absUrl = /^https?:\/\//i.test(url) ? url : new URL(url, window.location.href).href;
+                    const isPublicHost = /^https?:\/\//i.test(absUrl) && !/localhost|127\.0\.0\.1/i.test(absUrl);
+                    iframe.onload = null;
+                    if (isPublicHost) {
+                        iframe.src = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(absUrl);
+                    } else {
+                        iframe.src = 'about:blank';
+                        iframe.srcdoc = '<!DOCTYPE html><html><body style="font-family:Inter,Arial,sans-serif;background:#f8fafc;margin:0;padding:40px 20px;display:flex;justify-content:center;align-items:center;min-height:80vh;box-sizing:border-box;"><div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;max-width:560px;width:100%;padding:32px;text-align:center;"><h3 style="margin:0 0 8px;color:#0f172a;">Office Document Preview</h3><p style="color:#64748b;font-size:0.92rem;margin:0 0 14px;">' + OVPRE.h(filename || title) + '</p><p style="color:#475569;font-size:0.88rem;margin:0;">Click <strong>Download</strong> above to open this Word/Office document.</p></div></body></html>';
+                    }
+                } else {
+                    iframe.onload = function () {
                     try {
                         const doc = iframe.contentDocument || iframe.contentWindow.document;
                         if (doc && doc.body && (doc.title.includes('404') || doc.body.innerText.includes('404 NOT FOUND') || doc.body.innerText.includes('Page or Resource Not Found'))) {
@@ -1828,16 +1556,18 @@
                         // Handled natively by browser PDF viewer
                     }
                 };
-                iframe.src = url;
+                    iframe.src = url;
+                }
             }
             const openTab = document.getElementById('previewOpenTabBtn');
             if (openTab) {
-                openTab.href = url;
+                openTab.href = isOfficeDoc && iframe && iframe.src && iframe.src.includes('officeapps.live.com') ? iframe.src : url;
             }
             const dl = document.getElementById('previewDownloadBtn');
             if (dl) {
                 dl.setAttribute('download', filename);
                 dl.setAttribute('href', url);
+                dl.innerHTML = '<i class="ri-download-2-line"></i> ' + (isPdf ? 'Download PDF' : 'Download File');
             }
             OVPRE.openModal('previewModal');
         }
@@ -1850,18 +1580,18 @@
             OVPRE.closeModal('detailsModal');
             const fname = p.document_filename || (p.title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) + '_Doc.pdf');
             const url = p.document_url || ('uploads/records/' + fname);
-            openDocPreview(p.title, fname, url);
+            openDocPreview(p.title, fname, url, { author: p.researchers || 'Faculty Researcher', department: p.college || '', description: p.abstract || '' });
         }
 
         // --- INITIALIZATION ---
         document.addEventListener('DOMContentLoaded', function () {
             try {
-                const stored = localStorage.getItem('ovpre_research_projects');
+                const stored = ((window.__OVPRE_MEM_STORE__ && window.__OVPRE_MEM_STORE__['ovpre_research_projects'] !== undefined) ? JSON.stringify(window.__OVPRE_MEM_STORE__['ovpre_research_projects']) : null);
                 if (!stored || JSON.parse(stored).length < initialSeed.length) {
-                    localStorage.setItem('ovpre_research_projects', JSON.stringify(initialSeed));
+                    (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',initialSeed);
                 }
             } catch (e) {
-                localStorage.setItem('ovpre_research_projects', JSON.stringify(initialSeed));
+                (function(k,v){window.__OVPRE_MEM_STORE__=window.__OVPRE_MEM_STORE__||{};window.__OVPRE_MEM_STORE__[k]=v;})('ovpre_research_projects',initialSeed);
             }
             renderTable();
             if (typeof filterCollegeOptionsForUser === 'function') {
@@ -1873,10 +1603,10 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase-client.js?v=20261112"></script>
-    <script src="assets/js/app.js?v=20261111-nofile"></script>
-    <script src="assets/js/static-bridge.js?v=20261111-nofile"></script>
-    <script src="assets/js/role-system.js?v=20261111-nofile"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
+    <script src="assets/js/app.js?v=20261204c"></script>
+    <script src="assets/js/static-bridge.js?v=20261204c"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
 </body>
 </html>
 

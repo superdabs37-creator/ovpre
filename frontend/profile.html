@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>My Profile | I-Record</title>
     <link rel="icon" type="image/jpeg" href="assets/img/ovpre-logo.jpg?v=20261105-logo">
-    <link rel="stylesheet" href="assets/css/style.css?v=20261109-fixed">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261203z">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -79,7 +79,7 @@
                         </div>
                         <a href="profile.html"><i class="ri-user-settings-line"></i> Edit Profile</a>
                         <a href="admin-settings.html"><i class="ri-settings-3-line"></i> System Settings</a>
-                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); localStorage.removeItem('irecord_user');"><i class="ri-logout-circle-line"></i> Logout</a>
+                        <a href="login.html?logout=1" onclick="sessionStorage.removeItem('irecord_user'); "><i class="ri-logout-circle-line"></i> Logout</a>
                     </div>
                 </div>
             </header>
@@ -163,13 +163,61 @@
                         </form>
                     </article>
                 </div>
+
+                <!-- Personal Activity History Section -->
+                <article class="panel" id="personalHistoryCard" style="margin: 24px 0 0; padding: 24px 28px; border-radius: 16px; background: #ffffff; border: 1px solid #dbe7df;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; margin-bottom: 16px;">
+                        <div>
+                            <h3 style="margin: 0 0 4px; font-size: 1.15rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                                <i class="ri-history-line" style="color: #15803d;"></i>
+                                <span>My Recent Activity History</span>
+                            </h3>
+                            <p style="margin: 0; font-size: 0.84rem; color: #64748b;">Recent actions, submissions, reviews, and sign-ins recorded under your account only.</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span id="personalHistoryCountBadge" style="font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">0 Recent Actions</span>
+                            <button type="button" onclick="loadPersonalHistory()" class="ghost-btn action-btn" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                                <i class="ri-refresh-line"></i><span>Refresh</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="personalHistoryFilters" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+                        <button type="button" class="hist-filter-pill is-active" data-hist-cat="All" onclick="setPersonalHistoryFilter('All')" style="padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: 1px solid #15803d; background: #15803d; color: #ffffff;">All</button>
+                        <button type="button" class="hist-filter-pill" data-hist-cat="Research" onclick="setPersonalHistoryFilter('Research')" style="padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #475569;">Research</button>
+                        <button type="button" class="hist-filter-pill" data-hist-cat="Extension" onclick="setPersonalHistoryFilter('Extension')" style="padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #475569;">Extension</button>
+                        <button type="button" class="hist-filter-pill" data-hist-cat="Auth" onclick="setPersonalHistoryFilter('Auth')" style="padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #475569;">Sign-Ins</button>
+                        <button type="button" class="hist-filter-pill" data-hist-cat="Admin" onclick="setPersonalHistoryFilter('Admin')" style="padding: 6px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #475569;">Profile &amp; Portal</button>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="data-table" id="personalHistoryTable" style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                                    <th style="padding: 12px;">Activity</th>
+                                    <th style="padding: 12px;">Category</th>
+                                    <th style="padding: 12px;">Date</th>
+                                    <th style="padding: 12px;">Time</th>
+                                    <th style="padding: 12px; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="personalHistoryBody">
+                                <tr data-pagination-empty>
+                                    <td colspan="5" style="padding: 24px 14px; text-align: center; color: #64748b; font-size: 0.88rem;">
+                                        <i class="ri-loader-4-line ri-spin"></i> Loading your recent activity...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
             </main>
         </div>
     </div>
 
     <script>
         function loadProfile() {
-            const userJson = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user');
+            const userJson = sessionStorage.getItem('irecord_user');
             if (userJson) {
                 try {
                     const u = JSON.parse(userJson);
@@ -181,7 +229,8 @@
                     document.getElementById('profBirthday').value = u.birthday || '1990-01-01';
 
                     document.getElementById('profileNameBig').textContent = u.fullname || 'Super Administrator';
-                    document.getElementById('profileRoleBig').textContent = u.role || 'Executive Administrator';
+                    const profileRoleDisplay = u.role === 'Research Coordinator' ? 'RIUH/COORDINATOR Research' : (u.role === 'Extension Coordinator' ? 'Extensionist COORDINATOR' : (u.role || 'Executive Administrator'));
+                    document.getElementById('profileRoleBig').textContent = profileRoleDisplay;
                     document.getElementById('profileCollegeBig').textContent = u.department || 'Office of the Vice President';
 
                     const initials = (u.fullname || 'SA').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -200,9 +249,9 @@
             }
         }
 
-        function handleSaveProfile(e) {
+        async function handleSaveProfile(e) {
             e.preventDefault();
-            const userJson = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user') || '{}';
+            const userJson = sessionStorage.getItem('irecord_user') || '{}';
             try {
                 const u = JSON.parse(userJson);
                 u.fullname = document.getElementById('profFullName').value.trim();
@@ -211,23 +260,49 @@
                 u.gender = document.getElementById('profGender').value;
                 u.birthday = document.getElementById('profBirthday').value;
 
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && u.id && /^\d+$/.test(String(u.id))) {
+                    await OVPRE_SUPABASE.updateUser(u.id, {
+                        fullname: u.fullname,
+                        email: u.email,
+                        phone: u.phone || null,
+                        gender: u.gender || null,
+                        birthday: u.birthday || null
+                    });
+                }
+
+                if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.logAudit === 'function') {
+                    OVPRE_SUPABASE.logAudit('Updated personal profile details (' + (u.role || 'User') + ')');
+                }
                 sessionStorage.setItem('irecord_user', JSON.stringify(u));
-                localStorage.setItem('irecord_user', JSON.stringify(u));
+                if (localStorage.getItem('ovpre_remember_enabled') === '1') localStorage.setItem('ovpre_remembered_user', JSON.stringify(u));
 
                 const toast = document.getElementById('saveToast');
                 toast.style.display = 'flex';
                 setTimeout(() => { toast.style.display = 'none'; }, 3000);
                 loadProfile();
+                setTimeout(() => { if (typeof loadPersonalHistory === 'function') loadPersonalHistory(); }, 450);
             } catch(e) {}
         }
 
-        function saveUserPhoto(photo) {
-            const userJson = sessionStorage.getItem('irecord_user') || localStorage.getItem('irecord_user') || '{}';
+        async function saveUserPhoto(photo) {
+            const userJson = sessionStorage.getItem('irecord_user') || '{}';
             try {
                 const u = JSON.parse(userJson);
-                if (photo) { u.photo = photo; } else { delete u.photo; }
+                if (photo) {
+                    u.photo = photo;
+                    u.profile_photo = photo;
+                } else {
+                    delete u.photo;
+                    delete u.profile_photo;
+                }
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && u.id && /^\d+$/.test(String(u.id))) {
+                    await OVPRE_SUPABASE.updateUser(u.id, { profile_photo: photo || null });
+                }
+                if (window.OVPRE_SUPABASE && typeof OVPRE_SUPABASE.logAudit === 'function') {
+                    await OVPRE_SUPABASE.logAudit(photo ? 'Updated profile photo' : 'Removed profile photo');
+                }
                 sessionStorage.setItem('irecord_user', JSON.stringify(u));
-                localStorage.setItem('irecord_user', JSON.stringify(u));
+                if (localStorage.getItem('ovpre_remember_enabled') === '1') localStorage.setItem('ovpre_remembered_user', JSON.stringify(u));
                 window.location.reload();
             } catch (e) {}
         }
@@ -259,10 +334,172 @@
             reader.readAsDataURL(file);
         });
 
-        document.addEventListener('DOMContentLoaded', loadProfile);
+        let personalHistoryEvents = [];
+        let personalHistoryCategory = 'All';
+
+        function escapeProfileHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function formatRelativeTime(ts) {
+            const dt = ts ? new Date(ts) : null;
+            if (!dt || isNaN(dt.getTime())) return 'Recent';
+            const diffSec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+            if (diffSec < 60) return 'Just now';
+            if (diffSec < 3600) return Math.floor(diffSec / 60) + 'm ago';
+            if (diffSec < 86400) return Math.floor(diffSec / 3600) + 'h ago';
+            if (diffSec < 604800) return Math.floor(diffSec / 86400) + 'd ago';
+            return dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+        }
+
+        function configurePersonalHistoryTabsForRole() {
+            let role = '';
+            try {
+                const u = JSON.parse(sessionStorage.getItem('irecord_user') || '{}');
+                role = u && u.role ? u.role : '';
+            } catch (e) {}
+            const isResearchOnly = (role === 'Research Director' || role === 'Research Coordinator' || role === 'COUNCIL Research' || role === 'Faculty Researcher' || role === 'Researcher');
+            const isExtensionOnly = (role === 'Extension Director' || role === 'Extension Coordinator' || role === 'Faculty Extensionist' || role === 'Extensionist');
+            const extPill = document.querySelector('#personalHistoryFilters [data-hist-cat="Extension"]');
+            const resPill = document.querySelector('#personalHistoryFilters [data-hist-cat="Research"]');
+            if (extPill) extPill.style.display = isResearchOnly ? 'none' : '';
+            if (resPill) resPill.style.display = isExtensionOnly ? 'none' : '';
+        }
+
+        function setPersonalHistoryFilter(cat) {
+            personalHistoryCategory = cat || 'All';
+            document.querySelectorAll('#personalHistoryFilters .hist-filter-pill').forEach(btn => {
+                const active = btn.getAttribute('data-hist-cat') === personalHistoryCategory;
+                btn.style.background = active ? '#15803d' : '#ffffff';
+                btn.style.color = active ? '#ffffff' : '#475569';
+                btn.style.borderColor = active ? '#15803d' : '#cbd5e1';
+            });
+            renderPersonalHistory();
+        }
+
+        function getHistoryVisualMeta(evt) {
+            const cat = evt.category || 'Admin';
+            const act = String(evt.action || '').toLowerCase();
+            if (act.includes('declin') || act.includes('archiv') || act.includes('remov')) {
+                return { icon: 'ri-close-circle-line', iconBg: '#fef2f2', iconColor: '#dc2626', badgeBg: '#fef2f2', badgeColor: '#b91c1c', badgeBorder: '#fecaca' };
+            }
+            if (cat === 'Research') {
+                return { icon: 'ri-flask-line', iconBg: '#f0fdf4', iconColor: '#15803d', badgeBg: '#f0fdf4', badgeColor: '#15803d', badgeBorder: '#bbf7d0' };
+            }
+            if (cat === 'Extension') {
+                return { icon: 'ri-community-line', iconBg: '#f5f3ff', iconColor: '#6d28d9', badgeBg: '#f5f3ff', badgeColor: '#6d28d9', badgeBorder: '#ddd6fe' };
+            }
+            if (cat === 'Auth') {
+                return { icon: 'ri-shield-user-line', iconBg: '#fffbeb', iconColor: '#b45309', badgeBg: '#fffbeb', badgeColor: '#b45309', badgeBorder: '#fde68a' };
+            }
+            return { icon: 'ri-history-line', iconBg: '#eff6ff', iconColor: '#1d4ed8', badgeBg: '#eff6ff', badgeColor: '#1d4ed8', badgeBorder: '#bfdbfe' };
+        }
+
+        function formatHistoryCategoryLabel(cat) {
+            if (cat === 'Auth') return 'Sign-Ins';
+            if (cat === 'Admin') return 'Profile & Portal';
+            return cat || 'Profile & Portal';
+        }
+
+        function renderPersonalHistory() {
+            const tbody = document.getElementById('personalHistoryBody');
+            const countEl = document.getElementById('personalHistoryCountBadge');
+            const tableEl = document.getElementById('personalHistoryTable');
+            if (!tbody) return;
+
+            const filtered = personalHistoryEvents.filter(evt =>
+                personalHistoryCategory === 'All' || evt.category === personalHistoryCategory
+            );
+            if (countEl) {
+                countEl.textContent = filtered.length + ' Recent Action' + (filtered.length === 1 ? '' : 's');
+            }
+
+            if (!filtered.length) {
+                tbody.innerHTML = `
+                    <tr data-pagination-empty>
+                        <td colspan="5" style="padding: 28px 18px; text-align: center; color: #64748b;">
+                            No personal activity recorded yet. Your submissions, reviews, sign-ins, and profile updates will appear here.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = filtered.map(evt => {
+                    const dt = evt.timestamp ? new Date(evt.timestamp) : null;
+                    const validDt = (dt && !isNaN(dt.getTime())) ? dt : null;
+                    const isoTime = validDt ? validDt.toISOString() : '';
+                    const dateStr = validDt
+                        ? validDt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+                        : 'Recent';
+                    const timeStr = validDt
+                        ? validDt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                        : '-';
+                    const relTime = formatRelativeTime(evt.timestamp);
+                    const meta = getHistoryVisualMeta(evt);
+                    const catLabel = formatHistoryCategoryLabel(evt.category);
+                    const openLinkHtml = evt.link
+                        ? `<a href="${escapeProfileHtml(evt.link)}" style="display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #15803d; font-size: 0.76rem; font-weight: 700; text-decoration: none; white-space: nowrap;">Open</a>`
+                        : '<span style="color: #94a3b8; font-size: 0.8rem;">&mdash;</span>';
+                    return `
+                        <tr>
+                            <td data-sort-value="${escapeProfileHtml(evt.action || '')}" style="padding: 13px 12px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="width: 34px; height: 34px; border-radius: 9px; background: ${meta.iconBg}; color: ${meta.iconColor}; display: inline-grid; place-items: center; font-size: 1.05rem; flex-shrink: 0;">
+                                        <i class="${meta.icon}"></i>
+                                    </span>
+                                    <span style="font-size: 0.88rem; font-weight: 700; color: #0f172a; line-height: 1.38; word-break: break-word;">${escapeProfileHtml(evt.action)}</span>
+                                </div>
+                            </td>
+                            <td data-sort-value="${escapeProfileHtml(catLabel)}" style="padding: 13px 12px; white-space: nowrap;">
+                                <span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 0.74rem; background: ${meta.badgeBg}; color: ${meta.badgeColor}; border: 1px solid ${meta.badgeBorder};">${escapeProfileHtml(catLabel)}</span>
+                            </td>
+                            <td data-sort-value="${escapeProfileHtml(isoTime)}" style="padding: 13px 12px; color: #475569; white-space: nowrap;">
+                                <span>${escapeProfileHtml(dateStr)}</span><br>
+                                <small style="color: #64748b;">${escapeProfileHtml(relTime)}</small>
+                            </td>
+                            <td data-sort-value="${escapeProfileHtml(isoTime)}" style="padding: 13px 12px; color: #64748b; white-space: nowrap;">${escapeProfileHtml(timeStr)}</td>
+                            <td style="padding: 13px 12px; text-align: right; white-space: nowrap;">${openLinkHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (tableEl && typeof window.reloadAdminTablePagination === 'function') {
+                window.reloadAdminTablePagination(tableEl);
+            }
+        }
+
+        async function loadPersonalHistory() {
+            const tbody = document.getElementById('personalHistoryBody');
+            if (tbody) {
+                tbody.innerHTML = '<tr data-pagination-empty><td colspan="5" style="padding: 24px 14px; text-align: center; color: #64748b; font-size: 0.88rem;"><i class="ri-loader-4-line ri-spin"></i> Loading your recent activity...</td></tr>';
+            }
+            if (!window.OVPRE_SUPABASE || !OVPRE_SUPABASE.isReady() || typeof OVPRE_SUPABASE.fetchMyRecentActivity !== 'function') {
+                personalHistoryEvents = [];
+                renderPersonalHistory();
+                return;
+            }
+            let currentUser = null;
+            try {
+                const rawUser = sessionStorage.getItem('irecord_user') || (localStorage.getItem('ovpre_remember_enabled') === '1' ? localStorage.getItem('ovpre_remembered_user') : null);
+                currentUser = JSON.parse(rawUser || 'null');
+            } catch (e) {}
+            const items = await OVPRE_SUPABASE.fetchMyRecentActivity(currentUser, 30);
+            personalHistoryEvents = Array.isArray(items) ? items : [];
+            renderPersonalHistory();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+            configurePersonalHistoryTabsForRole();
+            loadPersonalHistory();
+        });
     </script>
-    <script src="assets/js/app.js"></script>
-    <script src="assets/js/static-bridge.js"></script>
-    <script src="assets/js/role-system.js"></script>
+    <script src="assets/js/app.js?v=20261204c"></script>
+    <script src="assets/js/static-bridge.js?v=20261204c"></script>
+    <script src="assets/js/role-system.js?v=20261204c"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-client.js?v=20261204c"></script>
 </body>
 </html>
