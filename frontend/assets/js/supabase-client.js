@@ -1051,24 +1051,77 @@
             }
         },
 
+        _hydratedNotifUid: null,
+
         getReadNotificationKeys: function (userId) {
             try {
                 const key = 'ovpre_read_notif_keys_' + (userId || 'anon');
-                const raw = sessionStorage.getItem(key);
-                const parsed = raw ? JSON.parse(raw) : [];
-                return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+                const merged = new Set();
+                [sessionStorage, localStorage].forEach(function (store) {
+                    try {
+                        const raw = store.getItem(key);
+                        const parsed = raw ? JSON.parse(raw) : [];
+                        if (Array.isArray(parsed)) {
+                            parsed.forEach(function (item) {
+                                if (item !== null && item !== undefined && item !== '') merged.add(String(item));
+                            });
+                        }
+                    } catch (e) {}
+                });
+                return merged;
             } catch (e) {
                 return new Set();
             }
         },
 
-        markNotificationKeyRead: function (userId, notifKey) {
+        hydrateReadNotificationKeys: async function (userId) {
+            const uidStr = String(userId || 'anon');
+            if (!client || !client.auth || typeof client.auth.getUser !== 'function') return;
+            if (this._hydratedNotifUid === uidStr) return;
+            this._hydratedNotifUid = uidStr;
             try {
+                const res = await client.auth.getUser();
+                const metaKeys = res && res.data && res.data.user && res.data.user.user_metadata
+                    ? res.data.user.user_metadata.ovpre_read_notif_keys
+                    : null;
+                if (Array.isArray(metaKeys) && metaKeys.length) {
+                    const key = 'ovpre_read_notif_keys_' + uidStr;
+                    const merged = this.getReadNotificationKeys(userId);
+                    metaKeys.forEach(function (k) {
+                        if (k !== null && k !== undefined && k !== '') merged.add(String(k));
+                    });
+                    const arr = Array.from(merged).slice(-300);
+                    try { sessionStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+                    try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+                }
+            } catch (e) {}
+        },
+
+        markNotificationKeysRead: function (userId, notifKeys) {
+            try {
+                const list = Array.isArray(notifKeys) ? notifKeys : [notifKeys];
                 const key = 'ovpre_read_notif_keys_' + (userId || 'anon');
                 const set = this.getReadNotificationKeys(userId);
-                set.add(String(notifKey));
-                sessionStorage.setItem(key, JSON.stringify(Array.from(set)));
+                let changed = false;
+                list.forEach(function (k) {
+                    if (k === null || k === undefined || k === '') return;
+                    const sKey = String(k);
+                    if (!set.has(sKey)) {
+                        set.add(sKey);
+                        changed = true;
+                    }
+                });
+                const arr = Array.from(set).slice(-300);
+                try { sessionStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+                try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+                if (changed && client && client.auth && typeof client.auth.updateUser === 'function') {
+                    client.auth.updateUser({ data: { ovpre_read_notif_keys: arr } }).catch(function () {});
+                }
             } catch (e) {}
+        },
+
+        markNotificationKeyRead: function (userId, notifKey) {
+            this.markNotificationKeysRead(userId, [notifKey]);
         },
 
         fetchLiveNotifications: async function (user) {
@@ -1084,6 +1137,7 @@
                 const isReviewer = isResearchReviewer || isExtensionReviewer;
                 const isResearchProponent = role === 'faculty researcher' || role === 'researcher';
                 const isExtensionProponent = role === 'faculty extensionist' || role === 'extensionist';
+                await this.hydrateReadNotificationKeys(uid);
                 const readKeys = this.getReadNotificationKeys(uid);
                 const isDeptScopedReviewer = !isAdmin && (role.includes('coordinator') || role.includes('council'));
                 const viewerDeptId = u && u.department_id ? Number(u.department_id) : null;
@@ -1236,15 +1290,21 @@
                 }
 
                 const todayStr = new Date().toISOString().slice(0, 10);
+                const canApproveActs = isAdmin || role.includes('director');
                 if (Array.isArray(acts)) {
                     acts.forEach(function (act) {
                         if (!act || act.archived_at) return;
+                        const approval = String(act.approval_status || 'Approved').toLowerCase();
+                        if (approval === 'rejected') return;
+                        const isPendingAct = (approval === 'pending');
+                        const isCreator = Boolean(uid && act.created_by && String(act.created_by) === String(uid));
+                        if (isPendingAct && !canApproveActs && !isCreator) return;
                         const endOrStart = String(act.date_to || act.date || act.end_date || act.start_date || act.activity_date || '').slice(0, 10);
                         if (endOrStart && endOrStart < todayStr) return;
-                        const key = 'act-' + act.id;
+                        const key = 'act-' + act.id + (isPendingAct ? '-pending' : '');
                         items.push({
                             id: key,
-                            message: 'Upcoming activity: "' + (act.title || 'Scheduled Activity') + '"' + (endOrStart ? ' (' + endOrStart + ')' : ''),
+                            message: (isPendingAct ? 'Pending activity approval: "' : 'Upcoming activity: "') + (act.title || 'Scheduled Activity') + '"' + (endOrStart ? ' (' + endOrStart + ')' : ''),
                             link: 'activities.html?open_modal=1#activity-' + act.id,
                             time: act.date ? String(act.date).slice(0, 10) : (act.start_date ? String(act.start_date).slice(0, 10) : (act.created_at ? String(act.created_at).slice(0, 10) : 'Upcoming')),
                             status: readKeys.has(key) ? 'Read' : 'Unread',

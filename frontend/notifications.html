@@ -87,7 +87,7 @@
                                 <i class="ri-check-double-line"></i>
                                 <span>Mark All as Read (<span id="unreadCountSpan">2</span>)</span>
                             </button>
-                            <a class="btn-view-files notification-btn" href="admin-documents.html">
+                            <a class="btn-view-files notification-btn" id="viewAllFilesBtn" href="admin-documents.html">
                                 <i class="ri-folder-open-line"></i>
                                 <span>View All Files</span>
                             </a>
@@ -138,12 +138,31 @@
     <script>
         let cloudNotifs = [];
 
+        function escNotifHtml(str) {
+            if (window.OVPRE && typeof OVPRE.h === 'function') return OVPRE.h(str);
+            return String(str === null || str === undefined ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         function getStoredNotifs() {
+            if (window.OVPRE && OVPRE.store && typeof OVPRE.store.get === 'function') {
+                const stored = OVPRE.store.get('ovpre_notifications', null);
+                if (Array.isArray(stored) && (stored.length || !cloudNotifs.length)) {
+                    cloudNotifs = stored;
+                }
+            }
             return Array.isArray(cloudNotifs) ? cloudNotifs : [];
         }
 
         function saveNotifs(data) {
             cloudNotifs = Array.isArray(data) ? data : [];
+            if (window.OVPRE && OVPRE.store && typeof OVPRE.store.set === 'function') {
+                OVPRE.store.set('ovpre_notifications', cloudNotifs);
+            }
         }
 
         function getNotificationCategory(item) {
@@ -194,9 +213,16 @@
                         tr.style.background = '#f0fdf4';
                     }
 
+                    const safeId = escNotifHtml(n.id);
+                    const safeMsg = escNotifHtml(n.message);
+                    const safeCat = escNotifHtml(cat);
+                    const safeTime = escNotifHtml(n.time);
+                    const safeLink = escNotifHtml(n.link);
+                    const jsSafeId = String(n.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
                     tr.innerHTML = `
                         <td class="table-checkbox-col" style="width: 44px; min-width: 44px; text-align: center; vertical-align: middle;">
-                            <input type="checkbox" name="selected_ids[]" value="${n.id}" aria-label="Select notification" data-row-select="notificationsTable">
+                            <input type="checkbox" name="selected_ids[]" value="${safeId}" aria-label="Select notification" data-row-select="notificationsTable">
                         </td>
                         <td style="vertical-align: middle;">
                             <div style="display: flex; align-items: flex-start; gap: 12px;">
@@ -205,18 +231,18 @@
                                 </div>
                                 <div>
                                     <div style="font-size: 0.92rem; font-weight: ${isUnread ? '700' : '500'}; color: #0f172a; line-height: 1.45;">
-                                        ${n.message}
+                                        ${safeMsg}
                                     </div>
                                 </div>
                             </div>
                         </td>
                         <td style="vertical-align: middle;">
                             <span class="badge" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-weight: 700; font-size: 0.76rem; padding: 3px 10px; border-radius: 999px;">
-                                ${cat}
+                                ${safeCat}
                             </span>
                         </td>
-                        <td style="vertical-align: middle; white-space: nowrap; color: #64748b; font-size: 0.84rem;" data-sort-value="${n.time || ''}">
-                            <i class="ri-time-line"></i> ${n.time}
+                        <td style="vertical-align: middle; white-space: nowrap; color: #64748b; font-size: 0.84rem;" data-sort-value="${safeTime}">
+                            <i class="ri-time-line"></i> ${safeTime}
                         </td>
                         <td style="vertical-align: middle;">
                             <span class="badge" style="background: ${isUnread ? '#dcfce7' : '#f1f5f9'}; color: ${isUnread ? '#15803d' : '#64748b'}; border: 1px solid ${isUnread ? '#86efac' : '#cbd5e1'}; font-weight: 700; font-size: 0.74rem; padding: 3px 9px; border-radius: 999px;">
@@ -226,8 +252,8 @@
                         </td>
                         <td style="vertical-align: middle; text-align: right; white-space: nowrap;">
                             <div style="display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end;">
-                                ${n.link ? `<a class="ghost-btn action-btn notification-btn-open" href="${n.link}" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-arrow-right-up-line"></i> Open</a>` : ''}
-                                ${isUnread ? `<button class="ghost-btn action-btn notification-btn-mark" type="button" onclick="markSingleAsRead('${String(n.id).replace(/'/g, "\\'")}')" title="Mark as Read" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-check-line"></i> Mark as Read</button>` : ''}
+                                ${n.link ? `<a class="ghost-btn action-btn notification-btn-open" href="${safeLink}" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-arrow-right-up-line"></i> Open</a>` : ''}
+                                ${isUnread ? `<button class="ghost-btn action-btn notification-btn-mark" type="button" onclick="markSingleAsRead('${jsSafeId}')" title="Mark as Read" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-check-line"></i> Mark as Read</button>` : ''}
                             </div>
                         </td>
                     `;
@@ -277,15 +303,23 @@
         async function markAllAsRead() {
             const list = getStoredNotifs();
             const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
+            const syntheticKeys = [];
             for (const n of list) {
                 if (n.status !== 'Read' && window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                     if (/^\d+$/.test(String(n.id))) {
                         await OVPRE_SUPABASE.updateNotification(Number(n.id), { status: 'Read' });
-                    } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
-                        OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, n.id);
+                    } else {
+                        syntheticKeys.push(n.id);
                     }
                 }
                 n.status = 'Read';
+            }
+            if (syntheticKeys.length && window.OVPRE_SUPABASE) {
+                if (typeof OVPRE_SUPABASE.markNotificationKeysRead === 'function') {
+                    OVPRE_SUPABASE.markNotificationKeysRead(u ? u.id : null, syntheticKeys);
+                } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
+                    syntheticKeys.forEach(k => OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, k));
+                }
             }
             saveNotifs(list);
             showToastAlert('All notifications marked as read.');
@@ -298,16 +332,24 @@
             if (!ids.length) return;
             const list = getStoredNotifs();
             const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
+            const syntheticKeys = [];
             for (const n of list) {
                 if (ids.includes(String(n.id))) {
                     n.status = 'Read';
                     if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
                         if (/^\d+$/.test(String(n.id))) {
                             await OVPRE_SUPABASE.updateNotification(Number(n.id), { status: 'Read' });
-                        } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
-                            OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, n.id);
+                        } else {
+                            syntheticKeys.push(n.id);
                         }
                     }
+                }
+            }
+            if (syntheticKeys.length && window.OVPRE_SUPABASE) {
+                if (typeof OVPRE_SUPABASE.markNotificationKeysRead === 'function') {
+                    OVPRE_SUPABASE.markNotificationKeysRead(u ? u.id : null, syntheticKeys);
+                } else if (typeof OVPRE_SUPABASE.markNotificationKeyRead === 'function') {
+                    syntheticKeys.forEach(k => OVPRE_SUPABASE.markNotificationKeyRead(u ? u.id : null, k));
                 }
             }
             saveNotifs(list);
@@ -320,20 +362,27 @@
         function showToastAlert(msg) {
             const t = document.getElementById('toastAlert');
             if (!t) return;
-            t.innerHTML = `<i class="ri-checkbox-circle-line"></i> ${msg || 'Notifications updated!'}`;
+            t.innerHTML = `<i class="ri-checkbox-circle-line"></i> ${escNotifHtml(msg || 'Notifications updated!')}`;
             t.style.display = 'flex';
             setTimeout(() => { t.style.display = 'none'; }, 3000);
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
+            const roleLower = String((u && u.role) || '').toLowerCase();
+            const isFacultyRole = roleLower === 'faculty researcher' || roleLower === 'researcher' || roleLower === 'faculty extensionist' || roleLower === 'extensionist';
+            const viewFilesBtn = document.getElementById('viewAllFilesBtn');
+            if (viewFilesBtn && isFacultyRole) {
+                viewFilesBtn.href = 'submitted-files.html';
+            }
+
             renderNotifs();
             if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady()) {
-                const u = (window.OVPRE && OVPRE.user) ? OVPRE.user() : null;
                 const remoteNotifs = typeof OVPRE_SUPABASE.fetchLiveNotifications === 'function'
                     ? await OVPRE_SUPABASE.fetchLiveNotifications(u)
                     : await OVPRE_SUPABASE.fetchNotifications(u ? u.id : null);
                 if (Array.isArray(remoteNotifs)) {
-                    cloudNotifs = remoteNotifs;
+                    saveNotifs(remoteNotifs);
                     renderNotifs();
                 }
             }
