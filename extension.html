@@ -802,11 +802,15 @@
                     OVPRE.toast('Only OVPRE Executive Admins can permanently delete extension projects.', 'error');
                     return;
                 }
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && OVPRE_SUPABASE.deleteExtensionProject) {
+                    const results = await Promise.all(ids.map(id => OVPRE_SUPABASE.deleteExtensionProject(id).catch(() => null)));
+                    if (results.some(r => r === null)) {
+                        OVPRE.toast('Unable to permanently delete one or more projects from Supabase: ' + (OVPRE_SUPABASE.lastError || 'Check permissions.'), 'error');
+                        return;
+                    }
+                }
                 const remaining = all.filter(p => !ids.includes(Number(p.id)));
                 saveProjects(remaining);
-                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && OVPRE_SUPABASE.deleteExtensionProject) {
-                    await Promise.all(ids.map(id => OVPRE_SUPABASE.deleteExtensionProject(id).catch(() => null)));
-                }
                 OVPRE.toast(`${ids.length} project(s) permanently deleted.`, 'success');
                 renderTable();
                 return;

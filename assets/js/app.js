@@ -864,7 +864,7 @@ function refreshAdminTablePagination() {
 }
 
 window.initAdminTablePagination = function(table) {
-    if (!table) return;
+    if (!table || table.hasAttribute('data-no-enhance')) return;
     const body = table.tBodies[0];
     if (!body) return;
 
@@ -1266,7 +1266,7 @@ window.initAdminTablePagination = function(table) {
         applyTableSort(defaultCol.columnIndex, 'desc');
     }
 };
-document.querySelectorAll('table.data-table').forEach(window.initAdminTablePagination);
+document.querySelectorAll('table.data-table:not([data-no-enhance])').forEach(window.initAdminTablePagination);
 refreshAdminTablePagination();
 
 function setRecordsCategoryFilter(card) {

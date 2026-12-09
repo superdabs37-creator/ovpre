@@ -640,6 +640,26 @@
         },
 
         // --- EXTENSION PROJECTS ---
+        deleteResearchProject: async function (id) {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const { data, error } = await client
+                    .from('research_projects')
+                    .delete()
+                    .eq('id', id)
+                    .select();
+                if (error) throw error;
+                if (data && data.length) {
+                    this.logAudit('Permanently deleted research proposal #' + id);
+                }
+                return (data && data.length) ? data[0] : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] deleteResearchProject failed:', err.message);
+                this.lastError = err.message;
+                return null;
+            }
+        },
         fetchExtensionProjects: async function () {
             if (!client) return null;
             try {
@@ -724,6 +744,26 @@
         },
 
         // --- ANNOUNCEMENTS ---
+        deleteExtensionProject: async function (id) {
+            if (!client) return null;
+            try {
+                await sessionReadyPromise;
+                const { data, error } = await client
+                    .from('extension_projects')
+                    .delete()
+                    .eq('id', id)
+                    .select();
+                if (error) throw error;
+                if (data && data.length) {
+                    this.logAudit('Permanently deleted extension project #' + id);
+                }
+                return (data && data.length) ? data[0] : null;
+            } catch (err) {
+                console.warn('[OVPRE Supabase] deleteExtensionProject failed:', err.message);
+                this.lastError = err.message;
+                return null;
+            }
+        },
         fetchAnnouncements: async function () {
             if (!client) return null;
             try {

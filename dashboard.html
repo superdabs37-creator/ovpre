@@ -3329,7 +3329,10 @@
                                 c.ext_accomplishments = approvedDocs + completedExt;
                             }
                         });
-                        const diffSel = document.getElementById('diffChartSelector');
+                        submissionsBreakdown.forEach(c => {
+                            c.total_submissions = c.res_proposals + c.ext_proposals + c.ext_accomplishments;
+                        });
+                        const diffSel = document.getElementById('submissionKindFilter') || document.getElementById('diffChartSelector');
                         renderDiffChart(diffSel ? diffSel.value : 'all');
                     }
 

@@ -776,11 +776,15 @@
                     OVPRE.toast('Only OVPRE Executive Admins can permanently delete research proposals.', 'error');
                     return;
                 }
+                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && OVPRE_SUPABASE.deleteResearchProject) {
+                    const results = await Promise.all(ids.map(id => OVPRE_SUPABASE.deleteResearchProject(id).catch(() => null)));
+                    if (results.some(r => r === null)) {
+                        OVPRE.toast('Unable to permanently delete one or more proposals from Supabase: ' + (OVPRE_SUPABASE.lastError || 'Check permissions.'), 'error');
+                        return;
+                    }
+                }
                 const remaining = all.filter(p => !ids.includes(Number(p.id)));
                 saveProjects(remaining);
-                if (window.OVPRE_SUPABASE && OVPRE_SUPABASE.isReady() && OVPRE_SUPABASE.deleteResearchProject) {
-                    await Promise.all(ids.map(id => OVPRE_SUPABASE.deleteResearchProject(id).catch(() => null)));
-                }
                 OVPRE.toast(`${ids.length} proposal(s) permanently deleted.`, 'success');
                 renderTable();
                 return;

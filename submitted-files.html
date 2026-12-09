@@ -130,7 +130,7 @@
                     </div>
 
                     <div class="table-scroll">
-                        <table class="data-table" id="submittedFilesTable" style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <table class="data-table" id="submittedFilesTable" data-no-enhance style="width: 100%; border-collapse: collapse; text-align: left;">
                             <thead>
                                 <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; color: #475569; font-size: 0.82rem; text-transform: uppercase;">
                                     <th class="table-checkbox-col" style="width: 44px; text-align: center; padding: 12px 8px;">
@@ -161,8 +161,8 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9; font-size: 0.86rem; color: #64748b;">
                         <span id="pageInfoSpan">Showing 0 files</span>
                         <div style="display: flex; gap: 6px;" id="paginationControls">
-                            <button type="button" class="ghost-btn" id="prevPageBtn" onclick="changeFilesPage(-1)" disabled style="padding: 5px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer;">Previous</button>
-                            <button type="button" class="ghost-btn" id="nextPageBtn" onclick="changeFilesPage(1)" disabled style="padding: 5px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer;">Next</button>
+                            <button type="button" class="ghost-btn action-btn" id="prevPageBtn" onclick="changeFilesPage(-1)" disabled style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-weight: 600; cursor: pointer;">Previous</button>
+                            <button type="button" class="ghost-btn action-btn" id="nextPageBtn" onclick="changeFilesPage(1)" disabled style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-weight: 600; cursor: pointer;">Next</button>
                         </div>
                     </div>
                 </section>
@@ -446,8 +446,16 @@
                 if (pageInfoSpan) {
                     pageInfoSpan.textContent = `Showing ${startIdx + 1} to ${startIdx + pageItems.length} of ${total} files`;
                 }
-                if (prevBtn) prevBtn.disabled = currentFilesPage <= 1;
-                if (nextBtn) nextBtn.disabled = currentFilesPage >= totalPages;
+                if (prevBtn) {
+                    prevBtn.disabled = currentFilesPage <= 1;
+                    prevBtn.style.opacity = prevBtn.disabled ? '0.5' : '1';
+                    prevBtn.style.cursor = prevBtn.disabled ? 'not-allowed' : 'pointer';
+                }
+                if (nextBtn) {
+                    nextBtn.disabled = currentFilesPage >= totalPages;
+                    nextBtn.style.opacity = nextBtn.disabled ? '0.5' : '1';
+                    nextBtn.style.cursor = nextBtn.disabled ? 'not-allowed' : 'pointer';
+                }
 
                 pageItems.forEach(item => {
                     const statusText = item.status || 'Pending';
